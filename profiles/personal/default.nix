@@ -90,6 +90,7 @@
         "discord"
         "fantastical"
         "gitfox"
+        "lumo"
         "obsidian"
         "proton-drive"
         "proton-mail"
