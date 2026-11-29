@@ -90,7 +90,6 @@
         "discord"
         "fantastical"
         "gitfox"
-        "nvidia-geforce-now"
         "obsidian"
         "proton-drive"
         "proton-mail"
