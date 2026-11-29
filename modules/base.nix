@@ -23,5 +23,4 @@
     "yq"
     "zsh"
   ];
-  homebrew.taps = [ "homebrew/brew-vulns" ]; # a bare tap: only the `brew vulns` command
 }

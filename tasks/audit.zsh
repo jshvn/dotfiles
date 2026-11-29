@@ -10,8 +10,8 @@
 #               which declared packages carry known vulnerabilities. Takes the
 #               evaluated declaration on stdin (`task audit`). Findings are
 #               warnings and never change the exit code.
-# Depends on:   DOTFILES_STATE env var (the Taskfile's STATE); jq; brew (with
-#               the homebrew/brew-vulns tap); tasks/messages.zsh;
+# Depends on:   DOTFILES_STATE env var (the Taskfile's STATE); jq; brew
+#               (`brew vulns` queries OSV.dev); tasks/messages.zsh;
 #               tasks/audit-brew-cleanup.zsh; tasks/audit-trust.zsh;
 #               tasks/audit-links.zsh.
 # Side effects: none (read-only; temp files for the Brewfile and scan inputs).
@@ -89,7 +89,7 @@ fi
 info "brew vulns (severity >= high)"
 vulns=$(brew vulns --brewfile="$tmpdir/Brewfile" --severity=high --json 2>/dev/null || true)
 if ! jq -e '.findings | type == "array"' <<< "$vulns" >/dev/null 2>&1; then
-  cross "brew vulns returned no parseable JSON (is the homebrew/brew-vulns tap installed?)"
+  cross "brew vulns returned no parseable JSON (offline, or OSV.dev unreachable?)"
   exit 1
 fi
 count=$(jq '.findings | length' <<< "$vulns")

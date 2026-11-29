@@ -50,8 +50,8 @@ What the file system will not tell you:
   one means setting it in every profile, `profiles/work/` included, or `task check` fails
   naming it.
 - A profile may not list a formula or cask base or an enabled app provides, nor an extension
-  VS Code bundles: an assertion fails. Taps are derived from tap-qualified names; the one bare
-  tap is in `modules/base.nix`.
+  VS Code bundles: an assertion fails. Taps are derived from tap-qualified names and never
+  declared bare.
 - A profile directory holds `default.nix` and the four identity files the git, ssh and
   1password base apps link (`git`, `ssh`, `key.pub`, `agent.toml`); `profiles/.gitignore`
   ignores anything else and `task validate` crosses on it. `apps/git/config` includes the
