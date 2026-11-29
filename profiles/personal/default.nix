@@ -27,6 +27,7 @@
         "/Applications/Fantastical.app"
         "/Applications/Things3.app"
         "/Applications/Obsidian.app"
+        "/Applications/Lumo.app"
         "/Applications/Spotify.app"
         "/Applications/Gitfox.app"
         "/Applications/Visual Studio Code.app"
