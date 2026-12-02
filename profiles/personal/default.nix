@@ -46,7 +46,6 @@
       };
       ghostty.enable = true;
       terminal.enable = true;
-      herdr.enable = true;
       vscode = {
         enable = true;
         vsix."jshvn.title-buttons" = "git@github.com:jshvn/vscode-title-buttons.git";
