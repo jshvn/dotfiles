@@ -55,6 +55,7 @@
         profile = "personal";
         ref = "main";
       };
+      lumo-code.enable = true;
       dust.enable = true;
       wget.enable = true;
       firefox.enable = true;

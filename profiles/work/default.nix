@@ -30,6 +30,7 @@
         profile = "work";
         ref = "main";
       };
+      lumo-code.enable = false;
       dust.enable = false;
       wget.enable = true;
       firefox.enable = true;
