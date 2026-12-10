@@ -39,7 +39,7 @@ _motd_line() {
     printf "${1:-$muted}%*s${reset}\n" $width | tr ' ' "${2:-━}"
 }
 
-# Draws the PNG at $1 inline: the kitty graphics protocol (kitty, Ghostty) or
+# Draws the PNG at $1 inline: the kitty graphics protocol (kitty, Ghostty, Rex) or
 # the iTerm2 protocol (iTerm2, WezTerm). Returns 1 where neither applies, when
 # the PNG is not cached yet, and inside tmux, which drops both unless
 # passthrough is on.
@@ -51,7 +51,8 @@ _motd_image() {
     local pad=$(( (width - cols) / 2 ))
     local b64=$(base64 < "$png" | tr -d '\n')
 
-    if [[ "$TERM" == (xterm-kitty|xterm-ghostty) ]]; then
+    # Rex sets TERM to xterm-256color, so it is known by TERM_PROGRAM
+    if [[ "$TERM" == (xterm-kitty|xterm-ghostty) || "$TERM_PROGRAM" == rex ]]; then
         # Chunks of 4096 (the protocol's limit); q=2 keeps replies out of the
         # prompt. The terminal leaves the cursor on the image's last row.
         local i=0 more
