@@ -33,8 +33,7 @@ printf 'declared/keep\n' > "${BASE}/declared"
 printf 'declared/keep\nstray/tap\n' > "${BASE}/installed"
 
 # Trust store: a grant for the declared tap (fine), an item grant for the stray
-# (stale), and a whole-tap grant for a third tap nobody declared -- the shape a
-# CI runner produces when it trusts a preinstalled tap such as aws/tap.
+# (stale), and a whole-tap grant for a third tap nobody declared.
 cat > "${BASE}/trust.json" <<'JSON'
 {
   "taps": ["runner/preinstalled"],

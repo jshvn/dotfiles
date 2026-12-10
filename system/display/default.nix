@@ -6,8 +6,9 @@
   };
 
   config = lib.mkIf config.dotfiles.system.display {
-    # Lock Screen, "Turn display off on battery / on power adapter when inactive": systemsetup
-    # sets every power source; task validate reads each back from pmset
+    # Lock Screen, "Turn display off on battery / on power adapter when inactive": nix-darwin
+    # sets the option with systemsetup, and pmset -a below gives every power source the same
+    # value; task validate reads each back from pmset
     power.sleep.display = 10;
     # Displays > Advanced, "Link to Mac or iPad"; a ByHost key, so home-manager writes it
     home-manager.users.${config.system.primaryUser}.targets.darwin.currentHostDefaults."com.apple.universalcontrol".Disable =

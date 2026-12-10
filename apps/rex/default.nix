@@ -1,9 +1,9 @@
 # Rex (Superlogical's terminal multiplexer): the cask, which links the `rex` CLI; the settings
 # chosen in Rex's Settings window, in its defaults domain; and init.lua, its Lua configuration
-# (key bindings, actions, resume rules), which says how to change it. Every switch writes the
-# defaults, so a setting changed in Rex goes back at the next one: change it here. Rex's agent
-# skill and session hook belong to jshvn/ai (apps/claude-code), and so does whether agents name
-# sessions.
+# (the pane-resize key bindings), which says what goes in it and how to change it. Every switch
+# writes the defaults, so a setting changed in Rex goes back at the next one: change it here.
+# Rex's agent skill and session hook belong to jshvn/ai (apps/claude-code), and so does whether
+# agents name sessions.
 #
 # The theme is Merino Deep, the terminal palette of jshvn/brand, which apps/ghostty/config also
 # carries. Rex keeps its custom themes as one JSON list in the data key Workspace.customThemes,

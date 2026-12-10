@@ -31,6 +31,7 @@ reports a failure for each other file. Keep private keys in 1Password.
   - `claude-code.profile` and `claude-code.ref` select the jshvn/ai profile and ref. Set
     both when claude-code is on. `claude-code.profile` is a profile in jshvn/ai, not a
     profile here.
+  - `nextdns.profile` is the ID of the NextDNS profile. Set it when nextdns is on.
 - `shell.jgrid-net` turns on the fleet aliases for jgrid.net.
 - `shell.motd` turns on the login banner and installs `gh` for its GitHub lines.
 - `repo.devToolchain` installs the linters, the formatters, hyperfine and Apple `container`,
@@ -43,9 +44,14 @@ reports a failure for each other file. Keep private keys in 1Password.
   - Do not list a tap. The package name supplies the tap. For example,
     `hashicorp/tap/terraform` adds the `hashicorp/tap` tap.
 
-Each option above has no default, except the two optional `vscode` options. If a profile does
-not set an option, the evaluation fails and shows the name of the option. Thus each new
-concern or app needs a decision in each profile.
+These options have no default: `profile`, `system.<concern>`, `system.dockApps`,
+`apps.<name>.enable`, `raycast.freeCmdSpace`, `shell.jgrid-net`, `shell.motd` and
+`repo.devToolchain`. If a profile does not set one of them, the evaluation fails and shows the
+name of the option. Thus each new concern or app needs a decision in each profile.
+
+The other options have a default. The `packages` lists and the two `vscode` options are empty.
+`claude-code.profile`, `claude-code.ref` and `nextdns.profile` are null. If the app is on and
+one of them is null, an assertion fails.
 
 The `work/` profile has no machine file yet. `flake.nix` evaluates it with a synthetic
 machine. This keeps the profile correct. When you add an option, set it in `work/` too. When

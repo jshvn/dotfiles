@@ -38,6 +38,8 @@ After the install:
 2. Sign in to 1Password.
 3. Turn on the 1Password SSH agent.
 4. Enter `update`.
+5. Do the steps that `docs/MACHINES.md` lists for the machine. These are the settings that the
+   install cannot write.
 
 The `jshvn/ai` and `jshvn/vscode-title-buttons` repositories clone over SSH. The first install
 cannot clone them and shows a warning. Run update after configuring 1Password to install them.
@@ -73,6 +75,10 @@ command again. You can do the install or the update more than one time. The resu
 The `check`, `lint`, `fmt` and `test` tasks operate in the pinned Nix image. These tasks need
 Apple `container` or Docker. If the Apple `container` daemon is on, the Taskfile uses it. If
 not, the Taskfile uses Docker. To always use Docker, set `ENGINE=docker`.
+
+Renovate reads the GitHub Actions versions in `.github/workflows/`. `renovate.json` contains
+its configuration. Renovate does not read the other pinned versions. `task install` checks all
+of them.
 
 Enter `task` to show the menu. The menu groups the tasks by their effect on the Mac. Enter
 `task --list` to show the generated list.

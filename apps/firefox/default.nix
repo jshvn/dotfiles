@@ -36,7 +36,8 @@
             "extensions.unifiedExtensions.button.always_visible" = false;
             "sidebar.visibility" = "hide-launcher";
             "browser.warnOnQuitShortcut" = false;
-            # DNS over HTTPS off: the AdGuard DNS configuration profile already does it, system-wide
+            # Firefox's own DNS over HTTPS off: the system resolver answers, which is the NextDNS
+            # proxy where apps/nextdns is on
             "network.trr.mode" = 5;
             # 1Password fills cards
             "extensions.formautofill.creditCards.enabled" = false;

@@ -3,7 +3,7 @@
 # =============================================================================
 # tasks/lint.zsh -- static checks on the zsh and Nix sources
 #
-# Purpose:      The rules that survive the move to Nix: every .zsh parses
+# Purpose:      The repo's rules for its zsh sources: every .zsh parses
 #               (zsh -n), every .zsh that is run, not sourced, sets -euo
 #               pipefail, every .zsh carries the Purpose / Depends on / Side
 #               effects banner, and no source hardcodes /opt/homebrew or
@@ -38,7 +38,7 @@ info "scripts set -euo pipefail"
 # files the startup files source, and tasks/messages.zsh
 for f in $zsh_files; do
   [[ "$f" == $ROOT/shell/* || ${f:t} == (aliases|env|messages).zsh ]] && continue
-  if ! head -30 "$f" | ggrep -qE '^set -euo pipefail$'; then
+  if ! head -40 "$f" | ggrep -qE '^set -euo pipefail$'; then
     cross "${f#$ROOT/}: script without set -euo pipefail"
     failed=1
   fi

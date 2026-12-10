@@ -30,8 +30,9 @@ answers it in one file.
   `nixpkgs.hostPlatform` in `machines/harmonium.nix` to `x86_64-darwin` if it prints `x86_64`.
 - Profile: `personal`, identical to lerasium's.
 - Special handling: `./bootstrap.zsh harmonium` installs it. Then, by hand, once, as on
-  lerasium: Proton VPN's custom DNS server is `127.0.0.1`, no DNS configuration profile is
-  installed, and Proton's installer has put `lumo` in `~/.local/bin`.
+  lerasium: Raycast's script-command directory is registered in Raycast, Proton VPN's custom
+  DNS server is `127.0.0.1`, no DNS configuration profile is installed, and Proton's installer
+  has put `lumo` in `~/.local/bin`.
 
 ## work (profile only)
 
