@@ -12,7 +12,7 @@
 #               Code binary and its signature, and every
 #               macOS default plus the Dock's tiles, the display preset and sleep, the
 #               symbolic hotkeys, the application firewall, Terminal's
-#               profile and Firefox's policy, warning for each policy
+#               profile, Rex's custom themes and Firefox's policy, warning for each policy
 #               preference Firefox Sync now carries, and the NextDNS proxy.
 #               One check/cross line per item; exits 1 on any drift.
 # Depends on:   jq; git; brew; defaults; dscl; PlistBuddy; plutil; scutil; ssh-add;
@@ -20,11 +20,11 @@
 #               codesign;
 #               tasks/messages.zsh;
 #               system/display/display-mode.swift;
-#               apps/terminal/clear-dark.terminal; DOTFILES_STATE env var (the
-#               Taskfile's STATE); MACHINE env var (the selected machine name,
-#               optional).
+#               apps/terminal/clear-dark.terminal; apps/rex/custom-themes.json;
+#               DOTFILES_STATE env var (the Taskfile's STATE); MACHINE env var
+#               (the selected machine name, optional).
 # Side effects: none (read-only; temp files for the Brewfile, the hotkeys, the
-#               Dock and Terminal).
+#               Dock, Terminal and Rex).
 # =============================================================================
 
 set -euo pipefail
@@ -402,6 +402,20 @@ if [[ "$(j .dotfiles.apps.terminal.enable)" == true ]]; then
     fail "Terminal profile Clear Dark differs from apps/terminal/clear-dark.terminal (switch, then quit and reopen Terminal; or copy it back, apps/terminal/default.nix)"
   fi
   rm -f "$terminal"
+fi
+
+# Rex's custom themes (apps/rex/), one JSON list in a data key, compared as JSON. PlistBuddy, not
+# plutil: its key paths split on colons, so the dots in Rex's key names are safe
+if [[ "$(j .dotfiles.apps.rex.enable)" == true ]]; then
+  rex=$(mktemp)
+  defaults export com.superlogical.rex "$rex" 2>/dev/null || true
+  if /usr/libexec/PlistBuddy -c 'Print :Workspace.customThemes' "$rex" 2>/dev/null |
+       jq -e --slurpfile want "$ROOT/apps/rex/custom-themes.json" '. == $want[0]' >/dev/null 2>&1; then
+    check "Rex custom themes = apps/rex/custom-themes.json"
+  else
+    fail "Rex custom themes differ from apps/rex/custom-themes.json (quit Rex, switch, reopen it; or copy them back, apps/rex/default.nix)"
+  fi
+  rm -f "$rex"
 fi
 
 # Firefox's policy holds only what Firefox Sync does not carry (apps/firefox/): a preference that

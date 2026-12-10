@@ -57,12 +57,31 @@ macos-icon = paper
 # schemes and other terminal features work correctly over SSH.
 shell-integration-features = ssh-env
 
-# Rex's Merino Dark: Ghostty's built-in GitHub Dark Default with Merino's cursor text, and the
-# 256-color palette generated from the 16 colors, as Merino defines it.
-theme = GitHub Dark Default
-cursor-text = #eff8ff
-palette-generate = true
-palette-harmonious = true
+# Merino Deep: Rex's Merino Dark colors on a neutral charcoal one step darker than the brand's
+# (jshvn/brand), with the brand pink cursor. Bright black is the prompt's pill background and
+# the autosuggestion color, so it sits at 2:1 on the background and every hue at 3:1 on it.
+background = #121417
+foreground = #e6edf3
+cursor-color = #e98aa3
+cursor-text = #121417
+selection-background = #c6d0da
+selection-foreground = #121417
+palette = 0=#484f58
+palette = 1=#ff7b72
+palette = 2=#3fb950
+palette = 3=#d29922
+palette = 4=#58a6ff
+palette = 5=#bc8cff
+palette = 6=#39c5cf
+palette = 7=#b1bac4
+palette = 8=#434954
+palette = 9=#ffa198
+palette = 10=#56d364
+palette = 11=#e3b341
+palette = 12=#79c0ff
+palette = 13=#d2a8ff
+palette = 14=#56d4dd
+palette = 15=#f4f7fb
 
 # Set background opacity to 95%
 background-opacity = 0.95
