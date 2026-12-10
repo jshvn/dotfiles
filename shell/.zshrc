@@ -57,8 +57,11 @@ if [[ -n "$HOMEBREW_PREFIX" && -f "$_antidote_sh" && -f "$_zsh_plugins_txt" ]]; 
     # disarm the check. Pure zsh expansion, no forks.
     if [[ -f "$_zsh_plugins_static" ]]; then
         _plugin_lines=(${(f)"$(<"$_zsh_plugins_txt")"})
-        # a bundle starts in column one; comments and blank lines do not. No `#` repeat
-        # operator: it needs EXTENDED_GLOB, which an interactive shell leaves off.
+        # ponytail: a bundle is a line that starts in column one with neither a space nor
+        # a `#`, so an indented bundle is not counted. Matching leading whitespace needs
+        # the `#` repeat operator and EXTENDED_GLOB, which an interactive shell leaves
+        # off; wrap this in a function with `setopt localoptions extendedglob` if the
+        # list ever indents a bundle.
         _plugin_lines=(${(M)_plugin_lines:#[^[:space:]\#]*})
         _last_bundle="${_plugin_lines[-1]%% *}"
         if [[ -n "$_last_bundle" && "$(<"$_zsh_plugins_static")" != *"$_last_bundle"* ]]; then
