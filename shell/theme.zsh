@@ -5,7 +5,7 @@
 #
 # Purpose:      Start the Starship prompt (apps/starship/starship.toml); set
 #               man + grc colours.
-# Depends on:   starship, eza, grc on PATH; ~/.config/starship.toml (linked
+# Depends on:   starship, grc on PATH; ~/.config/starship.toml (linked
 #               by the switch); XDG_CONFIG_HOME, XDG_CACHE_HOME (.zshenv).
 # Side effects: unsets LS_COLORS; exports STARSHIP_CONFIG, STARSHIP_CACHE;
 #               sets PROMPT, RPROMPT and Starship's precmd/preexec hooks;
@@ -27,8 +27,10 @@ fi
 
 # Colourise man pages. LESS_TERMCAP_* reference:
 # https://unix.stackexchange.com/questions/108699
+# `command env`, not `env`: on a reload the grc alias below exists when this body is parsed, and
+# man run through grc sees a pipe and drops its pager.
 man() {
-  env \
+  command env \
     LESS_TERMCAP_mb=$(printf "\e[1;34m") \
     LESS_TERMCAP_md=$(printf "\e[1;34m") \
     LESS_TERMCAP_me=$(printf "\e[0m") \
@@ -47,7 +49,6 @@ if [[ "$TERM" != dumb ]] && (( $+commands[grc] )) ; then
     env \
     id \
     ifconfig \
-    kubectl \
     netstat \
     ping \
     ping6 \
@@ -57,7 +58,8 @@ if [[ "$TERM" != dumb ]] && (( $+commands[grc] )) ; then
 
   for cmd in $cmds ; do
     if (( $+commands[$cmd] )) ; then
-      alias $cmd="grc --colour=auto $(whence $cmd)"
+      # -p: the path, never the alias a reload finds already there
+      alias $cmd="grc --colour=auto $(whence -p $cmd)"
     fi
   done
 

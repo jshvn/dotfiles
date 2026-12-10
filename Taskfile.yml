@@ -41,9 +41,10 @@ vars:
   # profile, apps, system ...), every defaults group (wrapped in tryEval: nix-darwin keeps
   # removed groups such as alf that throw when touched; renamed keys such as dock's
   # expose-group-by-app are dropped, since reading one prints a trace), the ByHost keys, the
-  # generated Brewfile plus a `vscode` line per apps.vscode.vsix extension (installed by an
-  # activation step, so read back, kept by the cleanup and never fetched from the Marketplace),
-  # taps, casks, the Homebrew prefix, the hostname, the text of /etc/zshenv and the Nix package.
+  # login shell, the generated Brewfile plus a `vscode` line per apps.vscode.vsix extension
+  # (installed by an activation step, so read back, kept by the cleanup and never fetched from
+  # the Marketplace), taps, casks, the Homebrew prefix, the hostname, the text of /etc/zshenv,
+  # the Nix package and the display sleep time.
   SHAPE: >-
     c: let safe = x: let r = builtins.tryEval (builtins.deepSeq x x); in if r.success then r.value else "<error>"; u = c.system.primaryUser; in {
       dotfiles = c.dotfiles;

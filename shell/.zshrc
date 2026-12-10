@@ -32,6 +32,7 @@ done
 ZSHDIR="$( cd -P "$( dirname "$SOURCE" )" >/dev/null 2>&1 && pwd )"
 DOTFILEDIR="$(dirname "$ZSHDIR")"
 export DOTFILEDIR
+unset SOURCE DIR ZSHDIR
 
 # antidote (static plugin manager). getantidote/use-omz supplies OMZ
 # scaffolding ($ZSH, $ZSH_CACHE_DIR, deferred compinit before first prompt);
@@ -56,7 +57,12 @@ if [[ -n "$HOMEBREW_PREFIX" && -f "$_antidote_sh" && -f "$_zsh_plugins_txt" ]]; 
     # disarm the check. Pure zsh expansion, no forks.
     if [[ -f "$_zsh_plugins_static" ]]; then
         _plugin_lines=(${(f)"$(<"$_zsh_plugins_txt")"})
-        _plugin_lines=(${${_plugin_lines:#[[:space:]]#\#*}:#[[:space:]]#})
+        # ponytail: a bundle is a line that starts in column one with neither a space nor
+        # a `#`, so an indented bundle is not counted. Matching leading whitespace needs
+        # the `#` repeat operator and EXTENDED_GLOB, which an interactive shell leaves
+        # off; wrap this in a function with `setopt localoptions extendedglob` if the
+        # list ever indents a bundle.
+        _plugin_lines=(${(M)_plugin_lines:#[^[:space:]\#]*})
         _last_bundle="${_plugin_lines[-1]%% *}"
         if [[ -n "$_last_bundle" && "$(<"$_zsh_plugins_static")" != *"$_last_bundle"* ]]; then
             rm -f "$_zsh_plugins_static" "$_zsh_plugins_static.zwc"
@@ -112,12 +118,14 @@ for file in "${DOTFILEDIR}/shell/functions/helpers/"*.zsh(.N) \
             "${DOTFILEDIR}/shell/functions/"*.zsh(.N); do
     source "$file"
 done
+unset file
 
 # Alias files are linked into aliases.d by the switch: the always-on shell topics, plus each
 # enabled app's or concern's aliases.zsh. Whether a file is there is the gate.
 for file in "${DOTFILES_STATE}/aliases.d/"*.zsh(-.N); do
     source "$file"
 done
+unset file
 
 # Interactive-only warning: .zshrc is sourced only for interactive shells,
 # so this never spams cron, scp, or non-interactive scripts.

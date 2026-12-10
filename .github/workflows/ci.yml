@@ -21,13 +21,15 @@
 #
 # COVERS: an option typo, an unaccounted switch in any profile, a failed
 #   assertion, an unformatted .nix file, a zsh file that does not parse or
-#   lacks its banner, a hardcoded Homebrew prefix, the orphan-link and
-#   tap-trust scanners, the ai checkout and repo-sync scripts; a closure
+#   lacks its banner, a hardcoded Homebrew prefix, the orphan-link,
+#   tap-trust and cleanup scanners, link clearing, the clone guard, repo
+#   sync, the pin check, the ai checkout and the VSIX install; a closure
 #   that evaluates but fails to build (a script or generated file, a
 #   home-manager generation, a package that does not build on darwin).
 # DOES NOT COVER (a Mac only): the switch and its activation scripts, brew
 #   bundle and every formula and cask name, the live shell and its cold
-#   start (shell-startup), task validate and task audit.
+#   start (shell-startup), validate's read-backs (its smoke test and task
+#   validate) and task audit.
 
 name: ci
 
@@ -52,9 +54,9 @@ jobs:
     env:
       ENGINE: docker
     steps:
-      - uses: actions/checkout@v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - uses: go-task/setup-task@v2.2.0
+      - uses: go-task/setup-task@a00fbb05ce67b35648be3c78cbc9fd85354c757e # v2.2.0
         with:
           version: 3.x
 
@@ -78,8 +80,8 @@ jobs:
     runs-on: macos-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - uses: cachix/install-nix-action@v31.11.3
+      - uses: cachix/install-nix-action@75c75c31ebece974e48ebc36b4ad125bd97bd97b # v31.11.3
 
       - run: nix build --no-link -L .#darwinConfigurations.lerasium.system

@@ -58,10 +58,13 @@ What the file system will not tell you:
   profile's overlay with `includeIf "gitdir/i:~/git/"`, never a plain include: jshvn/ai's
   git-identity hook reads the expected commit email from includeIf blocks and passes every
   commit when it finds none.
-- Links only through `dotfiles.links` (home path to checkout path). Shell integration only
-  through `dotfiles.shell.aliases` and `dotfiles.shell.env`: the switch links an enabled
-  owner's file into `aliases.d/` or `env.d/`, and the startup files source whatever is there.
-  `.zshrc` globs `shell/functions/` directly and never globs `shell/aliases/`.
+- Links only through `dotfiles.links` (home path to checkout path). Two home files are not
+  links into the checkout: home-manager generates `~/.config/git/allowed_signers` (`apps/git/`,
+  from the profile's `key.pub`) and `~/Pictures/Screenshots/.keep` (`system/screenshots.nix`).
+  Shell integration only through `dotfiles.shell.aliases` and `dotfiles.shell.env`: the switch
+  links an enabled owner's file into `aliases.d/` or `env.d/`, and the startup files source
+  whatever is there. `.zshrc` globs `shell/functions/` directly and never globs
+  `shell/aliases/`.
 - Every read task runs one `nix eval` (`SHAPE`) and pipes the JSON on: `validate` and `audit`
   to a script in `tasks/`, `show` and `diff` to jq. `homebrew.casks` and `homebrew.taps` are
   lists of records: read `.name`. Reading a renamed option's alias prints a
@@ -103,11 +106,16 @@ What the file system will not tell you:
   and removes nothing. Brew is always read with `HOMEBREW_NO_AUTO_UPDATE=1` and stdin from
   `/dev/null` where nothing may prompt.
 - A version `task install` does not move (a lock input, the image tag, a `uses:` line, a tag
-  ref) needs a check in `tasks/install-pins.zsh`, or `update` never says it is stale.
+  ref) needs a check in `tasks/install-pins.zsh`, or `update` never says it is stale. Renovate
+  (`renovate.json` extends the shared `jshvn/renovate-config` preset) reads the workflows'
+  `uses:` lines and no other pin here. A `uses:` line is `owner/repo@<commit> # <tag>`; the pin
+  check compares that tag with the latest release.
 - A Mac's first `task install` (no `/run/current-system` yet) clears the way itself, after the
   build succeeds: the symlinks at every `dotfiles.links` path go, anything else there moves to
   `<path>.before-dotfiles`, and `/etc/zshenv` and `/etc/shells` move to `*.before-nix-darwin`.
-  `./bootstrap.zsh <machine>` is the whole install; there is no manual procedure.
+  `./bootstrap.zsh <machine>` is the whole install. What no switch can write (a setting inside
+  Raycast or Proton VPN, Proton's `lumo` installer) is set by hand, once, and listed per
+  machine in `docs/MACHINES.md`.
 - `path` is the zsh array tied to `$PATH`; never use it as a variable name. The `nixos/nix`
   image has no `sed`: mutate files in checks with bash `${var//old/new}`. `nix fmt` outside a
   git checkout needs `--tree-root`.
@@ -117,13 +125,15 @@ What the file system will not tell you:
   an `env.zsh` or `tasks/messages.zsh`), sets `set -euo pipefail`. `tasks/lint.zsh` enforces
   these plus `zsh -n` and no hardcoded `/opt/homebrew` or `/usr/local` outside a
   `# lint-allow: hardcoded-prefix` line. A script that talks to the user does it through
-  `tasks/messages.zsh`; lint does not check that. Scripts get the repo root as `DOTFILEDIR`;
-  the Taskfile uses `{{.ROOT_DIR}}`.
+  `tasks/messages.zsh`; lint does not check that. The Taskfile uses `{{.ROOT_DIR}}` and passes
+  it as `DOTFILEDIR` to the install scripts and the tests; `validate`, `audit`, `prune` and
+  `lint` find the root from their own path.
 - Machine identity is explicit (`task setup -- <name>`); never infer from hostname.
 - One concept per file, flat directories: one alias topic / function / machine / concern per
   file. The nestings that exist are `shell/functions/helpers/` (private primitives),
   `system/finder/` and `system/display/` (a concern with a file beside its nix),
-  `apps/git/functions/` (one script per git alias too long for one line), every
+  `apps/git/functions/` (one script per git alias too long for one line),
+  `apps/nextdns/container/` (Apple container's config, linked to `~/.config/container/`), every
   `apps/<name>/` and every `profiles/<name>/`.
 - Tests live at `tasks/tests/`; `task test` is the single aggregator. The repo tree holds
   source only; no generated file is tracked.
