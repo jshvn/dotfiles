@@ -23,6 +23,7 @@
         freeCmdSpace = false;
       };
       ghostty.enable = true;
+      rex.enable = false;
       terminal.enable = true;
       vscode.enable = true;
       claude-code = {

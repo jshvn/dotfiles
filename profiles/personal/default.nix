@@ -45,6 +45,7 @@
         freeCmdSpace = true;
       };
       ghostty.enable = true;
+      rex.enable = true;
       terminal.enable = true;
       vscode = {
         enable = true;

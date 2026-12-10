@@ -17,6 +17,7 @@
     ./lumo-code
     ./nextdns
     ./raycast
+    ./rex
     ./ssh
     ./starship
     ./terminal
