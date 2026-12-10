@@ -1,13 +1,16 @@
-# Rex (Superlogical's terminal multiplexer): the cask, which links the `rex` CLI, and the settings
-# chosen in Rex's Settings window, in its defaults domain. Every switch writes them, so a setting
-# changed in Rex goes back at the next one: change it here. Rex's agent skill and session hook
-# belong to jshvn/ai (apps/claude-code), and so does whether agents name sessions.
+# Rex (Superlogical's terminal multiplexer): the cask, which links the `rex` CLI; the settings
+# chosen in Rex's Settings window, in its defaults domain; and init.lua, its Lua configuration
+# (key bindings, actions, resume rules), which says how to change it. Every switch writes the
+# defaults, so a setting changed in Rex goes back at the next one: change it here. Rex's agent
+# skill and session hook belong to jshvn/ai (apps/claude-code), and so does whether agents name
+# sessions.
 { config, lib, ... }:
 {
   options.dotfiles.apps.rex.enable = lib.mkOption { type = lib.types.bool; };
 
   config = lib.mkIf config.dotfiles.apps.rex.enable {
     dotfiles.provided.casks = [ "rex-app" ];
+    dotfiles.links.".config/rex/init.lua" = "apps/rex/init.lua";
     system.defaults.CustomUserPreferences."com.superlogical.rex" = {
       "Workspace.appearance" = "dark";
       # Merino Dark, the theme apps/ghostty/config names
