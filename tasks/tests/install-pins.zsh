@@ -4,7 +4,8 @@
 # tasks/tests/install-pins.zsh -- smoke tests for tasks/install-pins.zsh
 #
 # Purpose:      Against a throwaway checkout (flake.lock, Taskfile.yml, a
-#               workflow), a throwaway jshvn/ai repo with two tags, and fake
+#               workflow with one action pinned by tag and one by commit), a
+#               throwaway jshvn/ai repo with two tags, and fake
 #               git ls-remote, curl and softwareupdate answering from fixture
 #               files: every pin current (including an input behind by less
 #               than seven days and a release line only nixpkgs has cut) prints
@@ -51,8 +52,8 @@ print -r -- '#!/bin/sh
 [ -f "$SANDBOX/softwareupdate" ] && exec cat "$SANDBOX/softwareupdate"; exit 1' > "$sandbox/bin/softwareupdate"
 chmod +x "$sandbox/bin/"*
 
-# --- the checkout: three inputs on the 26.05 line; nixpkgs and nix-darwin locked a month ago,
-# home-manager a day ago
+# --- the checkout: three inputs on the 26.05 line; the locked commits of nixpkgs and nix-darwin
+# are a month old, home-manager's a day old
 old=$(( EPOCHSECONDS - 30 * 86400 )) recent=$(( EPOCHSECONDS - 86400 ))
 jq -n --argjson old "$old" --argjson recent "$recent" '
   def input(o; r; rev; t; ref): {locked: {type: "github", owner: o, repo: r, rev: rev, lastModified: t},
@@ -65,7 +66,7 @@ jq -n --argjson old "$old" --argjson recent "$recent" '
 print -r -- '  IMAGE: nixos/nix:2.35.2@sha256:0123' > "$repo/Taskfile.yml"
 print -r -- '      - uses: actions/checkout@v7.0.1
       - uses: ./.github/actions/local
-      - uses: cachix/install-nix-action@v31.11.1' > "$repo/.github/workflows/ci.yml"
+      - uses: cachix/install-nix-action@0123456789abcdef0123456789abcdef01234567 # v31.11.1' > "$repo/.github/workflows/ci.yml"
 
 # --- the jshvn/ai checkout: tags 1.0 and 1.1
 git init -q -b main "$ai"
@@ -114,7 +115,8 @@ none='Software Update Tool
 Finding available software
 No new software available.'
 
-# 1. Every pin current: home-manager is behind but locked a day ago; only nixpkgs has cut 26.11.
+# 1. Every pin current: home-manager is behind but its locked commit is a day old; only nixpkgs
+# has cut 26.11; the commit-pinned action's comment names the latest release.
 fixtures "aaa${T}refs/heads/nixos-26.05
 fff${T}refs/heads/nixos-26.05-small
 eee${T}refs/heads/nixos-26.11" \
@@ -124,6 +126,7 @@ eee${T}refs/heads/nixos-26.11" \
 run 2.35.2 1.1
 expect current.all "all current"
 expect current.no-warning "WARN" absent
+expect current.commit-pin "cachix" absent
 
 # 2. Every pin stale: nixpkgs behind and a month old; home-manager behind but recent; all three
 # have cut 26.11; Nix moved past the image; a newer checkout release; a macOS update; ai on 1.0.
@@ -148,6 +151,7 @@ expect stale.release "26\.11.*flake\.nix|flake\.nix.*26\.11"
 expect stale.image "nixos/nix:2\.35\.2.*2\.36\.0"
 expect stale.image-bump "hub\.docker\.com/v2/repositories/nixos/nix/tags/2\.36\.0"
 expect stale.action "actions/checkout@v7\.0\.1.*v7\.1\.0"
+expect stale.action-bump "actions/checkout@<that commit> # v7\.1\.0"
 expect stale.action-current "cachix" absent
 expect stale.macos "macOS Golden Gate 27\.0\.1-27A400"
 expect stale.ai "jshvn/ai.*1\.0.*1\.1"

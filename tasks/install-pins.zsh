@@ -6,10 +6,11 @@
 # Purpose:      The last step of `task install`. Takes the evaluated
 #               declaration on stdin and checks each version the install
 #               leaves alone against upstream: flake.lock's inputs (behind
-#               their branch and locked over seven days ago), the NixOS
-#               release line (once every input has the next branch), the
+#               their branch, the locked commit over seven days old), the
+#               NixOS release line (once every input has the next branch), the
 #               Taskfile's nixos/nix image (against the declared Nix), the
-#               GitHub Actions `uses:` versions, macOS updates, and a jshvn/ai
+#               GitHub Actions `uses:` versions (a tag, or a commit with its
+#               tag in the trailing comment), macOS updates, and a jshvn/ai
 #               ref that is a tag. A stale pin is a warning with its bump on
 #               the line under it; a failed lookup is a warning too; nothing
 #               stale prints one check.
@@ -56,7 +57,7 @@ for row in ${(f)"$(jq -r '.nodes | to_entries[] | select(.value.locked.type == "
   if [[ -z "${HEADS[$repo]}" ]]; then
     failed+=("$name")
   elif [[ -n "$up" && "$up" != "$rev" ]] && (( EPOCHSECONDS - modified > 7 * 86400 )); then
-    behind+=("$name ($ref, locked $(strftime %F "$modified"))")
+    behind+=("$name ($ref, locked commit from $(strftime %F "$modified"))")
   fi
 done
 if (( $#failed )); then unknown "flake.lock (${(j:, :)failed})"; fi
@@ -92,11 +93,19 @@ if [[ -n "$tag" && -n "$nixv" && "$tag" != "$nixv" ]]; then
 fi
 
 # --- GitHub Actions: each uses: against its latest release ----------------------
+# A line is `uses: owner/repo@<commit> # <tag>`, the comment naming the release the commit is,
+# or `uses: owner/repo@<tag>`. A commit without that comment reads as stale: nothing says
+# which release it is.
 workflows=("$DOTFILEDIR"/.github/workflows/*.y(a|)ml(N))
 uses=()
 for line in ${(M)${(f)"$( (( $#workflows )) && cat $workflows)"}:#*uses:*@*}; do
-  spec=${${=${line#*uses:}}[1]}
-  [[ "$spec" == ./* || "$spec" == docker://* ]] || uses+=("$spec")
+  words=(${=${line#*uses:}})
+  [[ "$words[1]" == ./* || "$words[1]" == docker://* ]] && continue
+  action=${words[1]%@*} version=${words[1]##*@}
+  if [[ "$version" =~ '^[0-9a-f]{40}$' && "${words[2]:-}" == '#' && -n "${words[3]:-}" ]]; then
+    version=$words[3]
+  fi
+  uses+=("$action@$version")
 done
 for spec in ${(u)uses}; do
   action=${spec%@*} version=${spec##*@}
@@ -106,7 +115,8 @@ for spec in ${(u)uses}; do
   if [[ -z "$latest" ]]; then
     unknown "$spec"
   elif [[ "$latest" != "$version" ]]; then
-    pin "$spec in .github/workflows/; the latest release is $latest" "change each uses: $spec to @$latest"
+    pin "$spec in .github/workflows/; the latest release is $latest" \
+      "gh api repos/$repo/commits/$latest --jq .sha, then write each uses: $action@<that commit> # $latest"
   fi
 done
 
