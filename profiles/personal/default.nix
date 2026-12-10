@@ -31,6 +31,7 @@
         "/Applications/Spotify.app"
         "/Applications/Gitfox.app"
         "/Applications/Visual Studio Code.app"
+        "/Applications/Rex.app"
         "/Applications/Ghostty.app"
         "/Applications/1Password.app"
         "/System/Applications/FaceTime.app"
