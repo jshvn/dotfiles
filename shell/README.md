@@ -61,8 +61,8 @@ Use a fragment for an environment variable that an app needs.
 ## Add a function
 
 1. Create `functions/<name>.zsh`.
-2. Put the docstring comment on the line that defines the function. `aliaslist` and
-   `functionlist` read this comment.
+2. Put the docstring comment on the line that defines the function. `functionlist` prints
+   that line.
 
 A primitive that other functions call goes in `functions/helpers/`. Its name starts with
 `_dotfiles_`.

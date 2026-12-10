@@ -39,9 +39,9 @@ METALS=(
     "raysium"
 )
 
-for i in $METALS
+for metal in $METALS
 do
-    alias $i="ssh josh@$i-ssh.jgrid.net"
+    alias $metal="ssh josh@$metal-ssh.jgrid.net"
 done
 
-unset METALS
+unset METALS metal

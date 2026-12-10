@@ -3,38 +3,28 @@
 # =============================================================================
 # shell/functions/aliaslist.zsh -- enumerate dotfiles + system aliases
 #
-# Purpose:      List every alias defined under shell/aliases/ plus every
-#               system alias that is not a dotfiles alias; pretty-print with
-#               highlight under a Dotfiles / System split header.
-# Depends on:   $DOTFILEDIR, highlight, tput, grep.
+# Purpose:      List every alias the files linked into aliases.d define, then
+#               every other alias in the shell; pretty-print with highlight
+#               under a Dotfiles / System split header.
+# Depends on:   $DOTFILES_STATE/aliases.d, highlight, tput.
 # Side effects: stdout only.
 # =============================================================================
 
 function aliaslist() {    # aliaslist() lists all dotfiles and system aliases. ex: $ aliaslist
-    local -A dotfiles_aliases  # Associative array for O(1) lookup
-    local yellow=$(tput setaf 3) reset=$(tput sgr0)
+    local yellow=$(tput setaf 3) reset=$(tput sgr0) file
+    # What the alias files define, read by sourcing them into a subshell that starts with no
+    # aliases: one made in a loop or under an `if` counts, as it does in the live shell.
+    local -a ours=(${(f)"$(
+        unalias -m '*'
+        for file in "${DOTFILES_STATE}/aliases.d/"*.zsh(-.N); do source "$file" >/dev/null 2>&1; done
+        alias -L
+    )"})
+    local -a all=(${(f)"$(alias -L)"})
 
-    # Helper: print aliases from files and track them
-    _print_aliases_from_dir() {
-        local dir="$1"
-        for file in "$dir"/*.zsh(.N); do
-            grep '^alias' "$file" 2>/dev/null | while IFS= read -r line; do
-                local name="${line#alias }"
-                name="${name%%=*}"
-                dotfiles_aliases[$name]=1
-                echo "$line" | highlight --syntax=bash
-            done
-        done
-    }
-
-    # Dotfiles aliases (flat shell/aliases/ directory)
     echo "${yellow}── Dotfiles ──${reset}"
-    _print_aliases_from_dir "${DOTFILEDIR}/shell/aliases"
+    print -rl -- $ours | highlight --syntax=bash
 
     # System aliases (excluding dotfiles aliases)
     echo "\n${yellow}── System ──${reset}"
-    alias | while IFS= read -r line; do
-        local name="${line%%=*}"
-        (( ${+dotfiles_aliases[$name]} )) || echo "$line" | highlight --syntax=bash
-    done
+    print -rl -- ${all:|ours} | highlight --syntax=bash
 }

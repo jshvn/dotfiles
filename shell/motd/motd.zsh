@@ -157,7 +157,7 @@ _motd_mark() {
     curl -fsS --max-time 10 https://brand.ijosh.com/mark/jshvn-mark-on-dark-512.png
 }
 
-# Open pull requests across jshvn's repos, Dependabot's included.
+# Open pull requests across jshvn's repos, Renovate's included.
 _motd_prs() {
     local out
     out=$(gh search prs --owner jshvn --state open --limit 100 \
