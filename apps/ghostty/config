@@ -57,31 +57,12 @@ macos-icon = paper
 # schemes and other terminal features work correctly over SSH.
 shell-integration-features = ssh-env
 
-palette = 0=#35424c
-palette = 1=#b45648
-palette = 2=#6caa71
-palette = 3=#c4ac62
-palette = 4=#6d96b4
-palette = 5=#bd7bcd
-palette = 6=#7ccbcd
-palette = 7=#dee5eb
-palette = 8=#465c6d
-palette = 9=#df6c5a
-palette = 10=#79be7e
-palette = 11=#e5c872
-palette = 12=#67b5ed
-palette = 13=#d389e5
-palette = 14=#84dde0
-palette = 15=#e5eff5
-
-background = #212733
-foreground = #e6e6e6
-
-cursor-color = #e0e0e0
-cursor-text = #191d27
-
-selection-background = #273d4c
-selection-foreground = #e0e0e0
+# Rex's Merino Dark: Ghostty's built-in GitHub Dark Default with Merino's cursor text, and the
+# 256-color palette generated from the 16 colors, as Merino defines it.
+theme = GitHub Dark Default
+cursor-text = #eff8ff
+palette-generate = true
+palette-harmonious = true
 
 # Set background opacity to 95%
 background-opacity = 0.95
