@@ -20,7 +20,8 @@ answers it in one file.
 - Special handling, each by hand, once: Raycast's script-command directory (`apps/raycast/`)
   is registered in Raycast; Proton VPN's custom DNS server is `127.0.0.1` (`apps/nextdns/`);
   no DNS configuration profile is installed (System Settings > General > Device Management),
-  because one overrides the NextDNS proxy while the VPN is off.
+  because one overrides the NextDNS proxy while the VPN is off; Proton's installer has put
+  `lumo` in `~/.local/bin` (`apps/lumo-code/`).
 
 ## harmonium
 
@@ -29,8 +30,8 @@ answers it in one file.
   `nixpkgs.hostPlatform` in `machines/harmonium.nix` to `x86_64-darwin` if it prints `x86_64`.
 - Profile: `personal`, identical to lerasium's.
 - Special handling: `./bootstrap.zsh harmonium` installs it. Then, by hand, once, as on
-  lerasium: Proton VPN's custom DNS server is `127.0.0.1`, and no DNS configuration profile is
-  installed.
+  lerasium: Proton VPN's custom DNS server is `127.0.0.1`, no DNS configuration profile is
+  installed, and Proton's installer has put `lumo` in `~/.local/bin`.
 
 ## work (profile only)
 

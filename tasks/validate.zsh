@@ -8,7 +8,8 @@
 #               validate` via nix eval) and verifies, domain by domain, that
 #               the machine matches it: shell plumbing, hostname, every link,
 #               the profile identity (git email, ssh agent), every Homebrew
-#               package and cask artifact, the jshvn/ai checkout, and every
+#               package and cask artifact, the jshvn/ai checkout, the Lumo
+#               Code binary and its signature, and every
 #               macOS default plus the Dock's tiles, the display preset and sleep, the
 #               symbolic hotkeys, the application firewall, Terminal's
 #               profile and Firefox's policy, warning for each policy
@@ -16,6 +17,7 @@
 #               One check/cross line per item; exits 1 on any drift.
 # Depends on:   jq; git; brew; defaults; dscl; PlistBuddy; plutil; scutil; ssh-add;
 #               pmset; socketfilterfw; swift (Xcode CLT); unzip; launchctl; curl;
+#               codesign;
 #               tasks/messages.zsh;
 #               system/display/display-mode.swift;
 #               apps/terminal/clear-dark.terminal; DOTFILES_STATE env var (the
@@ -197,6 +199,19 @@ if [[ "$(j '.dotfiles.apps."claude-code".enable')" == true ]]; then
     if [[ -f "$dir/Taskfile.yml" ]]; then
       if task -d "$dir" validate >/dev/null 2>&1; then check "ai repo: task validate passed"; else fail "ai repo: task validate failed (run: task -d $dir validate)"; fi
     fi
+  fi
+fi
+
+# --- lumo-code: the binary from Proton's installer, signed by Proton AG -------
+if [[ "$(j '.dotfiles.apps."lumo-code".enable')" == true ]]; then
+  info "lumo-code"
+  lumo="$HOME/.local/bin/lumo"
+  if [[ ! -x "$lumo" ]]; then
+    fail "$lumo missing (run Proton's installer: https://developer.proton.me/lumo-code/guides/get-started)"
+  elif codesign --verify --strict -R='anchor apple generic and certificate leaf[subject.OU] = "2SB5Z68H26"' "$lumo" 2>/dev/null; then
+    check "$lumo is signed by Proton AG"
+  else
+    fail "$lumo is not signed by Proton AG's Developer ID (2SB5Z68H26)"
   fi
 fi
 

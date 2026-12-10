@@ -14,6 +14,7 @@
     ./firefox
     ./ghostty
     ./git
+    ./lumo-code
     ./nextdns
     ./raycast
     ./ssh
