@@ -4,9 +4,10 @@
 # apps/zsh/functions/ipv6lookup.zsh -- local and public IPv6 enumeration
 #
 # Purpose:      List every non-link-local IPv6 address bound to a local
-#               interface, plus the public IPv6 as seen by the first
-#               responsive provider in a small ordered list.
-# Depends on:   ifconfig, curl, awk, grep.
+#               interface, the Cloudflare Mesh address labelled as such,
+#               plus the public IPv6 as seen by the first responsive
+#               provider in a small ordered list.
+# Depends on:   ifconfig, curl, awk, grep, _dotfiles_mesh_iface.
 # Side effects: outbound HTTPS requests to ip-lookup providers; stdout only.
 # =============================================================================
 
@@ -19,8 +20,9 @@ function ipv6lookup() {    # ipv6lookup() lists local and public IPv6 addresses.
         "https://ident.me"
     )
     
-	# macOS / BSD: parse inet6 lines, skip link-local (fe80) and localhost
-	ifconfig | awk '/^[^[:space:]]+:/ { iface=$1; sub(/:$/,"",iface) } $1=="inet6" { addr=$2; sub(/%.*/,"",addr); if (addr!~"^fe80" && addr!="::1") print iface": "addr }'
+	# macOS / BSD: parse inet6 lines, skip link-local (fe80) and localhost; the
+	# Cloudflare Mesh interface prints as "Mesh IPv6" in place of its utun name
+	ifconfig | awk -v mesh="$(_dotfiles_mesh_iface)" '/^[^[:space:]]+:/ { iface=$1; sub(/:$/,"",iface) } $1=="inet6" { addr=$2; sub(/%.*/,"",addr); if (addr!~"^fe80" && addr!="::1") print (iface==mesh ? "Mesh IPv6" : iface)": "addr }'
 
 	# Public ipv6 address (try a list of providers that support ipv6) with short timeout
 	local public_ipv6

@@ -4,9 +4,10 @@
 # apps/zsh/functions/ipv4lookup.zsh -- local and public IPv4 enumeration
 #
 # Purpose:      List every non-loopback IPv4 address bound to a local
-#               interface, plus the public IPv4 as seen by the first
-#               responsive provider in a small ordered list.
-# Depends on:   ifconfig, curl, awk.
+#               interface, the Cloudflare Mesh address labelled as such,
+#               plus the public IPv4 as seen by the first responsive
+#               provider in a small ordered list.
+# Depends on:   ifconfig, curl, awk, _dotfiles_mesh_iface.
 # Side effects: outbound HTTPS requests to ip-lookup providers; stdout only.
 # =============================================================================
 
@@ -19,8 +20,9 @@ function ipv4lookup() {    # ipv4lookup() lists local and public IPv4 addresses.
         "https://icanhazip.com"
     )
 
-	# macOS / BSD: parse ifconfig output, skip loopback
-	ifconfig | awk '/^[^[:space:]]+:/ { iface=$1; sub(/:$/,"",iface) } $1=="inet" && $2!="127.0.0.1" { print iface": "$2 }'
+	# macOS / BSD: parse ifconfig output, skip loopback; the Cloudflare Mesh
+	# interface prints as "Mesh IPv4" in place of its utun name
+	ifconfig | awk -v mesh="$(_dotfiles_mesh_iface)" '/^[^[:space:]]+:/ { iface=$1; sub(/:$/,"",iface) } $1=="inet" && $2!="127.0.0.1" { print (iface==mesh ? "Mesh IPv4" : iface)": "$2 }'
 
 	# Public ipv4 address (try a couple of providers, short timeout)
 	local public_ipv4
