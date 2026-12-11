@@ -9,15 +9,18 @@
 #               fails); on a Mac where nix-darwin is not active yet, clears the
 #               paths home-manager will link and moves /etc/zshenv and
 #               /etc/shells aside; switches with the built darwin-rebuild; then
+#               upgrades every formula, so an undeclared dependency never
+#               falls behind a library it links; then
 #               lists what is installed beyond the declaration (prune.zsh
 #               --list), which only `task prune` uninstalls; then warns about
 #               each pin the install does not move (install-pins.zsh).
 # Depends on:   DOTFILEDIR, MACHINE, NIX env vars (NIX_CONFIG when set); jq;
-#               sudo; tasks/messages.zsh; tasks/install-clear-links.zsh;
+#               sudo; brew (under the declaration's brewPrefix); tasks/messages.zsh; tasks/install-clear-links.zsh;
 #               tasks/prune.zsh; tasks/install-pins.zsh.
 # Side effects: writes the `result` link in the checkout; on a first switch,
 #               removes or renames paths under $HOME and (sudo) renames
-#               /etc/zshenv and /etc/shells; activates the system (sudo).
+#               /etc/zshenv and /etc/shells; activates the system (sudo);
+#               upgrades every outdated Homebrew formula.
 # =============================================================================
 
 set -euo pipefail
@@ -54,6 +57,15 @@ fi
 
 # --- switch --------------------------------------------------------------------
 sudo env NIX_CONFIG="${NIX_CONFIG:-}" "$DOTFILEDIR/result/sw/bin/darwin-rebuild" switch --flake "$DOTFILEDIR#$MACHINE"
+
+# --- upgrade every formula, declared or not -------------------------------------
+# The switch's brew bundle upgrades only what the Brewfile lists, plus the dependencies those
+# upgrades require. Another dependent of such a dependency stays behind, still linked to the
+# library version the upgrade removed, and every program that loads it aborts.
+# The switch has just run brew update.
+info "upgrading every formula, including dependencies the Brewfile does not list"
+HOMEBREW_NO_AUTO_UPDATE=1 "$(jq -r .brewPrefix <<< "$declared")/bin/brew" upgrade --formula < /dev/null ||
+  warn "brew upgrade failed (above); the switch has finished: run brew upgrade --formula"
 
 # --- list what is no longer declared; task prune uninstalls it ----------------
 zsh "$HERE/prune.zsh" --list <<< "$declared" || true # a hint; the switch has already finished

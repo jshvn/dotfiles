@@ -10,7 +10,8 @@ every package; the shell is the repo's own zsh, linked straight from the checkou
 (out-of-store symlinks) so an edit is live without a switch.
 
 Three stages: evaluate (`nix eval` of the selected machine, the `SHAPE` in `Taskfile.yml`),
-activate (`task install`: fast-forward, `darwin-rebuild switch`, antidote bundles), read back
+activate (`task install`: fast-forward, `darwin-rebuild switch`, `brew upgrade --formula`,
+antidote bundles), read back
 (`task validate` walks the evaluation against the live system).
 
 | Concept | Location |
