@@ -4,11 +4,7 @@ This directory contains the plumbing. It declares the options that each profile 
 turns these options into nix-darwin and home-manager configuration. A profile does not refer
 to a file here. A profile only sets `dotfiles.*` options.
 
-| File | Contents |
-|------|----------|
-| `default.nix` | Imports the other modules. Declares `dotfiles.checkout`, the path that all links point into. Declares `dotfiles.profile`, an enum of the directories in `profiles/`. Declares `dotfiles.links`, the only link registry. home-manager installs each link as an out-of-store symlink. Declares the user and its login shell. Turns on Nix flakes. Starts the Nix garbage collection each week. |
-| `packages.nix` | Declares `dotfiles.provided.*`, the install registry: the formulae, the casks and the App Store apps that the apps in `apps/` install. Gets the taps from the formula names. Sets `homebrew.brews`, `homebrew.casks`, `homebrew.masApps` and `homebrew.taps`. |
-| `homebrew.nix` | Installs Homebrew if it is missing, just before `brew bundle`. Sets `homebrew.onActivation`. Each switch updates and upgrades the packages. Cleanup stays off, because `task prune` asks before it removes a package. |
+The comment at the top of each file tells what the file declares.
 
 A module does not install. Each formula, cask and App Store app is an app in `apps/`.
 
