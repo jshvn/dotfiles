@@ -1,5 +1,6 @@
 # The unconditional tier: the bootstrap toolchain and what shell/
-# breaks without. A base tool with a config file is an app directory instead (eza, git, ssh).
+# breaks without. A base tool with a config file is an app directory instead (eza, git, ssh,
+# trippy).
 { ... }:
 {
   dotfiles.provided.formulae = [
@@ -18,7 +19,6 @@
     "onefetch"
     "rdap"
     "taplo"
-    "trippy"
     "whois"
     "yq"
     "zsh"

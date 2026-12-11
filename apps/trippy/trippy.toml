@@ -1,0 +1,29 @@
+# apps/trippy/trippy.toml -- the theme for trippy (`trip`, the traceroute TUI).
+#
+# Linked to ~/.config/trippy/trippy.toml, where trippy looks for it. An item
+# left out keeps trippy's default, an ANSI color name, so it follows the
+# terminal's palette (Merino Deep in Ghostty and Rex). The items below are the
+# ones whose default reads badly on that palette: trippy paints its background
+# ANSI black, which Merino Deep makes a mid slate, its header and info bars
+# bright white, and its dialogs blue.
+#
+# The bars, the dialogs and the map's info panel sit on bright black, as the
+# prompt's pills do. `trip --print-config-template` lists every item.
+#
+# ponytail: trippy has no name for the terminal's own background, so bg-color
+# is Merino Deep's background as hex (`background` in apps/ghostty/config; a
+# hex value takes no `#`). It is the one value here that does not follow the
+# terminal: change it with the palette, and a terminal with another background
+# (Terminal.app's Clear Dark) shows this one behind trippy.
+
+[theme-colors]
+bg-color = "121417"
+hops-table-header-bg-color = "darkgray"
+hops-table-header-text-color = "white"
+info-bar-bg-color = "darkgray"
+info-bar-text-color = "gray"
+help-dialog-bg-color = "darkgray"
+settings-dialog-bg-color = "darkgray"
+settings-table-header-bg-color = "121417"
+settings-table-header-text-color = "white"
+map-info-panel-bg-color = "darkgray"
