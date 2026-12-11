@@ -129,7 +129,7 @@ tasks:
       - 'echo "machine: {{.CLI_ARGS}}"'
 
   install:
-    desc: 'Fast-forward the checkout (warn-only), build and switch the selected machine (a first run on a Mac clears the way itself), list what is no longer declared, warn about each pin it does not move, refresh the zsh plugin bundles'
+    desc: 'Fast-forward the checkout (warn-only), build and switch the selected machine (a first run on a Mac clears the way itself), upgrade every formula the Brewfile does not list, list what is no longer declared, warn about each pin it does not move, refresh the zsh plugin bundles'
     preconditions: &need-machine
       - sh: test -f '{{.ROOT_DIR}}/machines/{{.MACHINE}}.nix'
         msg: 'no machine selected (no machines/{{.MACHINE}}.nix): task setup -- <name>; the machines are: {{.MACHINES | trim}}'
