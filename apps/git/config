@@ -56,7 +56,8 @@
     light = false
     side-by-side = true
     line-numbers = true
-    syntax-theme = Monokai Extended
+    # the terminal's 16 colors, so diffs follow Merino Deep as bat does
+    syntax-theme = ansi
 
 [status]
     showUntrackedFiles = all

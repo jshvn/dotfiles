@@ -43,8 +43,9 @@ export MPLCONFIGDIR="${XDG_CONFIG_HOME}/matplotlib"
 export EDITOR="nano"
 
 # highlight reads its default options from here, so every caller (aliases,
-# functions, git aliases) gets the same output format and theme.
-export HIGHLIGHT_OPTIONS="--out-format=xterm256 --style=duotone-dark-sky"
+# functions, git aliases) gets the same output format and theme: Merino Deep in
+# 24-bit color, from the theme apps/highlight/ links.
+export HIGHLIGHT_OPTIONS="--out-format=truecolor --style=$XDG_CONFIG_HOME/highlight/merino-deep.theme"
 
 # UTF-8 locale -- critical for prompt width calculation in zsh.
 export LANG="${LANG:-en_US.UTF-8}"

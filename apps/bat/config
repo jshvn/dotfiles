@@ -1,0 +1,5 @@
+# apps/bat/config -- bat's default options; linked to ~/.config/bat/config.
+#
+# ansi paints with the terminal's 16 colors, so bat follows Merino Deep, the jshvn/brand palette
+# in Ghostty and Rex, as eza, grc and delta do.
+--theme=ansi

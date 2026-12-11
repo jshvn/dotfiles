@@ -28,14 +28,14 @@ fi
 # Colourise man pages. LESS_TERMCAP_* reference:
 # https://unix.stackexchange.com/questions/108699
 # `command env`, not `env`: on a reload the grc alias below exists when this body is parsed, and
-# man run through grc sees a pipe and drops its pager.
+# man run through grc sees a pipe and drops its pager. Standout (search hits, the status line)
+# stays the terminal's reverse video: Merino Deep's yellow and blue are one luminance, so the
+# palette has no readable pair for it.
 man() {
   command env \
     LESS_TERMCAP_mb=$(printf "\e[1;34m") \
     LESS_TERMCAP_md=$(printf "\e[1;34m") \
     LESS_TERMCAP_me=$(printf "\e[0m") \
-    LESS_TERMCAP_se=$(printf "\e[0m") \
-    LESS_TERMCAP_so=$(printf "\e[1;44;33m") \
     LESS_TERMCAP_ue=$(printf "\e[0m") \
     LESS_TERMCAP_us=$(printf "\e[1;32m") \
     man "$@"
