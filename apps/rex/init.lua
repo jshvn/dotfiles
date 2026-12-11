@@ -6,6 +6,8 @@
 --                 and settings (rex.set), such as resume rules
 --   default.nix   anything in Rex's Settings window (theme, sidebar, fonts), as
 --                 keys in its defaults domain
+--   aliases.zsh   the shell hook that names a session after its git repository;
+--                 Rex calls no event handler (rex.on) from this file
 --
 -- Only what differs from Rex's defaults is set here. Keep it to this one file: a
 -- file it requires needs a dotfiles.links entry of its own.
