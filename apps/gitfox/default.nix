@@ -5,5 +5,6 @@
 
   config = lib.mkIf config.dotfiles.apps.gitfox.enable {
     dotfiles.provided.casks = [ "gitfox" ];
+    dotfiles.dock.gitfox = "/Applications/Gitfox.app";
   };
 }

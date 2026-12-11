@@ -5,5 +5,6 @@
 
   config = lib.mkIf config.dotfiles.apps.fantastical.enable {
     dotfiles.provided.casks = [ "fantastical" ];
+    dotfiles.dock.fantastical = "/Applications/Fantastical.app";
   };
 }

@@ -5,5 +5,6 @@
 
   config = lib.mkIf config.dotfiles.apps.spotify.enable {
     dotfiles.provided.casks = [ "spotify" ];
+    dotfiles.dock.spotify = "/Applications/Spotify.app";
   };
 }

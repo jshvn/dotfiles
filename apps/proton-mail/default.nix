@@ -5,5 +5,6 @@
 
   config = lib.mkIf config.dotfiles.apps.proton-mail.enable {
     dotfiles.provided.casks = [ "proton-mail" ];
+    dotfiles.dock.proton-mail = "/Applications/Proton Mail.app";
   };
 }

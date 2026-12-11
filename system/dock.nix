@@ -1,6 +1,23 @@
 { config, lib, ... }:
 let
+  cfg = config.dotfiles;
   user = config.system.primaryUser;
+  # Apple's own apps, which nothing in apps/ installs
+  builtIn = {
+    app-store = "/System/Applications/App Store.app";
+    apps = "/System/Applications/Apps.app";
+    facetime = "/System/Applications/FaceTime.app";
+    iphone-mirroring = "/System/Applications/iPhone Mirroring.app";
+    maps = "/System/Applications/Maps.app";
+    messages = "/System/Applications/Messages.app";
+    photos = "/System/Applications/Photos.app";
+    system-settings = "/System/Applications/System Settings.app";
+  };
+  known = builtIn // cfg.dock;
+  bundle =
+    name:
+    known.${name}
+      or (throw ''dotfiles.system.dockApps: no Dock entry "${name}"; an app in apps/ has one only while it is on. Known: ${lib.concatStringsSep ", " (builtins.attrNames known)}'');
 in
 {
   options.dotfiles.system.dock = lib.mkOption {
@@ -11,10 +28,16 @@ in
   # the one non-bool under system: the app list is a profile's choice, the rest of the Dock is not
   options.dotfiles.system.dockApps = lib.mkOption {
     type = lib.types.nullOr (lib.types.listOf lib.types.str);
-    description = "the Dock's apps, left to right; null leaves them alone";
+    description = "the Dock's apps by name, left to right: an app in apps/ that is on, or one of Apple's own (system/dock.nix); null leaves them alone";
   };
 
-  config = lib.mkIf config.dotfiles.system.dock {
+  options.dotfiles.dock = lib.mkOption {
+    type = lib.types.attrsOf lib.types.str;
+    default = { };
+    description = "name -> .app bundle: what dockApps may name; an app registers its own, under its directory name";
+  };
+
+  config = lib.mkIf cfg.system.dock {
     system.defaults.dock = {
       orientation = "bottom";
       tilesize = 45;
@@ -27,7 +50,7 @@ in
       autohide-time-modifier = 0.15;
       # written before Homebrew installs the casks, so on a Mac's first switch a cask app is
       # missing from the Dock until the next switch rewrites the list and restarts the Dock
-      persistent-apps = config.dotfiles.system.dockApps;
+      persistent-apps = lib.mapNullable (map bundle) cfg.system.dockApps;
       persistent-others = [
         {
           folder = {

@@ -5,5 +5,6 @@
 
   config = lib.mkIf config.dotfiles.apps.discord.enable {
     dotfiles.provided.casks = [ "discord" ];
+    dotfiles.dock.discord = "/Applications/Discord.app";
   };
 }

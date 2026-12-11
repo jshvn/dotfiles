@@ -23,6 +23,7 @@ in
 
   config = lib.mkIf config.dotfiles.apps.rex.enable {
     dotfiles.provided.casks = [ "rex-app" ];
+    dotfiles.dock.rex = "/Applications/Rex.app";
     dotfiles.links.".config/rex/init.lua" = "apps/rex/init.lua";
     dotfiles.shell.aliases.rex = "apps/rex/aliases.zsh";
     system.activationScripts.postActivation.text = ''
