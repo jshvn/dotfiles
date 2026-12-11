@@ -2,6 +2,7 @@
 # chosen in Rex's Settings window, in its defaults domain; and init.lua, its Lua configuration
 # (the pane-resize key bindings), which says what goes in it and how to change it. Every switch
 # writes the defaults, so a setting changed in Rex goes back at the next one: change it here.
+# aliases.zsh is the shell hook that names a session after the git repository its shell is in.
 # Rex's agent skill and session hook belong to jshvn/ai (apps/claude-code), and so does whether
 # agents name sessions.
 #
@@ -23,6 +24,7 @@ in
   config = lib.mkIf config.dotfiles.apps.rex.enable {
     dotfiles.provided.casks = [ "rex-app" ];
     dotfiles.links.".config/rex/init.lua" = "apps/rex/init.lua";
+    dotfiles.shell.aliases.rex = "apps/rex/aliases.zsh";
     system.activationScripts.postActivation.text = ''
       sudo -u ${user} -H defaults write com.superlogical.rex Workspace.customThemes -data "$(/usr/bin/xxd -p ${./custom-themes.json} | tr -d '\n')"
     '';
