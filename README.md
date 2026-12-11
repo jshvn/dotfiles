@@ -57,31 +57,12 @@ command again. You can do the install or the update more than one time. The resu
 
 ## Commands
 
-| Command | Purpose |
-|---------|---------|
-| `task setup -- <machine>` | Saves the machine selection. |
-| `task install` | Updates the checkout and applies the configuration. Updates the zsh plugin bundles. Lists the packages that are not declared, but does not remove them. Shows a warning for each pinned version that is out of date, because the install does not update it. The warning gives the update procedure. |
-| `task prune` | Removes each package that the configuration does not declare. Brew shows the list and asks first. This includes Mac App Store apps, VS Code extensions, and go, cargo, uv, npm and krew installs. |
-| `task rollback` | Activates the previous generation. |
-| `task show` | Shows the evaluated configuration as JSON. |
-| `task diff` | Shows the changes that `task install` will make. The Nix closure diff shows first. The new Homebrew packages show second. |
-| `task validate` | Compares the live system with the configuration. Exits with code 1 if they are different. |
-| `task audit` | Shows the state that is not in the configuration. Shows known CVEs. |
-| `task check` | Evaluates each machine and each profile in the pinned Nix image. |
-| `task lint` | Checks the zsh scripts, the Nix format and the menu. `tasks/lint.zsh` contains the rules. |
-| `task fmt` | Formats the Nix files. |
-| `task test` | Does the smoke tests and the negative evaluations. On a Mac, it also measures the cold start time of an interactive zsh. The limit is 500 ms. |
+Enter `task` to show the menu. The menu groups the tasks by their effect on the Mac. It gives
+the purpose and the cautions of each task. Enter `task --list` to show the generated list.
 
 The `check`, `lint`, `fmt` and `test` tasks operate in the pinned Nix image. These tasks need
 Apple `container` or Docker. If the Apple `container` daemon is on, the Taskfile uses it. If
 not, the Taskfile uses Docker. To always use Docker, set `ENGINE=docker`.
-
-Renovate reads the GitHub Actions versions in `.github/workflows/`. `renovate.json` contains
-its configuration. Renovate does not read the other pinned versions. `task install` checks all
-of them.
-
-Enter `task` to show the menu. The menu groups the tasks by their effect on the Mac. Enter
-`task --list` to show the generated list.
 
 ## Where things live
 
