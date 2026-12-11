@@ -5,5 +5,6 @@
 
   config = lib.mkIf config.dotfiles.apps.lumo.enable {
     dotfiles.provided.casks = [ "lumo" ];
+    dotfiles.dock.lumo = "/Applications/Lumo.app";
   };
 }

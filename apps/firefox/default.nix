@@ -17,6 +17,7 @@
 
   config = lib.mkIf config.dotfiles.apps.firefox.enable {
     dotfiles.provided.casks = [ "firefox" ];
+    dotfiles.dock.firefox = "/Applications/Firefox.app";
     dotfiles.shell.env.firefox = "apps/firefox/env.zsh";
     system.defaults.CustomUserPreferences."org.mozilla.firefox" = {
       EnterprisePoliciesEnabled = true;

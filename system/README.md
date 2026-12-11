@@ -4,8 +4,9 @@ This directory contains the macOS settings. Each System Settings concern has one
 file declares its own option, `options.dotfiles.system.<concern>`. This option is a bool with
 no default. The file declares its configuration under
 `config = lib.mkIf config.dotfiles.system.<concern> { ... }`. A profile sets each concern to
-true or false. The one exception is `dockApps` in `dock.nix`. It is a list that each profile
-sets.
+true or false. The one exception is `dockApps` in `dock.nix`. It is a list of app names that
+each profile sets. `dock.nix` gets the bundle of each name from `dotfiles.dock`, where each app
+in `apps/` registers its own, and from its list of the Apple apps.
 
 The `description` of the option in each file tells what the concern sets.
 
@@ -34,8 +35,8 @@ nix-darwin has these limits:
 `tasks/validate.zsh` reads each key back from the live system. For a typed group, it uses its
 `DOMAIN` table. This table maps each group to a defaults domain. It reads
 `CustomUserPreferences`, `CustomSystemPreferences` and ByHost keys directly. If you add a typed
-group, add a `DOMAIN` row. If you do not, `task validate` reports a failure. It does not read
-back a list, such as the Dock apps.
+group, add a `DOMAIN` row. If you do not, `task validate` reports a failure. It reads the
+Dock tiles back as paths, in order.
 
 ## Add a concern
 

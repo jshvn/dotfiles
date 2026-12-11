@@ -5,5 +5,6 @@
 
   config = lib.mkIf config.dotfiles.apps.things3.enable {
     dotfiles.provided.mas.Things3 = 904280696;
+    dotfiles.dock.things3 = "/Applications/Things3.app";
   };
 }

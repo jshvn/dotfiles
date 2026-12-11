@@ -46,6 +46,8 @@ or false.
    - `dotfiles.links` for the configuration files.
    - `dotfiles.shell.aliases.<name>` or `dotfiles.shell.env.<name>` for the shell
      integration.
+   - `dotfiles.dock.<name>` for the path of the `.app` bundle, if a profile can put the app in
+     the Dock.
 3. Put the configuration files and `aliases.zsh` in the same directory.
 4. Enter `git add apps/<name>`. `apps/default.nix` imports each directory, but the evaluation
    sees only the files that git tracks.

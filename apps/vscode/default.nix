@@ -64,6 +64,7 @@ in
       }
     ];
     dotfiles.provided.casks = [ "visual-studio-code" ];
+    dotfiles.dock.vscode = "/Applications/Visual Studio Code.app";
     dotfiles.shell.env.vscode = "apps/vscode/env.zsh";
     homebrew.vscode = bundled ++ cfg.extensions;
     # after brew bundle, which installs the cask and so `code`. Warns instead of aborting the

@@ -5,5 +5,6 @@
 
   config = lib.mkIf config.dotfiles.apps.obsidian.enable {
     dotfiles.provided.casks = [ "obsidian" ];
+    dotfiles.dock.obsidian = "/Applications/Obsidian.app";
   };
 }
