@@ -1,6 +1,7 @@
-# Claude Code: the app, and the jshvn/ai checkout that configures it. An activation step,
-# because that repo owns its own install: the checkout is put at the pinned ref, told its
-# profile (that repo's `task setup`, which writes its own state file), then installed.
+# Claude Code: the app, the `c` alias that starts it, and the jshvn/ai checkout that configures
+# it. An activation step, because that repo owns its own install: the checkout is put at the
+# pinned ref, told its profile (that repo's `task setup`, which writes its own state file), then
+# installed.
 { config, lib, ... }:
 let
   cfg = config.dotfiles.apps.claude-code;
@@ -39,6 +40,7 @@ in
       }
     ];
     dotfiles.provided.casks = lib.mkIf cfg.enable [ "claude-code" ];
+    dotfiles.shell.aliases.claude-code = lib.mkIf cfg.enable "apps/claude-code/aliases.zsh";
     # checkout.zsh and the two tasks/ scripts it uses come into the store by path. The chain warns
     # instead of aborting the switch (offline, an unknown ref, the ai repo's install failing);
     # task validate reads the checkout and the ai repo's state back.
