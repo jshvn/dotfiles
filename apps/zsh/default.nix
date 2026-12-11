@@ -8,9 +8,6 @@
 # owner and is registered here: aliases.zsh files are linked into
 # $XDG_STATE_HOME/dotfiles/aliases.d/ and login-env fragments into env.d/, only when their owner
 # is on. The startup files read those two directories; whether a file is there is the gate.
-#
-# ponytail: the `shell` symlink at the repo root resolves the links of a generation that points
-# at shell/, between a pull and the next switch. Remove it once every Mac has switched.
 { config, lib, ... }:
 let
   cfg = config.dotfiles;
