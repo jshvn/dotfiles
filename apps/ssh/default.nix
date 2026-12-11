@@ -1,11 +1,13 @@
 # ssh: a base app, always on. The shared config (every host through the 1Password agent), the
-# cloudflared ProxyCommand wrapper, the profile's host blocks and public key, and GitHub's host keys.
+# cloudflared ProxyCommand wrapper, the profile's host blocks and public key, GitHub's host keys,
+# and aliases.zsh: the sshlist and pubkey functions.
 { config, lib, ... }:
 let
   profile = "profiles/${config.dotfiles.profile}";
 in
 {
   dotfiles.provided.formulae = [ "openssh" ];
+  dotfiles.shell.aliases.ssh = "apps/ssh/aliases.zsh";
   dotfiles.links = {
     ".ssh/config" = "apps/ssh/config";
     ".ssh/cloudflared.zsh" = "apps/ssh/cloudflared.zsh";

@@ -1,13 +1,16 @@
 #!/bin/zsh
 
 # =============================================================================
-# apps/zsh/functions/sshlist.zsh -- enumerate configured SSH host blocks
+# apps/ssh/aliases.zsh -- ssh host and key helpers
 #
-# Purpose:      Print Host blocks from apps/ssh/config and from every
-#               profile's ssh file (profiles/<name>/ssh), marking the one
-#               this machine links (~/.ssh/profile).
-# Depends on:   $DOTFILEDIR, grep, sed, tput.
-# Side effects: stdout only.
+# Purpose:      sshlist prints the Host blocks of apps/ssh/config and of every
+#               profile's ssh file (profiles/<name>/ssh), marking the one this
+#               machine links (~/.ssh/profile). pubkey copies the named public
+#               key from ~/.ssh/ to the macOS clipboard; with no argument it
+#               lists the *.pub files there.
+# Depends on:   $DOTFILEDIR, grep, sed, tput, pbcopy (macOS), highlight.
+# Side effects: defines functions sshlist and pubkey; pubkey writes to the
+#               clipboard.
 # =============================================================================
 
 function sshlist() {    # sshlist() lists configured SSH host blocks per profile. ex: $ sshlist
@@ -37,4 +40,19 @@ function sshlist() {    # sshlist() lists configured SSH host blocks per profile
 
     echo "$(tput setaf 8)Main config: $main_config$(tput sgr0)"
     [[ -n "$active" ]] && echo "$(tput setaf 8)Active profile: $active$(tput sgr0)"
+}
+
+function pubkey() {    # pubkey() copies ~/.ssh/<key>.pub to the clipboard (no arg lists keys). ex: $ pubkey id_ed25519.pub
+    if [[ -z "${1}" ]]; then
+        echo "ERROR: No key specified. The possible keys are:";
+        local keylist=$(print -l ~/.ssh/*.pub(N))
+        echo "$keylist" | highlight --syntax=bash
+        return 1;
+    fi
+    if [[ ! -f ~/.ssh/"${1}" ]]; then
+        echo "ERROR: key file not found: ~/.ssh/${1}" >&2
+        return 1
+    fi
+    pbcopy < ~/.ssh/"${1}"
+    echo '=> Public key copied to clipboard.'
 }
