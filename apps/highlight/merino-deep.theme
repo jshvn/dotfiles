@@ -1,0 +1,46 @@
+-- apps/highlight/merino-deep.theme -- highlight's colors: Merino Deep, the jshvn/brand terminal
+-- palette that apps/ghostty/config and apps/rex/ carry.
+--
+-- Linked to ~/.config/highlight/merino-deep.theme; HIGHLIGHT_OPTIONS (apps/zsh/.zshenv) names it,
+-- with 24-bit output. Each color is a palette entry, named beside it, or a brand token. The roles
+-- follow bat's ansi theme, so highlight, bat and delta agree: keywords magenta, keys and commands
+-- blue, strings green, numbers and constants yellow, builtins cyan. Comments take the brand's
+-- --text-muted, where bat paints them green like strings.
+--
+-- A keyword group means something different in each language definition:
+--   1: shell control words, JSON braces, YAML keys, TOML tables, Markdown headings
+--   2: shell builtins and flags, JSON brackets, TOML keys, Markdown link text
+--   3: shell commands, JSON keys, TOML values, Markdown URLs
+--   4: shell variables, TOML booleans and dates, Markdown bullets
+--
+-- ponytail: highlight takes hex, never a palette index, so these are copies of Merino Deep's
+-- values and do not follow the terminal: change them with the palette.
+
+Description = "Merino Deep"
+Categories  = {"dark"}
+
+Canvas        = { Colour = "#121417" } -- background
+Default       = { Colour = "#e6edf3" } -- foreground
+LineNum       = { Colour = "#434954" } -- bright black
+
+Number        = { Colour = "#d29922" } -- yellow
+Operator      = { Colour = "#b1bac4" } -- white
+
+String        = { Colour = "#3fb950" } -- green
+Escape        = { Colour = "#56d4dd" } -- bright cyan
+Interpolation = { Colour = "#d29922" } -- yellow, as variables
+
+PreProcessor  = { Colour = "#bc8cff" } -- magenta
+StringPreProc = String
+
+LineComment   = { Colour = "#9aa7b4" } -- the brand's dark --text-muted
+BlockComment  = LineComment
+
+Keywords = {
+  { Colour = "#bc8cff" }, -- magenta
+  { Colour = "#39c5cf" }, -- cyan
+  { Colour = "#58a6ff" }, -- blue
+  { Colour = "#d29922" }, -- yellow
+  { Colour = "#ff7b72" }, -- red
+  { Colour = "#d2a8ff" }, -- bright magenta
+}
