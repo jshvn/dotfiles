@@ -5,7 +5,7 @@
 #
 # Purpose:      Locate cloudflared on the Homebrew prefix and exec it,
 #               invoked by SSH for *-*.jgrid.net / *.plex.me Host blocks.
-# Depends on:   HOMEBREW_PREFIX from /etc/zshenv (modules/shell.nix); cloudflared
+# Depends on:   HOMEBREW_PREFIX from /etc/zshenv (apps/zsh/default.nix); cloudflared
 #               installed at $HOMEBREW_PREFIX/bin/cloudflared.
 # Side effects: exec replaces this shell with cloudflared; the parent SSH
 #               process communicates over stdin/stdout.

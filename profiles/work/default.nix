@@ -77,8 +77,10 @@
       wget.enable = true;
       zed.enable = true;
       zoom.enable = true;
+      zsh = {
+        jgrid-net = false;
+        motd = false;
+      };
     };
-    shell.jgrid-net = false;
-    shell.motd = false;
   };
 }

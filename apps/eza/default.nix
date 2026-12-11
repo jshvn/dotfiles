@@ -1,4 +1,4 @@
-# eza (ls replacement): a base app, always on, because shell/aliases/general.zsh depends on it.
+# eza (ls replacement): a base app, always on, because apps/zsh/aliases/general.zsh depends on it.
 { ... }:
 {
   dotfiles.provided.formulae = [ "eza" ];

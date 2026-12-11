@@ -1,6 +1,6 @@
-# Josh's personal MacBooks: every System Settings concern, every optional app and the shell
-# knobs. The identity is the files beside this one. A machine file imports this directory and
-# adds the names it answers to.
+# Josh's personal MacBooks: every System Settings concern and every optional app. The identity
+# is the files beside this one. A machine file imports this directory and adds the names it
+# answers to.
 { ... }:
 {
   dotfiles = {
@@ -106,8 +106,10 @@
       wget.enable = true;
       zed.enable = true;
       zoom.enable = true;
+      zsh = {
+        jgrid-net = true;
+        motd = true;
+      };
     };
-    shell.jgrid-net = true;
-    shell.motd = true;
   };
 }

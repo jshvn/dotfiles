@@ -9,7 +9,6 @@ to a file here. A profile only sets `dotfiles.*` options.
 | `default.nix` | Imports the other modules. Declares `dotfiles.checkout`, the path that all links point into. Declares `dotfiles.profile`, an enum of the directories in `profiles/`. Declares `dotfiles.links`, the only link registry. home-manager installs each link as an out-of-store symlink. Declares the user and its login shell. Turns on Nix flakes. Starts the Nix garbage collection each week. |
 | `packages.nix` | Declares `dotfiles.provided.*`, the install registry: the formulae, the casks and the App Store apps that the apps in `apps/` install. Gets the taps from the formula names. Sets `homebrew.brews`, `homebrew.casks`, `homebrew.masApps` and `homebrew.taps`. |
 | `homebrew.nix` | Installs Homebrew if it is missing, just before `brew bundle`. Sets `homebrew.onActivation`. Each switch updates and upgrades the packages. Cleanup stays off, because `task prune` asks before it removes a package. |
-| `shell.nix` | Adds the login shell to `/etc/shells`. Writes `/etc/zshenv`. Links the startup files. Declares `dotfiles.shell.aliases` and `dotfiles.shell.env`. The switch links these files into `aliases.d/` and `env.d/`. Declares `shell.jgrid-net` and `shell.motd`. |
 
 A module does not install. Each formula, cask and App Store app is an app in `apps/`.
 

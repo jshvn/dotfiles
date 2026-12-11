@@ -9,7 +9,7 @@ let
   # activation runs as root with nix-darwin's PATH; the user steps need Homebrew's tools
   path = "${config.homebrew.prefix}/bin:/usr/bin:/bin:/usr/sbin:/sbin";
   task = "${config.homebrew.prefix}/bin/task";
-  # CLAUDE_CONFIG_DIR as shell/.zshenv exports it; sudo drops it, and the ai repo's install needs
+  # CLAUDE_CONFIG_DIR as apps/zsh/.zshenv exports it; sudo drops it, and the ai repo's install needs
   # it for every claude CLI call, which otherwise writes to ~/.claude
   claudeDir = "${config.users.users.${user}.home}/.config/claude";
 in

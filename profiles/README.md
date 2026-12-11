@@ -33,15 +33,16 @@ reports a failure for each other file. Keep private keys in 1Password.
     both when claude-code is on. `claude-code.profile` is a profile in jshvn/ai, not a
     profile here.
   - `nextdns.profile` is the ID of the NextDNS profile. Set it when nextdns is on.
-- `shell.jgrid-net` turns on the fleet aliases for jgrid.net.
-- `shell.motd` turns on the login banner. Its GitHub lines need the `gh` app. Without `gh`,
-  the banner does not show them.
+  - `zsh.jgrid-net` turns on the fleet aliases for jgrid.net. zsh is a base app, so it has
+    no `enable`.
+  - `zsh.motd` turns on the login banner. Its GitHub lines need the `gh` app. Without `gh`,
+    the banner does not show them.
 
 To work on this repository, turn on `container`, the engine for `task check`, `lint`, `fmt` and
 `test`, and `hyperfine`, which `task test` uses to measure the shell start time.
 
 These options have no default: `profile`, `system.<concern>`, `system.dockApps`,
-`apps.<name>.enable`, `raycast.freeCmdSpace`, `shell.jgrid-net` and `shell.motd`. If a profile
+`apps.<name>.enable`, `raycast.freeCmdSpace`, `zsh.jgrid-net` and `zsh.motd`. If a profile
 does not set one of them, the evaluation fails and shows the name of the option. Thus each new
 concern or app needs a decision in each profile.
 

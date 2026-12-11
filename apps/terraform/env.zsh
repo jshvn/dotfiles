@@ -4,7 +4,7 @@
 # Purpose:      Turn off HashiCorp's version check, the only thing terraform
 #               writes to ~/.terraform.d unless logged in. Linked into
 #               $XDG_STATE_HOME/dotfiles/env.d/ by the switch when the app is
-#               on, and sourced from there by shell/.zprofile.
+#               on, and sourced from there by apps/zsh/.zprofile.
 # Depends on:   nothing.
 # Side effects: exports CHECKPOINT_DISABLE.
 # =============================================================================
