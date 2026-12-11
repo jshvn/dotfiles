@@ -21,7 +21,7 @@ activate (`task install`: fast-forward, `darwin-rebuild switch`, antidote bundle
 | macOS settings, one file per System Settings concern | `system/` |
 | Applications: everything installed, one directory each | `apps/` |
 | What the Taskfile runs, and the tests | `tasks/`, `tasks/tests/` |
-| Shell startup files, theme, functions, shell-level aliases, MOTD | `shell/` |
+| zsh: startup files, theme, functions, aliases, MOTD | `apps/zsh/` |
 | Active machine name (machine-local) | `$XDG_STATE_HOME/dotfiles/machine` |
 | Alias and login-env gates (machine-local, made by the switch) | `$XDG_STATE_HOME/dotfiles/aliases.d/`, `env.d/` |
 
@@ -46,7 +46,7 @@ What the file system will not tell you:
   its own link, `validate` and `audit` read it from `SHAPE`, and `tasks/install.zsh` refuses
   to run from any other clone. No module or script writes the path itself.
 - Every optional option has no default (`system.<concern>`, `apps.<name>.enable`,
-  `shell.jgrid-net`, `shell.motd`, `apps.raycast.freeCmdSpace`). Adding
+  `apps.zsh.jgrid-net`, `apps.zsh.motd`, `apps.raycast.freeCmdSpace`). Adding
   one means setting it in every profile, `profiles/work/` included, or `task check` fails
   naming it.
 - Everything installed is an app. A formula, a cask or an App Store id is named only in an
@@ -65,8 +65,8 @@ What the file system will not tell you:
   from the profile's `key.pub`) and `~/Pictures/Screenshots/.keep` (`system/screenshots.nix`).
   Shell integration only through `dotfiles.shell.aliases` and `dotfiles.shell.env`: the switch
   links an enabled owner's file into `aliases.d/` or `env.d/`, and the startup files source
-  whatever is there. `.zshrc` globs `shell/functions/` directly and never globs
-  `shell/aliases/`.
+  whatever is there. `.zshrc` globs `apps/zsh/functions/` directly and never globs
+  `apps/zsh/aliases/`. A function that exists for one tool is in that tool's `aliases.zsh`.
 - Every read task runs one `nix eval` (`SHAPE`) and pipes the JSON on: `validate` and `audit`
   to a script in `tasks/`, `show` and `diff` to jq. `homebrew.casks` and `homebrew.taps` are
   lists of records: read `.name`. Reading a renamed option's alias prints a
@@ -88,7 +88,7 @@ What the file system will not tell you:
   nix-darwin group it has no row for is a cross, so a new group needs a row in its `DOMAIN`
   table.
 - This repo declares three `/etc` files: `/etc/zshenv` (ZDOTDIR and HOMEBREW_PREFIX), `/etc/shells`
-  (Homebrew zsh, through `environment.shells` in `modules/shell.nix`) and
+  (Homebrew zsh, through `environment.shells` in `apps/zsh/`) and
   `/etc/ssh/ssh_known_hosts` (GitHub's host keys, `apps/ssh/`); nix-darwin also writes
   `/etc/nix/nix.conf` and others of its own. nix-darwin refuses any `/etc` file it did not
   write ("Unexpected files in /etc"): rename it `.before-nix-darwin`, as a Mac's first
@@ -123,7 +123,7 @@ What the file system will not tell you:
   git checkout needs `--tree-root`.
 - `task install` and `task diff` leave a `result` symlink in the repo root; it is ignored.
 - Every `.zsh` carries the three-label banner (Purpose / Depends on / Side effects between
-  `# ===` rules); one that is run, not sourced (anything outside `shell/` but an `aliases.zsh`,
+  `# ===` rules); one that is run, not sourced (anything outside `apps/zsh/` but an `aliases.zsh`,
   an `env.zsh` or `tasks/messages.zsh`), sets `set -euo pipefail`. `tasks/lint.zsh` enforces
   these plus `zsh -n` and no hardcoded `/opt/homebrew` or `/usr/local` outside a
   `# lint-allow: hardcoded-prefix` line. A script that talks to the user does it through
@@ -132,7 +132,8 @@ What the file system will not tell you:
   `lint` find the root from their own path.
 - Machine identity is explicit (`task setup -- <name>`); never infer from hostname.
 - One concept per file, flat directories: one alias topic / function / machine / concern per
-  file. The nestings that exist are `shell/functions/helpers/` (private primitives),
+  file. The nestings that exist are `apps/zsh/` (the shell: `aliases/`, `functions/`,
+  `functions/helpers/` for private primitives, `motd/`),
   `system/finder/` and `system/display/` (a concern with a file beside its nix),
   `apps/git/functions/` (one script per git alias too long for one line), every
   `apps/<name>/` and every `profiles/<name>/`.

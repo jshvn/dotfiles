@@ -3,7 +3,7 @@
 #
 # Purpose:      Point SSH at the agent inside the 1Password app. Linked into
 #               $XDG_STATE_HOME/dotfiles/env.d/ by the switch when the app is
-#               on, and sourced from there by shell/.zprofile.
+#               on, and sourced from there by apps/zsh/.zprofile.
 # Depends on:   the 1Password app (apps/1password/default.nix).
 # Side effects: exports SSH_AUTH_SOCK.
 # =============================================================================

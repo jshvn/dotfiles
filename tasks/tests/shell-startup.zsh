@@ -36,10 +36,10 @@ failed=0
 
 # --- 1. Parse-check startup files (zsh -n reads but does not execute) -------
 for f in .zshenv .zprofile .zshrc .zlogin .zlogout; do
-    if zsh -n "${DOTFILEDIR}/shell/${f}" 2>/dev/null; then
-        check "parse: shell/${f}"
+    if zsh -n "${DOTFILEDIR}/apps/zsh/${f}" 2>/dev/null; then
+        check "parse: apps/zsh/${f}"
     else
-        cross "parse: shell/${f} has a syntax error"
+        cross "parse: apps/zsh/${f} has a syntax error"
         failed=$(( failed + 1 ))
     fi
 done

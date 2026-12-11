@@ -6,7 +6,7 @@
 # Purpose:      Label the Rex session with the name of the repository the shell
 #               is in, at shell start and on every cd. Linked into
 #               $XDG_STATE_HOME/dotfiles/aliases.d/ by the switch when the app
-#               is on, and sourced from there by shell/.zshrc.
+#               is on, and sourced from there by apps/zsh/.zshrc.
 # Depends on:   rex, git, add-zsh-hook.
 # Side effects: renames the Rex session that holds this pane; registers a
 #               chpwd hook.

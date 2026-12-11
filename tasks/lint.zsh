@@ -22,7 +22,7 @@ typeset -r ROOT="${HERE:h}"
 source "$HERE/messages.zsh"
 failed=0
 
-zsh_files=("$ROOT"/*.zsh(.N) "$ROOT"/{apps,system,tasks,shell}/**/*.zsh(.N) "$ROOT"/shell/.z*(.N))
+zsh_files=("$ROOT"/*.zsh(.N) "$ROOT"/{apps,system,tasks}/**/*.zsh(.N) "$ROOT"/apps/zsh/.z*(.N))
 
 info "zsh -n"
 for f in $zsh_files; do
@@ -34,10 +34,10 @@ done
 check "${#zsh_files} files parsed"
 
 info "scripts set -euo pipefail"
-# a script is every .zsh that is run, not sourced: sourced are shell/, the aliases and env
+# a script is every .zsh that is run, not sourced: sourced are apps/zsh/, the aliases and env
 # files the startup files source, and tasks/messages.zsh
 for f in $zsh_files; do
-  [[ "$f" == $ROOT/shell/* || ${f:t} == (aliases|env|messages).zsh ]] && continue
+  [[ "$f" == $ROOT/apps/zsh/* || ${f:t} == (aliases|env|messages).zsh ]] && continue
   if ! head -40 "$f" | ggrep -qE '^set -euo pipefail$'; then
     cross "${f#$ROOT/}: script without set -euo pipefail"
     failed=1

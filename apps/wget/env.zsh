@@ -4,7 +4,7 @@
 # Purpose:      Point wget at its config under XDG_CONFIG_HOME; it reads only
 #               ~/.wgetrc otherwise. Linked into $XDG_STATE_HOME/dotfiles/env.d/
 #               by the switch when the app is on, and sourced from there by
-#               shell/.zprofile.
+#               apps/zsh/.zprofile.
 # Depends on:   apps/wget/wgetrc, linked to $XDG_CONFIG_HOME/wget/wgetrc.
 # Side effects: exports WGETRC.
 # =============================================================================

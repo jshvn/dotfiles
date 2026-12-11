@@ -1,5 +1,7 @@
-# doggo (DNS client): a base app, always on, because the host function looks records up with it.
+# doggo (DNS client): a base app, always on. The formula, and aliases.zsh: the host function,
+# which looks records up with it.
 { ... }:
 {
   dotfiles.provided.formulae = [ "doggo" ];
+  dotfiles.shell.aliases.doggo = "apps/doggo/aliases.zsh";
 }

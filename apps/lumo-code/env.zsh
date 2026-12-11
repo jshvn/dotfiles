@@ -6,7 +6,7 @@
 #               Proton's installer puts `lumo`, last on PATH, so nothing there
 #               shadows Homebrew or macOS. Linked into
 #               $XDG_STATE_HOME/dotfiles/env.d/ by the switch when the app is
-#               on, and sourced from there by shell/.zprofile.
+#               on, and sourced from there by apps/zsh/.zprofile.
 # Depends on:   `lumo` in ~/.local/bin, put there by Proton's installer.
 # Side effects: exports LUMO_HOME; appends ~/.local/bin to PATH once.
 # =============================================================================
