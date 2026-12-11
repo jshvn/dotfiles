@@ -12,14 +12,14 @@
 #               AppleShowAllFiles`, `killall Finder`.
 # =============================================================================
 
-function finder() {
+function finder() {    # finder() opens the current directory in Finder. ex: $ finder
     open -a Finder ./
 }
 
-function findershow() {
+function findershow() {    # findershow() shows hidden files in Finder (restarts Finder). ex: $ findershow
     defaults write com.apple.finder AppleShowAllFiles -bool true && killall Finder
 }
 
-function finderhide() {
+function finderhide() {    # finderhide() hides hidden files in Finder (restarts Finder). ex: $ finderhide
     defaults write com.apple.finder AppleShowAllFiles -bool false && killall Finder
 }

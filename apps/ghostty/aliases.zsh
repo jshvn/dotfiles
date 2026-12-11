@@ -10,6 +10,6 @@
 # Side effects: defines function g(); execs Ghostty.app/MacOS/ghostty.
 # =============================================================================
 
-function g() {
+function g() {    # g() runs a Ghostty CLI action. ex: $ g +list-fonts
     /Applications/Ghostty.app/Contents/MacOS/ghostty "$@"
 }

@@ -68,11 +68,10 @@ Use a fragment for an environment variable that an app needs.
 ## Add a function
 
 If the function exists for one tool, put it in the `aliases.zsh` of that tool, for example
-`host` in `apps/doggo/aliases.zsh`. If not:
+`host` in `apps/doggo/aliases.zsh`. If not, create `functions/<name>.zsh`.
 
-1. Create `functions/<name>.zsh`.
-2. Put the docstring comment on the line that defines the function. `functionlist` prints
-   that line.
+In both places, put the docstring comment on the line that defines the function.
+`functionlist` prints that line.
 
 A primitive that other functions call goes in `functions/helpers/`. Its name starts with
 `_dotfiles_`.
