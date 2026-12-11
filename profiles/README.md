@@ -23,7 +23,8 @@ reports a failure for each other file. Keep private keys in 1Password.
 - `system.<concern>` is true or false. Set it for each concern in `system/`.
 - `system.dockApps` lists the paths of the Dock apps, from left to right. `null` leaves the
   Dock apps alone.
-- `apps.<name>.enable` is true or false. Set it for each optional app in `apps/`.
+- `apps.<name>.enable` is true or false. Set it for each optional app in `apps/`. This is the
+  only way that a profile installs a formula, a cask or an App Store app.
 - Some apps have more options:
   - `raycast.freeCmdSpace` turns off the Spotlight Cmd+Space shortcut.
   - `vscode.extensions` adds extensions to the bundled set. This option is optional.
@@ -33,25 +34,20 @@ reports a failure for each other file. Keep private keys in 1Password.
     profile here.
   - `nextdns.profile` is the ID of the NextDNS profile. Set it when nextdns is on.
 - `shell.jgrid-net` turns on the fleet aliases for jgrid.net.
-- `shell.motd` turns on the login banner and installs `gh` for its GitHub lines.
-- `repo.devToolchain` installs the linters, the formatters, hyperfine and Apple `container`,
-  the engine for `task check`, `lint`, `fmt` and `test`. You need these tools to work on this
-  repository.
-- `packages.formulae`, `packages.casks` and `packages.mas` list the free choices. These are
-  packages with no configuration.
-  - Do not list a package that the base or an enabled app supplies. If you do, an assertion
-    fails.
-  - Do not list a tap. The package name supplies the tap. For example,
-    `hashicorp/tap/terraform` adds the `hashicorp/tap` tap.
+- `shell.motd` turns on the login banner. Its GitHub lines need the `gh` app. Without `gh`,
+  the banner does not show them.
+
+To work on this repository, turn on `container`, the engine for `task check`, `lint`, `fmt` and
+`test`, and `hyperfine`, which `task test` uses to measure the shell start time.
 
 These options have no default: `profile`, `system.<concern>`, `system.dockApps`,
-`apps.<name>.enable`, `raycast.freeCmdSpace`, `shell.jgrid-net`, `shell.motd` and
-`repo.devToolchain`. If a profile does not set one of them, the evaluation fails and shows the
-name of the option. Thus each new concern or app needs a decision in each profile.
+`apps.<name>.enable`, `raycast.freeCmdSpace`, `shell.jgrid-net` and `shell.motd`. If a profile
+does not set one of them, the evaluation fails and shows the name of the option. Thus each new
+concern or app needs a decision in each profile.
 
-The other options have a default. The `packages` lists and the two `vscode` options are empty.
-`claude-code.profile`, `claude-code.ref` and `nextdns.profile` are null. If the app is on and
-one of them is null, an assertion fails.
+The other options have a default. The two `vscode` options are empty. `claude-code.profile`,
+`claude-code.ref` and `nextdns.profile` are null. If the app is on and one of them is null, an
+assertion fails.
 
 The `work/` profile has no machine file yet. `flake.nix` evaluates it with a synthetic
 machine. This keeps the profile correct. When you add an option, set it in `work/` too. When

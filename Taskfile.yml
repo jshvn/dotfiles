@@ -100,7 +100,7 @@ tasks:
         esac
 
         group read 'looks at this Mac, changes nothing'
-        row 'task show' 'The evaluated declaration: profile, system, apps, links, packages'
+        row 'task show' 'The evaluated declaration: profile, system, apps, links, installs'
         row 'task diff' 'What install would change: closure diff, then what brew would add' 'builds the closure and leaves ./result (ignored)'
         row 'task validate' 'Read the whole declaration back from the live system' 'exits 1 on drift; run it after every install'
         row 'task audit' 'State beyond the declaration, and known CVEs' 'task prune uninstalls the packages it finds installed but not declared'
@@ -151,7 +151,7 @@ tasks:
       - sudo {{.REBUILD}} --rollback
 
   show:
-    desc: 'Print the evaluated declaration for the selected machine (profile, system, apps, links, packages)'
+    desc: 'Print the evaluated declaration for the selected machine (profile, system, apps, links, installs)'
     preconditions: *need-machine
     cmds:
       # apps.vscode.installs is not an option: it is every extension id the Brewfile carries,

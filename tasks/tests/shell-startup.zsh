@@ -13,8 +13,8 @@
 #               five after a warmup, is within $COLD_START_BUDGET ms.
 # Depends on:   DOTFILEDIR and COLD_START_BUDGET env vars (exported by
 #               Taskfile.yml); tasks/messages.zsh; antidote + bundles and
-#               starship installed (task install); hyperfine and jq
-#               (repo.devToolchain).
+#               starship installed (task install); hyperfine
+#               (apps.hyperfine) and jq.
 # Side effects: spawns interactive zsh subshells (sources live .zshrc; may
 #               write antidote static file / zcompdump caches).
 # =============================================================================
@@ -117,7 +117,7 @@ if hyperfine --warmup 1 --runs 5 --export-json "$out" 'zsh -lic exit' >/dev/null
         failed=$(( failed + 1 ))
     fi
 else
-    cross "startup time: hyperfine failed (repo.devToolchain installs it)"
+    cross "startup time: hyperfine failed (apps.hyperfine installs it)"
     failed=$(( failed + 1 ))
 fi
 

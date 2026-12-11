@@ -1,0 +1,16 @@
+# Apple container (Apple's Linux container runtime): the formula, the engine `task check`, `lint`,
+# `fmt` and `test` run the nix image in. With NextDNS on, config.toml too: the proxy holds port 53,
+# which breaks DNS inside container VMs, so containers get their own resolvers.
+{ config, lib, ... }:
+let
+  cfg = config.dotfiles.apps;
+in
+{
+  options.dotfiles.apps.container.enable = lib.mkOption { type = lib.types.bool; };
+
+  config = lib.mkIf cfg.container.enable {
+    dotfiles.provided.formulae = [ "container" ];
+    dotfiles.links.".config/container/config.toml" =
+      lib.mkIf cfg.nextdns.enable "apps/container/config.toml";
+  };
+}
