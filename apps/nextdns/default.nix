@@ -12,8 +12,8 @@
 # Proton does with its own server while the VPN is on. -detect-captive-portals lets the proxy
 # use the network's own DNS while a hotel login page blocks DoH. -report-client-info sends
 # the computer name, which the switch sets from the machine file. task validate reads the path
-# back. The proxy's hold on port 53 breaks DNS inside Apple container VMs, so with the container
-# runtime installed, container/config.toml gives containers their own resolvers.
+# back. The proxy's hold on port 53 breaks DNS inside Apple container VMs; apps/container/ gives
+# containers their own resolvers.
 # ponytail: turning the app off leaves 127.0.0.1 on those services; `networksetup
 # -setdnsservers <service> empty` gives each back to DHCP.
 { config, lib, ... }:
@@ -39,9 +39,6 @@ in
       }
     ];
     dotfiles.provided.formulae = lib.mkIf cfg.enable [ "nextdns" ];
-    dotfiles.links.".config/container/config.toml" = lib.mkIf (
-      cfg.enable && config.dotfiles.repo.devToolchain
-    ) "apps/nextdns/container/config.toml";
     launchd.daemons.nextdns = lib.mkIf cfg.enable {
       serviceConfig = {
         ProgramArguments = [

@@ -16,10 +16,8 @@ in
 {
   imports = [
     ./packages.nix
-    ./base.nix
     ./homebrew.nix
     ./shell.nix
-    ./repo.nix
     ../system
     ../apps
   ];

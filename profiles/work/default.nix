@@ -18,59 +18,67 @@
       dockApps = null;
     };
     apps = {
-      raycast = {
-        enable = true;
-        freeCmdSpace = false;
-      };
-      ghostty.enable = true;
-      rex.enable = false;
-      terminal.enable = true;
-      vscode.enable = true;
+      "1password-cli".enable = true;
+      alcove.enable = true;
+      appcleaner.enable = true;
+      bat.enable = true;
+      biome.enable = true;
+      bottom.enable = true;
+      cardhop.enable = true;
       claude-code = {
         enable = true;
         profile = "work";
         ref = "main";
       };
-      lumo-code.enable = false;
+      cloudflare-warp.enable = false;
+      container.enable = true;
+      discord.enable = false;
+      duf.enable = true;
       dust.enable = false;
-      wget.enable = true;
+      fantastical.enable = true;
+      fd.enable = true;
       firefox.enable = true;
-      terraform.enable = false;
-      tlrc.enable = true;
+      gh.enable = true;
+      ghostty.enable = true;
+      git-crypt.enable = true;
+      gitfox.enable = true;
+      go.enable = false;
+      htop.enable = true;
+      hugo.enable = true;
+      hyperfine.enable = true;
+      lumo.enable = false;
+      lumo-code.enable = false;
+      microsoft-excel.enable = true;
+      microsoft-powerpoint.enable = true;
+      microsoft-word.enable = true;
       nextdns.enable = false;
+      node.enable = false;
+      obsidian.enable = false;
+      proton-drive.enable = false;
+      proton-mail.enable = false;
+      protonvpn.enable = false;
+      raycast = {
+        enable = true;
+        freeCmdSpace = false;
+      };
+      rex.enable = false;
+      ruff.enable = true;
+      shellcheck.enable = true;
+      shfmt.enable = true;
+      slack.enable = true;
+      spotify.enable = true;
+      standard-notes.enable = true;
+      terminal.enable = true;
+      terraform.enable = false;
+      things3.enable = true;
+      tlrc.enable = true;
+      uv.enable = true;
+      vscode.enable = true;
+      wget.enable = true;
+      zed.enable = true;
+      zoom.enable = true;
     };
     shell.jgrid-net = false;
     shell.motd = false;
-    repo.devToolchain = true;
-    packages = {
-      formulae = [
-        "bat"
-        "bottom"
-        "duf"
-        "fd"
-        "gh"
-        "git-crypt"
-        "htop"
-        "hugo"
-        "uv"
-      ];
-      casks = [
-        "1password-cli"
-        "alcove"
-        "appcleaner"
-        "cardhop"
-        "fantastical"
-        "gitfox"
-        "microsoft-excel"
-        "microsoft-powerpoint"
-        "microsoft-word"
-        "slack"
-        "spotify"
-        "standard-notes"
-        "zed"
-        "zoom"
-      ];
-      mas.Things3 = 904280696;
-    };
   };
 }

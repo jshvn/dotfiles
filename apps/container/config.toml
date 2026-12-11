@@ -1,4 +1,4 @@
-# Apple container's user config, linked by apps/nextdns/. The NextDNS proxy holds 127.0.0.1:53,
+# Apple container's user config, linked when NextDNS is on. The NextDNS proxy holds 127.0.0.1:53,
 # so macOS cannot start its DNS proxy on port 53 for VM networks, and a container's default
 # nameserver (the network gateway) refuses every query. Containers ask these resolvers instead.
 # The container service reads this file when it starts: `container system stop` then

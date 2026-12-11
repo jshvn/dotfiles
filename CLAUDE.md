@@ -16,10 +16,10 @@ activate (`task install`: fast-forward, `darwin-rebuild switch`, antidote bundle
 | Concept | Location |
 |---------|----------|
 | Machine (platform, profile import, clone path when not the default; the file name is the hostname) | `machines/<name>.nix` |
-| Profile: every switch, free packages (`default.nix`) and the identity (git overlay, ssh host blocks, public key, 1Password agent config) | `profiles/<name>/` |
-| Plumbing (user, profile, link registry, packages, shell, homebrew) | `modules/` |
+| Profile: every switch (`default.nix`) and the identity (git overlay, ssh host blocks, public key, 1Password agent config) | `profiles/<name>/` |
+| Plumbing (user, profile, link registry, install registry, shell, homebrew) | `modules/` |
 | macOS settings, one file per System Settings concern | `system/` |
-| Applications, one directory each | `apps/` |
+| Applications: everything installed, one directory each | `apps/` |
 | What the Taskfile runs, and the tests | `tasks/`, `tasks/tests/` |
 | Shell startup files, theme, functions, shell-level aliases, MOTD | `shell/` |
 | Active machine name (machine-local) | `$XDG_STATE_HOME/dotfiles/machine` |
@@ -46,12 +46,14 @@ What the file system will not tell you:
   its own link, `validate` and `audit` read it from `SHAPE`, and `tasks/install.zsh` refuses
   to run from any other clone. No module or script writes the path itself.
 - Every optional option has no default (`system.<concern>`, `apps.<name>.enable`,
-  `shell.jgrid-net`, `shell.motd`, `repo.devToolchain`, `apps.raycast.freeCmdSpace`). Adding
+  `shell.jgrid-net`, `shell.motd`, `apps.raycast.freeCmdSpace`). Adding
   one means setting it in every profile, `profiles/work/` included, or `task check` fails
   naming it.
-- A profile may not list a formula or cask base or an enabled app provides, nor an extension
-  VS Code bundles: an assertion fails. Taps are derived from tap-qualified names and never
-  declared bare.
+- Everything installed is an app. A formula, a cask or an App Store id is named only in an
+  `apps/<name>/default.nix`, through `dotfiles.provided`; a profile only switches apps, and no
+  module installs. `apps/default.nix` imports every directory beside it. A profile may not list
+  an extension VS Code bundles: an assertion fails. Taps are derived from tap-qualified names
+  and never declared bare.
 - A profile directory holds `default.nix` and the four identity files the git, ssh and
   1password base apps link (`git`, `ssh`, `key.pub`, `agent.toml`); `profiles/.gitignore`
   ignores anything else and `task validate` crosses on it. `apps/git/config` includes the
@@ -132,8 +134,7 @@ What the file system will not tell you:
 - One concept per file, flat directories: one alias topic / function / machine / concern per
   file. The nestings that exist are `shell/functions/helpers/` (private primitives),
   `system/finder/` and `system/display/` (a concern with a file beside its nix),
-  `apps/git/functions/` (one script per git alias too long for one line),
-  `apps/nextdns/container/` (Apple container's config, linked to `~/.config/container/`), every
+  `apps/git/functions/` (one script per git alias too long for one line), every
   `apps/<name>/` and every `profiles/<name>/`.
 - Tests live at `tasks/tests/`; `task test` is the single aggregator. The repo tree holds
   source only; no generated file is tracked.
