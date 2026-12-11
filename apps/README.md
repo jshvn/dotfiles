@@ -33,6 +33,8 @@ or false.
   That is the gate.
 - A function that exists for one tool is in the `aliases.zsh` of that tool. A function that
   belongs to the shell itself is in `zsh/functions/`.
+- A formula that only the files of one app call is installed by that app. For example,
+  `whois/` installs rdap, libpsl and coreutils, because only its function calls them.
 
 ## Add an app
 
