@@ -29,7 +29,7 @@ vars:
       elif command -v docker >/dev/null 2>&1; then echo docker
       else echo container
       fi
-  IMAGE: nixos/nix:2.35.6@sha256:b49cb33f3a7e5cf3933ad8774529de0e3807ec5cf54987aa7ccdfb49f2fc55ed
+  IMAGE: nixos/nix:2.36.0@sha256:746280551ddc1c72177d1a597c05eacac86dfaa18d5d649bf86411278bcd5470
   # root inside the image, because nix owns its store there; 4g because the evaluation dies at
   # exit 137 under Apple container's 1 GiB default; safe.directory (PRELUDE) because under
   # Docker the mount keeps the caller's uid and libgit2 refuses a repository root does not own
