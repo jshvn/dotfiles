@@ -52,15 +52,11 @@ What the file system will not tell you:
   naming it.
 - Everything installed is an app. A formula, a cask or an App Store id is named only in an
   `apps/<name>/default.nix`, through `dotfiles.provided`; a profile only switches apps, and no
-  module installs. `apps/default.nix` imports every directory beside it. A profile may not list
-  an extension VS Code bundles: an assertion fails. Taps are derived from tap-qualified names
-  and never declared bare.
-- A profile directory holds `default.nix` and the four identity files the git, ssh and
-  1password base apps link (`git`, `ssh`, `key.pub`, `agent.toml`); `profiles/.gitignore`
-  ignores anything else and `task validate` crosses on it. `apps/git/config` includes the
-  profile's overlay with `includeIf "gitdir/i:~/git/"`, never a plain include: jshvn/ai's
-  git-identity hook reads the expected commit email from includeIf blocks and passes every
-  commit when it finds none.
+  module installs. `apps/README.md` has the conventions and the steps.
+- `apps/git/config` includes the profile's overlay with `includeIf "gitdir/i:~/git/"`, never a
+  plain include: jshvn/ai's git-identity hook reads the expected commit email from includeIf
+  blocks and passes every commit when it finds none. `profiles/README.md` lists the files a
+  profile directory may hold.
 - Links only through `dotfiles.links` (home path to checkout path). Two home files are not
   links into the checkout: home-manager generates `~/.config/git/allowed_signers` (`apps/git/`,
   from the profile's `key.pub`) and `~/Pictures/Screenshots/.keep` (`system/screenshots.nix`).
@@ -133,11 +129,7 @@ What the file system will not tell you:
   `lint` find the root from their own path.
 - Machine identity is explicit (`task setup -- <name>`); never infer from hostname.
 - One concept per file, flat directories: one alias topic / function / machine / concern per
-  file. The nestings that exist are `apps/zsh/` (the shell: `aliases/`, `functions/`,
-  `functions/helpers/` for private primitives, `motd/`),
-  `system/finder/` and `system/display/` (a concern with a file beside its nix),
-  `apps/git/functions/` (one script per git alias too long for one line), every
-  `apps/<name>/` and every `profiles/<name>/`.
+  file. A directory nests only to keep a file beside its owner.
 - Tests live at `tasks/tests/`; `task test` is the single aggregator. The repo tree holds
   source only; no generated file is tracked.
 - AI tooling config lives in `jshvn/ai` (`~/Git/personal/ai`): `apps.claude-code` clones it at

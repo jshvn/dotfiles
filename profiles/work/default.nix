@@ -33,8 +33,10 @@
       cloudflare-warp.enable = false;
       container.enable = true;
       discord.enable = false;
+      doggo.enable = true;
       duf.enable = true;
       dust.enable = false;
+      eza.enable = true;
       fantastical.enable = true;
       fd.enable = true;
       firefox.enable = true;
@@ -72,9 +74,11 @@
       terraform.enable = false;
       things3.enable = true;
       tlrc.enable = true;
+      trippy.enable = true;
       uv.enable = true;
       vscode.enable = true;
       wget.enable = true;
+      whois.enable = true;
       zed.enable = true;
       zoom.enable = true;
       zsh = {

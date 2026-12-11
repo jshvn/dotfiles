@@ -17,11 +17,7 @@ answers it in one file.
 - Hardware: Apple Silicon (`nixpkgs.hostPlatform = "aarch64-darwin"`).
 - Profile: `personal`. Full GUI, dev and personal set; the personal git/ssh identity with
   SSH auth and commit signing through the 1Password agent; the jgrid.net aliases.
-- Special handling, each by hand, once: Raycast's script-command directory (`apps/raycast/`)
-  is registered in Raycast; Proton VPN's custom DNS server is `127.0.0.1` (`apps/nextdns/`);
-  no DNS configuration profile is installed (System Settings > General > Device Management),
-  because one overrides the NextDNS proxy while the VPN is off; Proton's installer has put
-  `lumo` in `~/.local/bin` (`apps/lumo-code/`).
+- Special handling: the steps in "By hand, once" below.
 
 ## harmonium
 
@@ -29,10 +25,19 @@ answers it in one file.
 - Hardware: assumed Apple Silicon; confirm `uname -m` before its first switch and change
   `nixpkgs.hostPlatform` in `machines/harmonium.nix` to `x86_64-darwin` if it prints `x86_64`.
 - Profile: `personal`, identical to lerasium's.
-- Special handling: `./bootstrap.zsh harmonium` installs it. Then, by hand, once, as on
-  lerasium: Raycast's script-command directory is registered in Raycast, Proton VPN's custom
-  DNS server is `127.0.0.1`, no DNS configuration profile is installed, and Proton's installer
-  has put `lumo` in `~/.local/bin`.
+- Special handling: `./bootstrap.zsh harmonium` installs it. Then the steps in "By hand,
+  once" below.
+
+## By hand, once
+
+What no switch can write, on each laptop with the `personal` profile:
+
+- Raycast's script-command directory (`apps/raycast/`) is registered in Raycast: Settings >
+  Extensions > Script Commands > Add Directories.
+- Proton VPN's custom DNS server is `127.0.0.1` (`apps/nextdns/`).
+- No DNS configuration profile is installed (System Settings > General > Device Management),
+  because one overrides the NextDNS proxy while the VPN is off.
+- Proton's installer has put `lumo` in `~/.local/bin` (`apps/lumo-code/`).
 
 ## work (profile only)
 

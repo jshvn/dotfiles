@@ -7,18 +7,7 @@ no default. The file declares its configuration under
 true or false. The one exception is `dockApps` in `dock.nix`. It is a list that each profile
 sets.
 
-| Concern | Settings |
-|---------|----------|
-| `dock.nix` | Sets Desktop & Dock, the Spaces edge switch and window tiling. Sets the Dock apps from `dockApps` and the Downloads stack. Turns off tiled window margins. Turns off "Reopen windows when logging back in". |
-| `finder/` | Sets the Finder defaults. `aliases.zsh` adds `finder`, `findershow` and `finderhide`. The switch links it into `aliases.d/`. |
-| `input.nix` | Sets the keyboard and the trackpad. Turns off Genmoji suggestions. Turns off the input source shortcuts and the Finder search shortcut. |
-| `screenshots.nix` | Sets the location, the format, the shadow and the thumbnail of screenshots. |
-| `security.nix` | Turns off the guest account. Turns off ImageCapture hot-plug. This is a ByHost key, so home-manager writes it. Turns on the application firewall. Turns on Touch ID for `sudo`. |
-| `updates.nix` | Turns off the automatic install of macOS updates. Turns off App Store app updates. |
-| `appearance.nix` | Sets Dark mode and the icon style. |
-| `display/` | Sets the built-in panel to the More Space preset. An activation script uses `display-mode.swift` in the same directory. Sets display sleep to 10 minutes on battery and on power. Turns off Universal Control. This is a ByHost key, so home-manager writes it. |
-| `animations.nix` | Makes the AppKit window animations and the Quick Look animations short. |
-| `siri.nix` | Turns off Siri and its menu bar icon. |
+The `description` of the option in each file tells what the concern sets.
 
 Use the first method that works for a setting:
 

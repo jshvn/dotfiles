@@ -25,30 +25,15 @@ reports a failure for each other file. Keep private keys in 1Password.
   Dock apps alone.
 - `apps.<name>.enable` is true or false. Set it for each optional app in `apps/`. This is the
   only way that a profile installs a formula, a cask or an App Store app.
-- Some apps have more options:
-  - `raycast.freeCmdSpace` turns off the Spotlight Cmd+Space shortcut.
-  - `vscode.extensions` adds extensions to the bundled set. This option is optional.
-  - `vscode.vsix` adds extensions from a VSIX. This option is optional.
-  - `claude-code.profile` and `claude-code.ref` select the jshvn/ai profile and ref. Set
-    both when claude-code is on. `claude-code.profile` is a profile in jshvn/ai, not a
-    profile here.
-  - `nextdns.profile` is the ID of the NextDNS profile. Set it when nextdns is on.
-  - `zsh.jgrid-net` turns on the fleet aliases for jgrid.net. zsh is a base app, so it has
-    no `enable`.
-  - `zsh.motd` turns on the login banner. Its GitHub lines need the `gh` app. Without `gh`,
-    the banner does not show them.
+- Some apps have more options than `enable`, for example `nextdns.profile`. The `default.nix`
+  of the app declares each option. The description there tells what the option sets.
 
 To work on this repository, turn on `container`, the engine for `task check`, `lint`, `fmt` and
 `test`, and `hyperfine`, which `task test` uses to measure the shell start time.
 
-These options have no default: `profile`, `system.<concern>`, `system.dockApps`,
-`apps.<name>.enable`, `raycast.freeCmdSpace`, `zsh.jgrid-net` and `zsh.motd`. If a profile
-does not set one of them, the evaluation fails and shows the name of the option. Thus each new
-concern or app needs a decision in each profile.
-
-The other options have a default. The two `vscode` options are empty. `claude-code.profile`,
-`claude-code.ref` and `nextdns.profile` are null. If the app is on and one of them is null, an
-assertion fails.
+If an option has no default and a profile does not set it, the evaluation fails and shows the
+name of the option. Thus each new concern or app needs a decision in each profile. An option
+that has a default is optional. If an app that is on needs its value, an assertion fails.
 
 The `work/` profile has no machine file yet. `flake.nix` evaluates it with a synthetic
 machine. This keeps the profile correct. When you add an option, set it in `work/` too. When

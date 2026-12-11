@@ -56,8 +56,10 @@
       cloudflare-warp.enable = true;
       container.enable = true;
       discord.enable = true;
+      doggo.enable = true;
       duf.enable = true;
       dust.enable = true;
+      eza.enable = true;
       fantastical.enable = true;
       fd.enable = true;
       firefox.enable = true;
@@ -98,12 +100,14 @@
       terraform.enable = true;
       things3.enable = true;
       tlrc.enable = true;
+      trippy.enable = true;
       uv.enable = true;
       vscode = {
         enable = true;
         vsix."jshvn.title-buttons" = "git@github.com:jshvn/vscode-title-buttons.git";
       };
       wget.enable = true;
+      whois.enable = true;
       zed.enable = true;
       zoom.enable = true;
       zsh = {
