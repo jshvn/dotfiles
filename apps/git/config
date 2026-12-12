@@ -15,6 +15,10 @@
 # here. allowed_signers, which apps/git/default.nix writes from key.pub and
 # every machines/<name>.pub, is what local verification (git verify-tag,
 # git log --show-signature, git signers) trusts.
+#
+# ponytail: ~/.config, not $XDG_CONFIG_HOME, in every path here: git expands a
+# leading ~ in a path but no variables, and an alias has to find its script
+# when git runs without the shell's environment.
 
 [user]
     name = Josh Vaughen

@@ -118,6 +118,8 @@ done < <(j '.dotfiles.links | to_entries[] | [.key, .value] | @tsv')
 # --- profile identity: stray files, git email, the 1Password agent ------------
 info "profile ($PROFILE)"
 typeset -r PROFILE_DIR="profiles/$PROFILE"
+# where git reads its own config, and where the switch links the overlay and the signing program
+typeset -r GIT_CONFIG_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/git"
 # profiles/.gitignore allows a profile directory exactly five files; anything else it ignores
 # (a private key, say) is a cross. Finder's .DS_Store is not.
 stray=$(git -C "$CHECKOUT" ls-files --others --ignored --exclude-standard -- profiles | grep -v '/\.DS_Store$' || true)
@@ -132,7 +134,7 @@ if [[ -z "$expected_email" ]]; then
 else
   actual_email=$(git -C "$CHECKOUT" config user.email 2>/dev/null || true)
   if [[ "$actual_email" == "$expected_email" ]]; then
-    check "git user.email = $expected_email (this checkout, through ~/.config/git/profile)"
+    check "git user.email = $expected_email (this checkout, through $GIT_CONFIG_DIR/profile)"
   else
     fail "git user.email in this checkout: expected '$expected_email', got '$actual_email'"
   fi
@@ -169,17 +171,17 @@ else
   elif ! AI_AGENT=validate zsh "$CHECKOUT/apps/git/sign.zsh" -Y sign -n git \
       -f "$CHECKOUT/$PROFILE_DIR/key.pub" "$agent_msg" >/dev/null 2>&1; then
     fail "agent signing key: git's signing program cannot sign as an agent with $agent_signing; export the handle again, or make the key again if the Secure Enclave has lost it (docs/MACHINES.md)"
-  elif ssh-keygen -q -Y verify -n git -I "agent@$agent_host" -f "$HOME/.config/git/allowed_signers" \
+  elif ssh-keygen -q -Y verify -n git -I "agent@$agent_host" -f "$GIT_CONFIG_DIR/allowed_signers" \
       -s "$agent_msg.sig" < "$agent_msg" >/dev/null 2>&1; then
     check "agent signing key: an agent's commit is signed as agent@$agent_host (machines/$agent_host.pub)"
   else
     fail "agent signing key: allowed_signers does not trust this Mac's key as agent@$agent_host; run task install, or record $agent_signing.pub in machines/$agent_host.pub"
   fi
   rm -f "$agent_msg" "$agent_msg.sig"
-  if [[ "$(git config --global --get --path gpg.ssh.program 2>/dev/null || true)" == "$HOME/.config/git/sign.zsh" ]]; then
-    check "git signs through ~/.config/git/sign.zsh"
+  if [[ "$(git config --global --get --path gpg.ssh.program 2>/dev/null || true)" == "$GIT_CONFIG_DIR/sign.zsh" ]]; then
+    check "git signs through $GIT_CONFIG_DIR/sign.zsh"
   else
-    fail "git's gpg.ssh.program is not ~/.config/git/sign.zsh, so an agent's commit would not use the agent key"
+    fail "git's gpg.ssh.program is not $GIT_CONFIG_DIR/sign.zsh, so an agent's commit would not use the agent key"
   fi
   # login: the key signs, and ssh picks it for an agent and the 1Password agent for Josh. Which
   # hosts trust it is jgrid.net's and GitHub's to say.

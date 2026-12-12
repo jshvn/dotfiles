@@ -116,15 +116,17 @@ print -r -- 'sk-ecdsa-sha2-nistp256@openssh.com AAAA ssh:' > "$sandbox/checkout/
 cp "$DOTFILEDIR/apps/git/sign.zsh" "$sandbox/checkout/apps/git/sign.zsh"
 : > "$sandbox/home/.ssh/id_ecdsa_sk_rk_agent-signing"
 : > "$sandbox/home/.ssh/id_ecdsa_sk_rk_agent-login"
-mkdir -p "$sandbox/home/.config/git"
-print -r -- '[gpg "ssh"]
-    program = ~/.config/git/sign.zsh' > "$sandbox/home/.config/git/config"
+# git's config sits under an XDG_CONFIG_HOME that is not the default, so a row that reads
+# the default path in place of the variable finds nothing
+mkdir -p "$sandbox/home/xdg/git"
+print -r -- "[gpg \"ssh\"]
+    program = $sandbox/home/xdg/git/sign.zsh" > "$sandbox/home/xdg/git/config"
 recorded=$(jq --arg c "$sandbox/checkout" '.dotfiles.checkout = $c' <<< "$declared")
 # run HOME-DIR [VAR=VALUE]: validate against the recording checkout, with that home
 run() {
   local home="$sandbox/$1"
   shift
-  out=$(env "$@" HOME="$home" XDG_CONFIG_HOME="$home/.config" SANDBOX="$sandbox" PATH="$sandbox/bin:$PATH" DOTFILES_STATE="$sandbox/state" \
+  out=$(env "$@" HOME="$home" XDG_CONFIG_HOME="$home/xdg" SANDBOX="$sandbox" PATH="$sandbox/bin:$PATH" DOTFILES_STATE="$sandbox/state" \
     zsh "$DOTFILEDIR/tasks/validate.zsh" <<< "$recorded" 2>&1) || true
 }
 run empty-home
@@ -133,7 +135,7 @@ run home
 expect agent-key-lost "agent signing key: git's signing program cannot sign as an agent with .*export the handle again"
 run home SIGN_OK=1
 expect agent-key-untrusted "agent signing key: allowed_signers does not trust this Mac's key as agent@smoke; run task install"
-expect agent-git-program 'git signs through ~/\.config/git/sign\.zsh'
+expect agent-git-program 'git signs through .*/home/xdg/git/sign\.zsh'
 expect agent-ssh-selection 'ssh offers github\.com the agent login key for an agent, and not for Josh'
 
 (( failures == 0 )) || print -r -- "$out" | sed 's/^/      /'

@@ -144,7 +144,10 @@ What the file system will not tell you:
   `# ===` rules); one that is run, not sourced (anything outside `apps/zsh/` but an `aliases.zsh`,
   an `env.zsh` or `tasks/messages.zsh`), sets `set -euo pipefail`. `tasks/lint.zsh` enforces
   these plus `zsh -n` and no hardcoded `/opt/homebrew` or `/usr/local` outside a
-  `# lint-allow: hardcoded-prefix` line. A script that talks to the user does it through
+  `# lint-allow: hardcoded-prefix` line. It also fails a `.zsh` that writes `~/.config`,
+  `~/.cache`, `~/.local/share` or `~/.local/state` (or the `$HOME` form) where the
+  `XDG_*_HOME` variable belongs; the path is written only as a variable's default
+  (`${XDG_CACHE_HOME:-$HOME/.cache}`) or on a `# lint-allow: hardcoded-xdg` line. A script that talks to the user does it through
   `tasks/messages.zsh`; lint does not check that. The Taskfile uses `{{.ROOT_DIR}}` and passes
   it as `DOTFILEDIR` to the install scripts and the tests; `validate`, `audit`, `prune` and
   `lint` find the root from their own path.
