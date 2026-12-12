@@ -1,7 +1,7 @@
 -- apps/highlight/merino-deep.theme -- highlight's colors: Merino Deep, the jshvn/brand terminal
 -- palette that apps/ghostty/config and apps/rex/ carry.
 --
--- Linked to ~/.config/highlight/merino-deep.theme; HIGHLIGHT_OPTIONS (apps/zsh/.zshenv) names it,
+-- Linked to ~/.config/highlight/merino-deep.theme; HIGHLIGHT_OPTIONS (env.zsh) names it,
 -- with 24-bit output. Each color is a palette entry, named beside it, or a brand token. The roles
 -- follow bat's ansi theme, so highlight, bat and delta agree: keywords magenta, keys and commands
 -- blue, strings green, numbers and constants yellow, builtins cyan. Comments take the brand's
