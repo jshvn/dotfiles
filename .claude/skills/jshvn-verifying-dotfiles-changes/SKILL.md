@@ -13,7 +13,7 @@ Run the narrowest check that can fail, then the relevant aggregate. `git add -A`
 | A machine, profile, module, concern or app `.nix` | `task check` | every machine and profile still evaluates; an unaccounted switch or a bundled extension fails here, naming itself |
 | What an app installs (`provided.*`), or an app switched on or off in a profile | `task diff`, then `task install && task audit`; after a removal, Josh runs `task prune` | the preview is what you expected; brew bundle converges; nothing undeclared remains |
 | `dotfiles.links`, `shell.aliases`, `shell.env` | `task diff`, then `task install && task validate && task audit` | the closure diff lists the intended links; each resolves into the checkout; no orphans |
-| Shell files (`apps/zsh/`, an `aliases.zsh`, an `env.zsh`) | `task lint && task test && exec zsh` | parse-check, the live shell loads, the plugin markers hold |
+| Shell files (`apps/zsh/`, an `aliases.zsh`, an `env.zsh`) | `task lint && task test && exec zsh -l` | parse-check, the live login shell loads (only a login shell reads `env.d`), the plugin markers hold |
 | `system/<concern>.nix` | `task install && task validate` | every defaults key reads back (log out and in for the domains that need it) |
 | `apps.claude-code.{profile,ref}` | `task install && task validate` | the checkout is at the ref, the ai repo's own validate passes |
 | `Taskfile.yml`, `tasks/*.zsh`, `tasks/tests/*` | `task lint && task test` | the rules and the smoke tests |
