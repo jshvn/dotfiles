@@ -19,14 +19,16 @@
 #               profile, Rex's custom themes and Firefox's policy, warning for each policy
 #               preference Firefox Sync now carries, the NextDNS proxy, and
 #               two settings made by hand (docs/MACHINES.md): the screen
-#               lock and the default browser. A path it reads that the
-#               declaration lacks is a cross before anything is read back.
+#               lock and the default browser. Last, it sources every
+#               read-back an owner registers (dotfiles.validate), each under
+#               its name. A path it reads that the declaration lacks is a
+#               cross before anything is read back.
 #               One check/cross line per item; exits 1 on any drift.
 # Depends on:   jq; git; brew; defaults; dscl; PlistBuddy; plutil; scutil; ssh-add;
 #               ssh-keygen; networksetup; sysadminctl;
 #               pmset; socketfilterfw; swift (Xcode CLT); unzip; launchctl; curl;
 #               codesign;
-#               tasks/messages.zsh;
+#               tasks/messages.zsh; the read-backs dotfiles.validate registers;
 #               system/display/display-mode.swift;
 #               apps/terminal/clear-dark.terminal; apps/rex/custom-themes.json;
 #               DOTFILES_STATE env var (the Taskfile's STATE); MACHINE env var
@@ -52,13 +54,15 @@ j() { jq -r "$1" <<< "$declared"; }
 
 # The contract with tasks/shape.nix: every path read below, and its type. One that is missing
 # or of another type is a cross here, so an option renamed in the declaration never turns a
-# read-back into a loop over nothing or a block that does not run.
-broken=$(jq -r '
-  def need(f; $want):
-    (f | type) as $have | select($have != $want)
-    | "\(path(f) | map(tostring) | join(".")) is \($have), not \($want)";
+# read-back into a loop over nothing or a block that does not run. A registered read-back
+# checks a path beyond its registration with the same jq, through the need function below.
+typeset -r NEED='def need(f; $want):
+  (f | type) as $have | select($have != $want)
+  | "\(path(f) | map(tostring) | join(".")) is \($have), not \($want)";'
+broken=$(jq -r "$NEED"'
   need(.dotfiles.checkout; "string"), need(.dotfiles.profile; "string"),
-  need(.dotfiles.links; "object"), need(.homeText; "object"), need(.etc; "array"),
+  need(.dotfiles.links; "object"), need(.dotfiles.validate; "object"),
+  need(.homeText; "object"), need(.etc; "array"),
   need(.zshenv; "string"), need(.loginShell; "string"), need(.nixPackage; "string"),
   need(.names; "object"), need(.dns; "array"), need(.services; "array"),
   need(.brewfile; "string"), need(.casks; "array"),
@@ -92,6 +96,35 @@ failed=0
 fail() {
   cross "$1"
   failed=1
+}
+
+# need PATH TYPE: the declaration holds the jq PATH as TYPE; else a cross in the contract's
+# words, and 1, so a read-back can stop there (`need .displaySleep number || return 0`)
+need() {
+  local broken line
+  broken=$(jq -r --arg want "$2" "$NEED need($1; \$want)" <<< "$declared" 2>&1) ||
+    broken+=$'\n'"jq could not read $1"
+  [[ -n "$broken" ]] || return 0
+  for line in ${(f)broken}; do fail "declaration: $line"; done
+  return 1
+}
+
+# hotkey_off KEY LABEL: symbolic hotkey KEY is off. The hotkeys are written with -dict-add
+# (apps/raycast/, system/input/) and exported on the first call, then read per entry. Only the
+# bool false counts: PlistBuddy prints a string "0" as 0, and macOS keeps a string-typed hotkey on
+hotkeys=""
+hotkey_off() {
+  local enabled
+  if [[ -z "$hotkeys" ]]; then
+    hotkeys=$(mktemp)
+    defaults export com.apple.symbolichotkeys "$hotkeys" 2>/dev/null || true
+  fi
+  enabled=$(/usr/libexec/PlistBuddy -c "Print :AppleSymbolicHotKeys:${1}:enabled" "$hotkeys" 2>/dev/null || echo "<unset>")
+  if [[ "$enabled" == false ]]; then
+    check "$2 disabled"
+  else
+    fail "$2: expected disabled, got enabled='$enabled'"
+  fi
 }
 
 # --- shell plumbing ----------------------------------------------------------
@@ -294,7 +327,7 @@ fi
 # --- packages: brew bundle check, then every cask's app artifact ------------
 info "packages"
 brewfile=$(mktemp)
-trap 'rm -f "$brewfile"' EXIT
+trap 'rm -f "$brewfile" $hotkeys' EXIT
 j .brewfile > "$brewfile"
 if brew bundle check --no-upgrade --file="$brewfile" >/dev/null 2>&1; then
   check "brew bundle check: every declared formula, cask, mas app and extension is installed"
@@ -524,20 +557,6 @@ if [[ "$(j .dotfiles.system.security)" == true ]]; then
   fi
 fi
 
-# symbolic hotkeys written with -dict-add (apps/raycast/, system/input/): one export, read
-# per entry. Only the bool false counts: PlistBuddy prints a string "0" as 0, and macOS keeps a
-# string-typed hotkey on
-hotkeys=$(mktemp)
-defaults export com.apple.symbolichotkeys "$hotkeys" 2>/dev/null || true
-hotkey_off() {
-  local enabled
-  enabled=$(/usr/libexec/PlistBuddy -c "Print :AppleSymbolicHotKeys:${1}:enabled" "$hotkeys" 2>/dev/null || echo "<unset>")
-  if [[ "$enabled" == false ]]; then
-    check "$2 disabled"
-  else
-    fail "$2: expected disabled, got enabled='$enabled'"
-  fi
-}
 if [[ "$(j '.dotfiles.apps.raycast.enable and .dotfiles.apps.raycast.freeCmdSpace')" == true ]]; then
   hotkey_off 64 "spotlight.cmd-space (freed for Raycast)"
 fi
@@ -546,7 +565,6 @@ if [[ "$(j .dotfiles.system.input)" == true ]]; then
   hotkey_off 61 "input.ctrl-opt-space (next input source)"
   hotkey_off 65 "finder.cmd-opt-space (search window)"
 fi
-rm -f "$hotkeys"
 
 # Terminal's Clear Dark profile (apps/terminal/), written with -dict-add, compared whole: a font or
 # colour changed in Terminal since the switch shows here until it is copied back
@@ -637,5 +655,12 @@ if [[ "$(j .dotfiles.apps.nextdns.enable)" == true ]]; then
     fail "nextdns: test.nextdns.io reports '$seen', not 'ok nextdns-cli $host' (within a minute of a network change the backup can answer: run again; VPN on: Proton's custom DNS must be 127.0.0.1; VPN off: remove every DNS configuration profile; docs/MACHINES.md)"
   fi
 fi
+
+# --- every read-back an owner registers (dotfiles.validate), sourced from this repo. The list
+# is read whole first, so a read-back that reads stdin cannot eat the loop's input ---
+for name file in ${(f)"$(j '.dotfiles.validate | to_entries[] | .key, .value')"}; do
+  info "$name"
+  source "$ROOT/$file"
+done
 
 exit $failed

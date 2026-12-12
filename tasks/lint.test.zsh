@@ -4,9 +4,11 @@
 # tasks/lint.test.zsh -- smoke test for tasks/lint.zsh
 #
 # Purpose:      Run the real lint over a small git tree. First with nothing
-#               wrong in it, which must pass. Then with each rule broken once:
-#               a .zsh under profiles/ and a .sh that do not parse, a script
-#               without set -euo pipefail, a missing banner, a Homebrew
+#               wrong in it, which must pass: it holds an owner's read-back,
+#               sourced and named in its default.nix. Then with each rule
+#               broken once: a .zsh under profiles/ and a .sh that do not
+#               parse, a script without set -euo pipefail, an owner's env.zsh
+#               its default.nix does not name, a missing banner, a Homebrew
 #               prefix in a config file with no extension, the three ways to
 #               write an XDG path, each way to use `path` as a variable, an
 #               emoji in markdown, an attribution trailer, and (on a Mac) a
@@ -28,7 +30,7 @@ source "${DOTFILEDIR}/tasks/messages.zsh"
 typeset -i failures=0
 sandbox=$(mktemp -d "${TMPDIR:-/tmp}/lint-test.XXXXXX")
 trap 'rm -rf "$sandbox"' EXIT INT TERM
-mkdir -p "$sandbox"/{tasks,apps/a,apps/zsh,profiles/p,system/d,docs,ignored}
+mkdir -p "$sandbox"/{tasks,apps/a,apps/b,apps/zsh,profiles/p,system/d,docs,ignored}
 cp "$DOTFILEDIR/tasks/lint.zsh" "$DOTFILEDIR/tasks/messages.zsh" "$sandbox/tasks/"
 git -C "$sandbox" init -q
 print -r -- 'ignored/' > "$sandbox/.gitignore"
@@ -57,6 +59,10 @@ expect() {
 # --- a tree with nothing wrong in it passes --------------------------------------
 put tasks/good.zsh '#!/bin/zsh' "$banner" 'set -euo pipefail' 'print ok'
 put system/d/good.swift 'let x: Int = 1' 'print(x)'
+# an owner's read-back is sourced, and its default.nix names it and the shell files below
+put apps/a/validate.zsh "$banner" 'check fixture'
+put apps/a/default.nix '{' '  dotfiles.validate.a = "apps/a/validate.zsh";' \
+  '  dotfiles.shell.aliases.a = "apps/a/aliases.zsh";' '  dotfiles.shell.env.a = "apps/a/env.zsh";' '}'
 rc=0
 out=$(zsh "$sandbox/tasks/lint.zsh" 2>&1) || rc=$?
 if (( rc == 0 )); then
@@ -76,6 +82,8 @@ put tasks/run.zsh "$banner" 'print no set'
 put apps/a/aliases.zsh "$banner" 'alias x=y'
 put apps/a/env.zsh 'export X=1'
 put apps/zsh/x.test.zsh "$banner" 'print no set'
+put apps/b/env.zsh "$banner" 'export B=1'
+put apps/b/default.nix '{ }'
 put system/d/bad.swift 'let x: Int = "not a number"'
 
 add apps/a/config 'pager = /opt/homebrew/bin/delta' # lint-allow: hardcoded-prefix
@@ -129,6 +137,8 @@ expect ignored-file 'ignored/broken\.zsh' absent
 expect script-without-set 'tasks/run\.zsh: script without set -euo pipefail'
 expect sourced-without-set 'apps/a/aliases\.zsh: script without' absent
 expect test-is-script 'apps/zsh/x\.test\.zsh: script without set -euo pipefail'
+expect fragment-sourced 'apps/a/validate\.zsh' absent
+expect unregistered 'apps/b/env\.zsh: not named in apps/b/default\.nix'
 expect banner "apps/a/env\.zsh: banner lacks '# Purpose:'"
 expect prefix-in-config 'apps/a/config:1:'
 expect prefix-comment 'apps/a/config:2:' absent

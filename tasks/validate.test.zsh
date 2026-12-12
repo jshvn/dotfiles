@@ -3,11 +3,11 @@
 # =============================================================================
 # tasks/validate.test.zsh -- smoke test for the read-backs in tasks/validate.zsh
 #
-# Purpose:      Run the real validate against a small declaration, with a
-#               sandbox home and checkout and fakes for the commands it reads
-#               the Mac with. Each read-back is asserted where it can be
-#               wrong, beside a case that is right: a switch missing from the
-#               declaration; links (one that resolves, one that points
+# Purpose:      Run the real validate in the shared sandbox, against a small
+#               declaration. Each read-back is asserted where it can be
+#               wrong, beside a case that is right: a path missing from the
+#               declaration (the links, the registry) and a group that failed
+#               to evaluate; links (one that resolves, one that points
 #               elsewhere, a plain file, a source the checkout lacks) and a
 #               stray file in aliases.d; a generated home file, an /etc link,
 #               the three names, the DNS servers; scalars (a bool, a number, a
@@ -23,80 +23,47 @@
 #               that cannot sign, a signature that is not trusted). Only those
 #               lines are asserted: the rest of validate runs against nothing,
 #               and its exit code is ignored.
-# Depends on:   DOTFILEDIR env var (exported by Taskfile.yml); macOS (validate
-#               reads dscl and PlistBuddy); tasks/validate.zsh;
-#               tasks/messages.zsh; plutil; jq.
+# Depends on:   DOTFILEDIR env var (exported by Taskfile.yml);
+#               tasks/validate-sandbox.zsh; apps/git/sign.zsh; plutil; jq.
 # Side effects: creates a sandbox under mktemp -d, removed via trap.
 # =============================================================================
 
 set -euo pipefail
 
 : "${DOTFILEDIR:?DOTFILEDIR must be set (run via task test)}"
-source "${DOTFILEDIR}/tasks/messages.zsh"
-
-if [[ "$OSTYPE" != darwin* ]]; then
-  info "validate: skipped, it reads macOS defaults"
-  exit 0
-fi
-
-typeset -i failures=0
-sandbox=$(mktemp -d "${TMPDIR:-/tmp}/validate-test.XXXXXX")
-trap 'rm -rf "$sandbox"' EXIT INT TERM
-home="$sandbox/home" checkout="$sandbox/checkout"
-state="$home/.local/state/dotfiles"
-mkdir -p "$sandbox"/{bin,plist,read/com.apple.dock,read/com.apple.LaunchServices/com.apple.launchservices.secure} \
+source "${DOTFILEDIR}/tasks/validate-sandbox.zsh"
+mkdir -p "$sandbox"/{read/com.apple.dock,read/com.apple.LaunchServices/com.apple.launchservices.secure} \
   "$checkout/apps" "$home/.config" "$state/aliases.d"
 
-# --- the fakes. defaults: export serves $SANDBOX/plist/<domain>.plist, to stdout or to the file
-# named, and read serves $SANDBOX/read/<domain>/<key>; a domain or key with no file is unset.
-# brew knows one installed cask and its app; scutil names the Mac smoke, but for HostName;
-# networksetup has Wi-Fi alone, asking two servers; sysadminctl reports a screen lock that
-# waits; unzip prints a Sync list and exits 2, as it does on omni.ja; pmset reports display
-# sleep 10 on battery and on AC; swift's display check exits 2, no active built-in panel;
-# ssh-keygen signs only when SIGN_OK is set and verifies nothing, so a run can lose the key or
-# lose the trust; ssh -G answers as the real one does, the agent login key for an agent and
-# the 1Password agent otherwise ---
-print -r -- '#!/bin/sh
-[ "$1" = -currentHost ] && shift
-case "$1" in
-  export)
-    [ -f "$SANDBOX/plist/$2.plist" ] || exit 1
-    if [ "$3" = - ]; then cat "$SANDBOX/plist/$2.plist"; else cp "$SANDBOX/plist/$2.plist" "$3"; fi ;;
-  read) [ -f "$SANDBOX/read/$2/$3" ] && cat "$SANDBOX/read/$2/$3" || exit 1 ;;
-  *) exit 1 ;;
-esac' > "$sandbox/bin/defaults"
-print -r -- '#!/bin/sh
-[ "$1" = info ] && exec cat "$SANDBOX/brew-info.json"; exit 1' > "$sandbox/bin/brew"
+# --- the fakes this test reads back. brew knows one installed cask and its app; scutil names
+# the Mac smoke, but for HostName; networksetup has Wi-Fi alone, asking two servers;
+# sysadminctl reports a screen lock that waits; unzip prints a Sync list and exits 2, as it
+# does on omni.ja; pmset reports display sleep 10 on battery and on AC; swift's display check
+# exits 2, no active built-in panel; ssh-keygen signs only when SIGN_OK is set and verifies
+# nothing, so a run can lose the key or lose the trust; ssh -G answers as the real one does,
+# the agent login key for an agent and the 1Password agent otherwise ---
+fake brew '[ "$1" = info ] && exec cat "$SANDBOX/brew-info.json"; exit 1'
 print -r -- '{"casks": [{"token": "present", "artifacts": [{"app": ["DotfilesValidateSmoke.app"]}]}]}' > "$sandbox/brew-info.json"
-print -r -- '#!/bin/sh
-case "$2" in ComputerName|LocalHostName) echo smoke ;; HostName) echo other ;; *) exit 1 ;; esac' > "$sandbox/bin/scutil"
-print -r -- '#!/bin/sh
-case "$1" in
+fake scutil 'case "$2" in ComputerName|LocalHostName) echo smoke ;; HostName) echo other ;; *) exit 1 ;; esac'
+fake networksetup 'case "$1" in
   -listallnetworkservices) printf "%s\n" "An asterisk (*) denotes that a network service is disabled." "Wi-Fi" ;;
   -getdnsservers) [ "$2" = Wi-Fi ] && printf "%s\n" 127.0.0.1 1.1.1.1 ;;
-esac' > "$sandbox/bin/networksetup"
-print -r -- '#!/bin/sh
-echo "2026-01-01 00:00:00.000 sysadminctl[1:2] screenLock delay is 300 seconds" >&2' > "$sandbox/bin/sysadminctl"
-print -r -- '#!/bin/sh
-printf "%s\n" "pref(\"services.sync.prefs.sync.browser.synced\", true);" \
+esac'
+fake sysadminctl 'echo "2026-01-01 00:00:00.000 sysadminctl[1:2] screenLock delay is 300 seconds" >&2'
+fake unzip 'printf "%s\n" "pref(\"services.sync.prefs.sync.browser.synced\", true);" \
   "pref(\"services.sync.prefs.sync.browser.other\", true);" \
   "pref(" "  \"services.sync.prefs.sync.browser.wrapped\"," "  true" ");"
-exit 2' > "$sandbox/bin/unzip"
-print -r -- '#!/bin/sh
-printf "%s\n" "Battery Power:" " displaysleep         10" "AC Power:" " displaysleep         10"' > "$sandbox/bin/pmset"
-print -r -- '#!/bin/sh
-echo "no active built-in panel"; exit 2' > "$sandbox/bin/swift"
-print -r -- '#!/bin/sh
-case " $* " in *" -G "*) ;; *) exit 1 ;; esac
+exit 2'
+fake pmset 'printf "%s\n" "Battery Power:" " displaysleep         10" "AC Power:" " displaysleep         10"'
+fake swift 'echo "no active built-in panel"; exit 2'
+fake ssh 'case " $* " in *" -G "*) ;; *) exit 1 ;; esac
 if [ -n "$AI_AGENT" ]; then
   printf "%s\n" "identityagent none" "identityfile ~/.ssh/id_ecdsa_sk_rk_agent-login"
 else
   printf "%s\n" "identityagent /1password.sock" "identityfile ~/.ssh/profile.pub"
-fi' > "$sandbox/bin/ssh"
-print -r -- '#!/bin/sh
-case " $* " in *" -Y sign "*) [ -n "$SIGN_OK" ] && { cat >/dev/null; echo signature; exit 0; } ;; esac
-exit 1' > "$sandbox/bin/ssh-keygen"
-chmod +x "$sandbox/bin/"*
+fi'
+fake ssh-keygen 'case " $* " in *" -Y sign "*) [ -n "$SIGN_OK" ] && { cat >/dev/null; echo signature; exit 0; } ;; esac
+exit 1'
 
 # --- the live side ---
 # links: ok resolves into the checkout, elsewhere points outside it, plain is a file, gone
@@ -153,23 +120,17 @@ print -r -- '<?xml version="1.0" encoding="UTF-8"?>
 <key>60</key><dict><key>enabled</key><string>0</string></dict>
 </dict></dict></plist>' > "$sandbox/plist/com.apple.symbolichotkeys.plist"
 
-declared=$(jq -n --arg checkout "$checkout" '{
+declared=$(declaration '. * {
   dotfiles: {
-    checkout: $checkout, profile: "none",
     links: {
       ".config/ok": "apps/ok", ".config/elsewhere": "apps/elsewhere", ".config/plain": "apps/plain",
       ".config/gone": "apps/gone", ".local/state/dotfiles/aliases.d/ok.zsh": "apps/ok"},
-    apps: {
-      "claude-code": {enable: false}, "lumo-code": {enable: false}, firefox: {enable: true},
-      nextdns: {enable: false}, raycast: {enable: true, freeCmdSpace: true}, rex: {enable: false},
-      terminal: {enable: false}},
+    apps: {firefox: {enable: true}, raycast: {enable: true, freeCmdSpace: true}},
     system: {display: true, input: true, security: true}},
-  names: {ComputerName: "smoke", HostName: "smoke", LocalHostName: "smoke"},
   dns: ["127.0.0.1", "1.1.1.1"], services: ["Wi-Fi", "USB 10/100/1000 LAN"],
   etc: ["dotfiles-validate-smoke"],
   homeText: {".config/generated": "one\ntwo\n", ".config/absent": ""},
-  zshenv: "", loginShell: "/bin/zsh", nixPackage: "/nix/store/smoke-nix-0",
-  displaySleep: 10, currentHost: {},
+  displaySleep: 10,
   defaults: {
     dock: {
       autohide: true, tilesize: 45, "autohide-time-modifier": 0.15, orientation: "bottom", mineffect: "genie",
@@ -181,42 +142,26 @@ declared=$(jq -n --arg checkout "$checkout" '{
            "file-data": {_CFURLString: "file:///Users/smoke/Downloads", _CFURLStringType: 15}},
          "tile-type": "directory-tile"}]},
     bogus: {key: 1},
-    CustomSystemPreferences: {},
     CustomUserPreferences: {
       "test.dict": {Same: {t: true, n: 5, r: 1000.0, s: "a\\b\"c"}, List: ["a", "b"], Changed: {n: 5}, Absent: {n: 1}},
       "org.mozilla.firefox": {Preferences: {"browser.synced": {}, "browser.wrapped": {}, "browser.local": {}}}}},
-  casks: [{name: "present"}, {name: "some/tap/missing"}], brewfile: ""}')
+  casks: [{name: "present"}, {name: "some/tap/missing"}]}')
 
-# validate DECLARATION VAR=VALUE...: run the real validate on it, the fakes first on PATH
-validate() {
-  local declaration=$1
-  shift
-  out=$(env "$@" SANDBOX="$sandbox" PATH="$sandbox/bin:$PATH" DOTFILES_STATE="$state" \
-    zsh "$DOTFILEDIR/tasks/validate.zsh" <<< "$declaration" 2>&1) || true
-}
-# expect NAME PATTERN [absent]: the pattern is in validate's output, or with absent, is not
-expect() {
-  local found=0 want=1
-  grep -qE -- "$2" <<< "$out" && found=1
-  [[ "${3:-}" == absent ]] && want=0
-  if (( found == want )); then
-    check "validate.$1"
-  else
-    cross "validate.$1: expected /$2/ ${3:-present}"
-    failures+=1
-  fi
-}
-
-# --- a switch validate reads is missing from the declaration: a cross, and nothing read back ---
-validate "$(jq 'del(.dotfiles.apps.rex)' <<< "$declared")" HOME="$home"
-expect contract 'declaration: dotfiles\.apps\.rex\.enable is null, not boolean'
+# --- the base declaration passes the contract; a path validate reads that is missing from the
+# declaration is a cross, and nothing is read back ---
+validate "$(declaration)"
+expect base 'declaration:' absent
+validate "$(declaration 'del(.dotfiles.links)')"
+expect contract 'declaration: dotfiles\.links is null, not object'
 expect contract-stops '\[INFO\]' absent
+validate "$(declaration 'del(.dotfiles.validate)')"
+expect contract-registry 'declaration: dotfiles\.validate is null, not object'
 # a preferences group that failed to evaluate reads as a string, not as nothing to compare
-validate "$(jq '.defaults.CustomUserPreferences = "<error>" | .dotfiles.apps.firefox.enable = false' <<< "$declared")" HOME="$home"
+validate "$(declaration '.defaults.CustomUserPreferences = "<error>"')"
 expect contract-group 'declaration: defaults\.CustomUserPreferences is string, not object'
 
 # --- the whole declaration ---
-validate "$declared" HOME="$home"
+validate "$declared"
 expect link-resolves '~/\.config/ok -> apps/ok$'
 expect link-elsewhere '~/\.config/elsewhere -> .*, expected apps/elsewhere'
 expect link-plain-file '~/\.config/plain is not a symlink'
@@ -270,12 +215,11 @@ print -r -- "[gpg \"ssh\"]
     program = $home/xdg/git/sign.zsh" > "$home/xdg/git/config"
 validate "$declared" HOME="$sandbox/empty-home" XDG_CONFIG_HOME="$sandbox/empty-home/xdg"
 expect agent-key-no-handle 'agent signing key: no handle at .*export it, or make the key'
-validate "$declared" HOME="$home" XDG_CONFIG_HOME="$home/xdg"
+validate "$declared" XDG_CONFIG_HOME="$home/xdg"
 expect agent-key-lost "agent signing key: git's signing program cannot sign as an agent with .*export the handle again"
-validate "$declared" HOME="$home" XDG_CONFIG_HOME="$home/xdg" SIGN_OK=1
+validate "$declared" XDG_CONFIG_HOME="$home/xdg" SIGN_OK=1
 expect agent-key-untrusted "agent signing key: allowed_signers does not trust this Mac's key as agent@smoke; run task install"
 expect agent-git-program 'git signs through .*/home/xdg/git/sign\.zsh'
 expect agent-ssh-selection 'ssh offers github\.com the agent login key for an agent, and not for Josh'
 
-(( failures == 0 )) || print -r -- "$out" | sed 's/^/      /'
-exit $failures
+finish

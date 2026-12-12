@@ -6,7 +6,9 @@
 # Purpose:      The repo's rules for its sources, which are what git lists:
 #               every file that is tracked, or new and not ignored. Every
 #               .zsh parses (zsh -n) and every .sh parses (bash -n); every
-#               .zsh that is run, not sourced, sets -euo pipefail; every .zsh
+#               .zsh that is run, not sourced, sets -euo pipefail; every
+#               validate.zsh, aliases.zsh and env.zsh in apps/<x>/ or
+#               system/<x>/ is named in <x>/default.nix; every .zsh
 #               carries the Purpose / Depends on / Side effects banner; every
 #               .swift typechecks, on a Mac. Then the lines no
 #               source may hold, each with the `# lint-allow: <tag>` that lets
@@ -77,11 +79,26 @@ fi
 
 info "scripts set -euo pipefail"
 # a script is every .zsh that is run, not sourced: sourced are apps/zsh/ (but not its tests), the aliases and env
-# files the startup files source, and tasks/messages.zsh
+# files the startup files source, an owner's validate.zsh and the sandbox the validate tests
+# share, and tasks/messages.zsh
 for f in $zsh_files; do
-  [[ ${f:t} != *.test.zsh && ( "$f" == $ROOT/apps/zsh/* || ${f:t} == (aliases|env|messages).zsh ) ]] && continue
+  [[ ${f:t} != *.test.zsh && ( "$f" == $ROOT/apps/zsh/* || ${f:t} == (aliases|env|messages).zsh
+     || ( ${f:t} == validate.zsh && ${f:h:h} == $ROOT/(apps|system) )
+     || "$f" == $ROOT/tasks/validate-sandbox.zsh ) ]] && continue
   if ! head -40 "$f" | ggrep -qE '^set -euo pipefail$'; then
     cross "${f#$ROOT/}: script without set -euo pipefail"
+    failed=1
+  fi
+done
+
+info "owner files registered by their owner"
+# an owner's validate.zsh, aliases.zsh or env.zsh runs only where its default.nix registers it,
+# and the evaluation never sees one that is not named
+for f in $zsh_files; do
+  rel=${f#$ROOT/}
+  [[ $rel =~ '^((apps|system)/[^/]+)/(validate|aliases|env)\.zsh$' ]] || continue
+  if ! grep -qF -- "$rel" "$ROOT/$match[1]/default.nix" 2>/dev/null; then
+    cross "$rel: not named in $match[1]/default.nix, so the switch never registers it"
     failed=1
   fi
 done
