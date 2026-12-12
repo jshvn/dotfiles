@@ -7,7 +7,8 @@ configuration.
 
 - Nix applies the system configuration. This includes the macOS settings, the user account and
   the files in `/etc`.
-- Homebrew installs all packages. Homebrew uses `mas` to install the App Store apps.
+- Homebrew installs all packages except one. The NextDNS proxy runs as root, and thus it comes
+  from the Nix store. Homebrew uses `mas` to install the App Store apps.
 - Each configuration file in the home directory is a symbolic link to a file in this checkout.
   A change to a file applies in the next shell. You do not have to build again.
 

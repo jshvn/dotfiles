@@ -1,7 +1,7 @@
 # What every laptop shares: the one user, the checkout the live-edited files link from, the
 # profile the machine imports, the link registry, Nix's own housekeeping, and the module tree. Nix
-# installs nothing of its own; it evaluates the declaration and activates it. Homebrew installs
-# everything.
+# evaluates the declaration and activates it. Homebrew installs everything but the program a
+# root daemon runs (apps/nextdns/).
 {
   config,
   lib,
