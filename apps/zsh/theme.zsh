@@ -6,18 +6,14 @@
 # Purpose:      Start the Starship prompt (apps/starship/starship.toml); set
 #               man + grc colours.
 # Depends on:   starship, grc on PATH; ~/.config/starship.toml (linked
-#               by the switch); XDG_CONFIG_HOME, XDG_CACHE_HOME (.zshenv).
-# Side effects: unsets LS_COLORS; exports STARSHIP_CONFIG, STARSHIP_CACHE;
-#               sets PROMPT, RPROMPT and Starship's precmd/preexec hooks;
-#               redefines man() with LESS_TERMCAP_* colour env; aliases
-#               supported commands through `grc --colour=auto`.
+#               by the switch).
+# Side effects: unsets LS_COLORS; sets PROMPT, RPROMPT and Starship's
+#               precmd/preexec hooks; redefines man() with LESS_TERMCAP_*
+#               colour env; aliases supported commands through
+#               `grc --colour=auto`.
 # =============================================================================
 
 unset LS_COLORS
-
-# Starship ignores XDG_CONFIG_HOME and XDG_CACHE_HOME; these point it at them.
-export STARSHIP_CONFIG="$XDG_CONFIG_HOME/starship.toml"
-export STARSHIP_CACHE="$XDG_CACHE_HOME/starship"
 
 if (( $+commands[starship] )); then
   eval "$(starship init zsh)"

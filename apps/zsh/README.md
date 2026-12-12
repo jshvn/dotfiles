@@ -60,7 +60,9 @@ applies in the next shell.
 
 ## Add a login-shell fragment
 
-Use a fragment for an environment variable that an app needs.
+Use a fragment for an environment variable that an app needs. Only a login shell, and what it
+starts, has the variable. `.zshenv` holds a variable only when no app owns the tool, or when the
+variable must also hold in a shell that no login shell started.
 
 1. Create `apps/<name>/env.zsh`.
 2. Register the file as `dotfiles.shell.env.<name>`. `.zprofile` reads it.
