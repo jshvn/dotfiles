@@ -1,7 +1,7 @@
 # Terminal.app: the Clear Dark profile, in JetBrainsMono Nerd Font Mono 12 (the face Ghostty draws
 # built in and VS Code is set to), as the default and startup profile, and the cask for the font.
 # Terminal keeps every profile under one nested "Window Settings" key, with the font as archived
-# NSFont data, and nix-darwin writes a nested value whole; -dict-add, as in system/input.nix,
+# NSFont data, and nix-darwin writes a nested value whole; -dict-add, as in system/input/,
 # replaces Clear Dark and keeps the rest. Terminal reads its profiles at launch, so quit and reopen
 # it after a switch that changes clear-dark.terminal. After changing the profile in Terminal, copy
 # it back:

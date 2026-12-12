@@ -22,7 +22,7 @@ reports a failure for each other file. Keep private keys in 1Password.
   here. Thus an incorrect name causes the evaluation to fail.
 - `system.<concern>` is true or false. Set it for each concern in `system/`.
 - `system.dockApps` lists the Dock apps by name, from left to right. A name is an app in
-  `apps/` that is on, or one of the Apple apps that `system/dock.nix` lists. If the list
+  `apps/` that is on, or one of the Apple apps that `system/dock/` lists. If the list
   names an app that is off, the evaluation fails. `null` leaves the Dock apps alone.
 - `apps.<name>.enable` is true or false. Set it for each optional app in `apps/`. This is the
   only way that a profile installs a formula, a cask or an App Store app.

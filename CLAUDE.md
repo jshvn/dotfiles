@@ -85,7 +85,7 @@ What the file system will not tell you:
   have fails the evaluation. Two home files are not
   links into the checkout: home-manager generates `~/.config/git/allowed_signers` (`apps/git/`,
   from the profile's `key.pub` and every `machines/<name>.pub`) and `~/Pictures/Screenshots/.keep`
-  (`system/screenshots.nix`).
+  (`system/screenshots/`).
   Shell integration only through `dotfiles.shell.aliases` and `dotfiles.shell.env`: the switch
   links an enabled owner's file into `aliases.d/` or `env.d/`, and the startup files source
   whatever is there. `.zshrc` globs `apps/zsh/functions/` directly and never globs
@@ -104,7 +104,7 @@ What the file system will not tell you:
   step that depends on the network or hardware ends in `|| echo ... >&2` and leaves the
   read-back to `task validate`.
 - nix-darwin writes a nested defaults value whole, never merging: the symbolic hotkeys
-  (`AppleSymbolicHotKeys` 64 in `apps/raycast/`; 60, 61, 65 in `system/input.nix`) stay
+  (`AppleSymbolicHotKeys` 64 in `apps/raycast/`; 60, 61, 65 in `system/input/`) stay
   `-dict-add` activation scripts, each value an XML plist from `lib.generators.toPlist`:
   `defaults` reads old-style text (`{enabled = 0;}`) as strings, and macOS keeps a
   string-typed hotkey on.

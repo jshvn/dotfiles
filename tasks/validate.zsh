@@ -453,7 +453,7 @@ done < <(j '
 # percent-encoded file:// URL ending in /, so the lists compare as decoded paths, in order; a
 # spacer has no URL on either side. A folder's tile also holds how it is sorted and shown, and
 # those compare with its path. The Dock drops a tile whose app is missing when it restarts,
-# as a cask app is on a Mac's first switch (system/dock.nix).
+# as a cask app is on a Mac's first switch (system/dock/).
 dock=$(mktemp)
 defaults export com.apple.dock "$dock" 2>/dev/null || true
 tile_path() { local u=${${1#file://}%/}; printf '%b' "${u//\%/\\x}"; }
@@ -524,7 +524,7 @@ if [[ "$(j .dotfiles.system.security)" == true ]]; then
   fi
 fi
 
-# symbolic hotkeys written with -dict-add (apps/raycast/, system/input.nix): one export, read
+# symbolic hotkeys written with -dict-add (apps/raycast/, system/input/): one export, read
 # per entry. Only the bool false counts: PlistBuddy prints a string "0" as 0, and macOS keeps a
 # string-typed hotkey on
 hotkeys=$(mktemp)

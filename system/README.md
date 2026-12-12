@@ -1,11 +1,11 @@
 # system
 
-This directory contains the macOS settings. Each System Settings concern has one file. Each
-file declares its own option, `options.dotfiles.system.<concern>`. This option is a bool with
-no default. The file declares its configuration under
+This directory contains the macOS settings. Each System Settings concern has one directory.
+Each `default.nix` declares its own option, `options.dotfiles.system.<concern>`. This option
+is a bool with no default. The file declares its configuration under
 `config = lib.mkIf config.dotfiles.system.<concern> { ... }`. A profile sets each concern to
-true or false. The one exception is `dockApps` in `dock.nix`. It is a list of app names that
-each profile sets. `dock.nix` gets the bundle of each name from `dotfiles.dock`, where each app
+true or false. The one exception is `dockApps` in `dock/`. It is a list of app names that
+each profile sets. `dock/` gets the bundle of each name from `dotfiles.dock`, where each app
 in `apps/` registers its own, and from its list of the Apple apps.
 
 The `description` of the option in each file tells what the concern sets.
@@ -20,13 +20,13 @@ Use the first method that works for a setting:
 3. An activation script. Use a script only when `defaults write` is not the correct tool. For
    example, the display mode needs a CoreGraphics reconfiguration.
 
-If a concern has other files next to its nix file, make the concern a directory. For example,
-an `aliases.zsh` or a helper script.
+A concern's other files go next to its `default.nix`. For example, an `aliases.zsh` or a helper
+script.
 
 nix-darwin has these limits:
 
 - nix-darwin writes a nested value as a whole. It does not merge. Thus the symbolic hotkeys are
-  `-dict-add` activation scripts in `apps/raycast/` and `input.nix`.
+  `-dict-add` activation scripts in `apps/raycast/` and `input/`.
 - nix-darwin cannot write `-currentHost` keys. home-manager writes them through
   `targets.darwin.currentHostDefaults`.
 - `sysadminctl -screenLock` needs a password on a tty. Thus you must set the screen lock
@@ -40,10 +40,9 @@ Dock tiles back as paths, in order.
 
 ## Add a concern
 
-1. Create `system/<concern>.nix`. If the concern has other files, create
-   `system/<concern>/default.nix` and put the files next to it.
+1. Create `system/<concern>/default.nix`. If the concern has other files, put them next to it.
 2. If the concern has an `aliases.zsh`, register it as `dotfiles.shell.aliases.<concern>`.
-3. Enter `git add system/<concern>.nix`. `system/default.nix` imports each concern, but the
+3. Enter `git add system/<concern>`. `system/default.nix` imports each concern, but the
    evaluation sees only the files that git tracks.
 4. Set `dotfiles.system.<concern>` in each profile. If a profile does not set it, `task check`
    fails.
