@@ -38,6 +38,8 @@ What no switch can write, on each laptop with the `personal` profile:
 - No DNS configuration profile is installed (System Settings > General > Device Management),
   because one overrides the NextDNS proxy while the VPN is off.
 - Proton's installer has put `lumo` in `~/.local/bin` (`apps/lumo-code/`).
+- Firefox is the default web browser: `BROWSER` is `open` (`apps/firefox/`), which hands a URL
+  to whichever browser that is.
 
 ## work (profile only)
 

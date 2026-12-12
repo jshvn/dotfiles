@@ -1,7 +1,8 @@
-# Firefox: the cask, the BROWSER export that tools opening a browser from the shell read, and the
-# settings Firefox Sync does not carry, as a policy Firefox reads from the org.mozilla.firefox
-# defaults domain at every launch. Sync owns everything else. When Sync starts carrying a
-# preference below, remove it here; `task validate` warns, from the installed Firefox's list.
+# Firefox: the cask, the BROWSER export that tools opening a browser from the shell read, the
+# `firefox` alias that starts it through LaunchServices, and the settings Firefox Sync does not
+# carry, as a policy Firefox reads from the org.mozilla.firefox defaults domain at every launch.
+# Sync owns everything else. When Sync starts carrying a preference below, remove it here;
+# `task validate` warns, from the installed Firefox's list.
 #
 # Status "user" makes each preference win at every launch: change it here, not in the browser.
 # SearchEngines.Default applies only when its value changes; Sync has no engine for search engines.
@@ -19,6 +20,7 @@
     dotfiles.provided.casks = [ "firefox" ];
     dotfiles.dock.firefox = "/Applications/Firefox.app";
     dotfiles.shell.env.firefox = "apps/firefox/env.zsh";
+    dotfiles.shell.aliases.firefox = "apps/firefox/aliases.zsh";
     system.defaults.CustomUserPreferences."org.mozilla.firefox" = {
       EnterprisePoliciesEnabled = true;
       Preferences =
