@@ -1,15 +1,16 @@
 #!/bin/zsh
 
 # =============================================================================
-# apps/zsh/functions/docker.zsh -- docker CLI wrapper
+# apps/container/aliases.zsh -- docker as a front for Apple container
 #
-# Purpose:      Override `docker ps` to a tighter columns layout, and add
-#               `docker <shell> <container>` shortcut for opening a shell
-#               inside a running container. When docker is not installed but
-#               Apple `container` is, pass all commands through to `container`
-#               untouched.
-# Depends on:   docker, or container as the fallback runtime.
-# Side effects: shadows the `docker` command for the interactive shell.
+# Purpose:      `docker` runs Apple `container` when docker itself is not
+#               installed, passing every argument through untouched. With
+#               docker installed, it tightens `docker ps` to three columns
+#               and adds `docker <shell> <container>`, which opens a shell
+#               inside a running container.
+# Depends on:   container; docker when it is installed.
+# Side effects: defines function docker, which shadows the `docker` command
+#               in the interactive shell.
 # =============================================================================
 
 function docker() {    # docker() wraps docker: tidies 'ps' columns and adds '<shell> <container>'. ex: $ docker sh web

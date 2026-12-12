@@ -43,7 +43,8 @@ Dock tiles back as paths, in order.
 1. Create `system/<concern>.nix`. If the concern has other files, create
    `system/<concern>/default.nix` and put the files next to it.
 2. If the concern has an `aliases.zsh`, register it as `dotfiles.shell.aliases.<concern>`.
-3. Import the concern in `system/default.nix`.
+3. Enter `git add system/<concern>.nix`. `system/default.nix` imports each concern, but the
+   evaluation sees only the files that git tracks.
 4. Set `dotfiles.system.<concern>` in each profile. If a profile does not set it, `task check`
    fails.
 5. On a machine that turns on the concern, enter `task install`.
