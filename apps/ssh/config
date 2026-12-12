@@ -1,14 +1,15 @@
 # apps/ssh/config -- main SSH config; linked to ~/.ssh/config by
 # apps/ssh/default.nix.
 #
-# Every connection goes through the 1Password agent; which keys it offers is
-# the profile's agent.toml. The profile's host blocks (profiles/<name>/ssh) are
+# A connection goes through the 1Password agent unless a profile block says
+# otherwise; which keys the agent offers is the profile's agent.toml. The profile's host blocks (profiles/<name>/ssh) are
 # linked to ~/.ssh/profile and included first, so the config is static and
 # resolves at switch time. ssh keeps the first value it meets for a keyword, so
 # a profile block can set what Host * would otherwise set; today one does, for
 # IdentityAgent (Claude Code's own key for the jgrid.net fleet).
 #
-# Side effects: none (static config; no runtime eval).
+# Side effects: none of its own. The personal profile's Match block has ssh run
+#   one shell test for each connection to a jgrid.net host.
 
 Include ~/.ssh/profile
 

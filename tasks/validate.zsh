@@ -171,10 +171,10 @@ elif print -r -- dotfiles-validate | ssh-keygen -q -Y verify -n git -I "agent@$a
 else
   fail "agent signing key: allowed_signers does not trust this Mac's key as agent@$agent_host; run task install, or record $agent_pub in machines/$agent_host.pub"
 fi
-# The login key, on a Mac that has one. Which hosts trust it is jgrid.net's to say
+# The login key, on a Mac that has its handle, which is what ssh looks for. Which hosts trust it is jgrid.net's to say
 # (jgrid.authorizedKeys); this reads back only that the key still signs.
 agent_login_pub="$HOME/.ssh/id_ecdsa_sk_rk_agent-login.pub"
-if [[ -f "$agent_login_pub" ]]; then
+if [[ -f "${agent_login_pub%.pub}" ]]; then
   if agent_key_signs "$agent_login_pub" >/dev/null; then
     check "agent login key: this Mac can sign with it"
   else

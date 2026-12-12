@@ -65,7 +65,10 @@ What no switch can write, on each laptop with the `personal` profile:
      comment. The hosts take it at their next switch.
 
   With that line an agent on this Mac is `josh` on every fleet host. Removing the line takes
-  the access away. After a wipe, make the key again and replace the line.
+  the access away. After a wipe, make the key again and replace the line. A host that does
+  not have the line yet refuses the agent; ssh then tries `~/.ssh/profile.pub` with no agent
+  and may print `UNPROTECTED PRIVATE KEY FILE`. That message means only that the host has not
+  switched to a list with the key: nothing about that file needs changing.
 
 ## work (profile only)
 

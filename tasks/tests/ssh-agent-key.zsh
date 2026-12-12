@@ -30,19 +30,20 @@ trap 'rm -rf "$sandbox"' EXIT INT TERM
 mkdir -p "$sandbox/with/.ssh" "$sandbox/without/.ssh"
 : > "$sandbox/with/.ssh/id_ecdsa_sk_rk_agent-login"
 config=$(<"$DOTFILEDIR/apps/ssh/config")
-print -r -- "${config//Include ~\/.ssh\/profile/Include $DOTFILEDIR/profiles/personal/ssh}" > "$sandbox/config"
-if ! grep -qF "Include $DOTFILEDIR/profiles/personal/ssh" "$sandbox/config"; then
+print -r -- "${config//Include ~\/.ssh\/profile/Include \"$DOTFILEDIR/profiles/personal/ssh\"}" > "$sandbox/config"
+if ! grep -qF "Include \"$DOTFILEDIR/profiles/personal/ssh\"" "$sandbox/config"; then
   cross "ssh-agent-key: apps/ssh/config has no 'Include ~/.ssh/profile' line to point at the repo"
   exit 1
 fi
 
-# resolve HOME-DIR PROVIDER HOST: the options ssh would use; PROVIDER empty means unset
+# resolve HOME-DIR PROVIDER HOST: the options ssh would use; PROVIDER empty means unset. A config
+# ssh cannot parse ends the test here, with ssh's own message.
 resolve() {
   if [[ -n "$2" ]]; then
-    HOME="$sandbox/$1" SSH_SK_PROVIDER="$2" ssh -G -F "$sandbox/config" "$3" 2>/dev/null
+    HOME="$sandbox/$1" SSH_SK_PROVIDER="$2" ssh -G -T -F "$sandbox/config" "$3"
   else
-    env -u SSH_SK_PROVIDER HOME="$sandbox/$1" ssh -G -F "$sandbox/config" "$3" 2>/dev/null
-  fi
+    env -u SSH_SK_PROVIDER HOME="$sandbox/$1" ssh -G -T -F "$sandbox/config" "$3"
+  fi || { cross "ssh-agent-key: ssh -G could not resolve $3 (above)"; exit 1; }
 }
 # expect NAME OPTIONS PATTERN [absent]
 expect() {
@@ -63,6 +64,7 @@ typeset -r HANDLE='^identityfile .*id_ecdsa_sk_rk_agent-login$'
 out=$(resolve with "$PROVIDER" electrum.jgrid.net)
 expect agent-fleet.no-agent "$out" '^identityagent none$'
 expect agent-fleet.handle "$out" "$HANDLE"
+expect agent-fleet.provider "$out" '^securitykeyprovider /usr/lib/ssh-keychain\.dylib$'
 
 out=$(resolve with "$PROVIDER" electrum-ssh.jgrid.net)
 expect agent-tunnel.no-agent "$out" '^identityagent none$'
