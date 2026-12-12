@@ -17,6 +17,7 @@ antidote bundles), read back
 | Concept | Location |
 |---------|----------|
 | Machine (platform, profile import, clone path when not the default; the file name is the hostname) | `machines/<name>.nix` |
+| A Mac's agent signing key, the public half | `machines/<name>.pub` |
 | Profile: every switch (`default.nix`) and the identity (git overlay, ssh host blocks, public key, 1Password agent config) | `profiles/<name>/` |
 | Plumbing (user, profile, link registry, install registry, shell, homebrew) | `modules/` |
 | macOS settings, one file per System Settings concern | `system/` |
@@ -57,6 +58,15 @@ What the file system will not tell you:
   plain include: jshvn/ai's git-identity hook reads the expected commit email from includeIf
   blocks and passes every commit when it finds none. `profiles/README.md` lists the files a
   profile directory may hold.
+- Claude Code signs with the Mac's own key, never through 1Password: a Secure Enclave key
+  labelled `agent-signing`, made by hand once per Mac (`docs/MACHINES.md`). Its handle is
+  `~/.ssh/id_ecdsa_sk_rk_agent-signing`, and ssh reaches the key only with
+  `SSH_SK_PROVIDER=/usr/lib/ssh-keychain.dylib`. `machines/<name>.pub` records the public half
+  and is the switch: every Mac's `allowed_signers` then trusts it as `agent@<name>`
+  (`apps/git/`), and that Mac links `apps/claude-code/agent-signing.json` into
+  `~/.local/state/ai/settings.d/`, which jshvn/ai's install merges into Claude Code's settings.
+  Its `env` gives git a `user.signingkey` and a `gpg.ssh.program` that outrank the config
+  files. A shell Josh opens has none of it. `git signers` prints who signed each commit.
 - Links only through `dotfiles.links` (home path to checkout path). Two home files are not
   links into the checkout: home-manager generates `~/.config/git/allowed_signers` (`apps/git/`,
   from the profile's `key.pub`) and `~/Pictures/Screenshots/.keep` (`system/screenshots.nix`).
@@ -137,4 +147,4 @@ What the file system will not tell you:
   with `CLAUDE_CONFIG_DIR` passed explicitly (the claude CLI reads it; activation has no login
   environment); `task validate` runs its `task validate`. Dotfiles reads nothing else inside it.
 - No AI attribution and no emojis anywhere, markdown included (hooks enforce both). Public
-  keys only as `profiles/<name>/key.pub`.
+  keys only as `profiles/<name>/key.pub` and `machines/<name>.pub`.

@@ -38,6 +38,22 @@ What no switch can write, on each laptop with the `personal` profile:
 - No DNS configuration profile is installed (System Settings > General > Device Management),
   because one overrides the NextDNS proxy while the VPN is off.
 - Proton's installer has put `lumo` in `~/.local/bin` (`apps/lumo-code/`).
+- The Mac has its agent signing key, the key Claude Code signs commits with:
+  1. `sc_auth create-ctk-identity -l agent-signing -k p-256-ne -t none` makes the key in the
+     Secure Enclave.
+  2. `cd ~/.ssh && /usr/bin/ssh-keygen -w /usr/lib/ssh-keychain.dylib -K -N ""` writes the
+     handle and the public half there. Press Return at the PIN prompt: there is no PIN.
+  3. Copy `~/.ssh/id_ecdsa_sk_rk_agent-signing.pub` to `machines/<name>.pub` and commit it.
+     After `task install`, this Mac's Claude Code signs with the key; every other Mac trusts it
+     after its own install.
+  4. `gh ssh-key add ~/.ssh/id_ecdsa_sk_rk_agent-signing.pub --type signing --title agent@<name>`
+     registers it, so GitHub shows the commits as verified. A signing key grants no access.
+     `gh` needs the scope for it once: `gh auth refresh -h github.com -s admin:ssh_signing_key`.
+
+  The key cannot leave the Mac and has no backup. After a wipe or a logic board repair, do the
+  steps again and add the new key to `machines/<name>.pub` as a second line; the old line keeps
+  old commits verifying. `task validate` fails when the Mac can no longer sign with a recorded
+  key.
 
 ## work (profile only)
 
