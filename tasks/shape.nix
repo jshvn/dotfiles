@@ -26,16 +26,11 @@ in
   # the ByHost keys
   currentHost = home.targets.darwin.currentHostDefaults;
   loginShell = c.users.users.${u}.shell;
-  # the generated Brewfile plus a `vscode` line per apps.vscode.vsix extension: an activation
-  # step installs those, so they read back as declared, the cleanup keeps them and nothing
-  # fetches them from the Marketplace
+  # the generated Brewfile plus the `dotfiles.provided.elsewhere` lines: something other than
+  # brew bundle installs those, so they read back as declared and the cleanup keeps them
   brewfile =
     c.homebrew.brewfile
-    + builtins.concatStringsSep "" (
-      map (id: "vscode \"${id}\"\n") (
-        builtins.attrNames (if c.dotfiles.apps.vscode.enable then c.dotfiles.apps.vscode.vsix else { })
-      )
-    );
+    + builtins.concatStringsSep "" (map (l: l + "\n") c.dotfiles.provided.elsewhere);
   taps = c.homebrew.taps;
   casks = c.homebrew.casks;
   brewPrefix = c.homebrew.prefix;

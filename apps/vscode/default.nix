@@ -54,26 +54,39 @@ in
       default = { };
       description = "extension id to the SSH remote of a repo that commits <name>.vsix at its root";
     };
+    installs = lib.mkOption {
+      type = lib.types.listOf lib.types.str;
+      readOnly = true;
+      description = "every extension id this app installs: the bundled set, the machine's extras and its VSIX ids";
+    };
   };
 
-  config = lib.mkIf cfg.enable {
-    assertions = [
-      {
-        assertion = overlap == [ ];
-        message = "apps.vscode.extensions lists what the app already bundles: ${toString overlap}";
-      }
-    ];
-    dotfiles.provided.casks = [ "visual-studio-code" ];
-    dotfiles.dock.vscode = "/Applications/Visual Studio Code.app";
-    dotfiles.shell.env.vscode = "apps/vscode/env.zsh";
-    homebrew.vscode = bundled ++ cfg.extensions;
-    # after brew bundle, which installs the cask and so `code`. Warns instead of aborting the
-    # switch (offline, no SSH agent yet); tasks/shape.nix adds these ids to the Brewfile it hands
-    # validate, audit and the cleanup, so they read back as declared and are never uninstalled.
-    system.activationScripts.postActivation.text = lib.mkIf (cfg.vsix != { }) ''
-      sudo -u ${user} -H env PATH=${path} MESSAGES=${../../tasks/messages.zsh} zsh ${./vsix.zsh} \
-        ${vsixArgs} \
-        || echo "vscode: installing an extension from its VSIX failed (above); the switch continues" >&2
-    '';
-  };
+  config = lib.mkMerge [
+    {
+      dotfiles.apps.vscode.installs = lib.optionals cfg.enable (
+        bundled ++ cfg.extensions ++ builtins.attrNames cfg.vsix
+      );
+    }
+    (lib.mkIf cfg.enable {
+      assertions = [
+        {
+          assertion = overlap == [ ];
+          message = "apps.vscode.extensions lists what the app already bundles: ${toString overlap}";
+        }
+      ];
+      dotfiles.provided.casks = [ "visual-studio-code" ];
+      dotfiles.dock.vscode = "/Applications/Visual Studio Code.app";
+      dotfiles.shell.env.vscode = "apps/vscode/env.zsh";
+      homebrew.vscode = bundled ++ cfg.extensions;
+      # after brew bundle, which installs the cask and so `code`. Warns instead of aborting the
+      # switch (offline, no SSH agent yet). Listed as elsewhere, the ids read back as declared and
+      # the cleanup never uninstalls them.
+      dotfiles.provided.elsewhere = map (id: "vscode \"${id}\"") (builtins.attrNames cfg.vsix);
+      system.activationScripts.postActivation.text = lib.mkIf (cfg.vsix != { }) ''
+        sudo -u ${user} -H env PATH=${path} MESSAGES=${../../tasks/messages.zsh} zsh ${./vsix.zsh} \
+          ${vsixArgs} \
+          || echo "vscode: installing an extension from its VSIX failed (above); the switch continues" >&2
+      '';
+    })
+  ];
 }

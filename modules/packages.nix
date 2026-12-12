@@ -19,6 +19,11 @@ in
       default = { };
       description = "App Store name -> id";
     };
+    elsewhere = lib.mkOption {
+      type = lib.types.listOf lib.types.str;
+      default = [ ];
+      description = "Brewfile lines something other than brew bundle installs; the read tasks count them as declared";
+    };
   };
 
   config = {
