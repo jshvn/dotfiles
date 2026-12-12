@@ -28,7 +28,7 @@ set -euo pipefail
 
 # Source the messaging library from beside this script ($MESSAGES in the store),
 # so DOTFILEDIR is free to point at any repo (notably the throwaway repos in
-# tasks/tests/install-repo-sync.zsh).
+# tasks/install-repo-sync.test.zsh).
 # shellcheck source=tasks/messages.zsh
 source "${MESSAGES:-${0:A:h}/messages.zsh}"
 

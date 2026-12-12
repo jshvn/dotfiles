@@ -51,7 +51,8 @@ or false.
      integration.
    - `dotfiles.dock.<name>` for the path of the `.app` bundle, if a profile can put the app in
      the Dock.
-3. Put the configuration files and `aliases.zsh` in the same directory.
+3. Put the configuration files and `aliases.zsh` in the same directory. A script there can have
+   a `<script>.test.zsh` beside it; `task test` runs it.
 4. Enter `git add apps/<name>`. `apps/default.nix` imports each directory, but the evaluation
    sees only the files that git tracks.
 5. Set `dotfiles.apps.<name>.enable` in each profile. If a profile does not set it,

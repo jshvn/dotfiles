@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# tasks/tests/negative.sh -- the declaration rules, proven by breaking them
+# modules/negative.test.sh -- the declaration rules, proven by breaking them
 #
 # Purpose:      Mutate a copy of profiles/personal/default.nix five ways (an app left
 #               unaccounted, a System Settings concern left unaccounted, an app

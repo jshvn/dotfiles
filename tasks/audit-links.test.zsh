@@ -1,7 +1,7 @@
 #!/usr/bin/env zsh
 
 # =============================================================================
-# tasks/tests/audit-links.zsh -- smoke tests for tasks/audit-links.zsh
+# tasks/audit-links.test.zsh -- smoke tests for tasks/audit-links.zsh
 #
 # Purpose:      Exercise the orphan detector against a throwaway repo + config
 #               tree. Asserts it flags (a) a dangling repo-targeted link

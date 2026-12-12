@@ -15,7 +15,7 @@ The modules enforce these rules. If you break a rule, the evaluation fails.
   this check.
 - `dotfiles.profile` must name a directory in `profiles/`. `default.nix` makes this check.
 
-`tasks/tests/negative.sh` breaks each rule to prove that the rule works.
+`modules/negative.test.sh` breaks each rule to prove that the rule works.
 
 ## Add a module
 

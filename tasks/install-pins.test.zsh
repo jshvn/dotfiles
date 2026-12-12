@@ -1,7 +1,7 @@
 #!/usr/bin/env zsh
 
 # =============================================================================
-# tasks/tests/install-pins.zsh -- smoke tests for tasks/install-pins.zsh
+# tasks/install-pins.test.zsh -- smoke tests for tasks/install-pins.zsh
 #
 # Purpose:      Against a throwaway checkout (flake.lock, Taskfile.yml, a
 #               workflow with one action pinned by tag and one by commit), a

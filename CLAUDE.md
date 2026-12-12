@@ -22,7 +22,7 @@ antidote bundles), read back
 | Plumbing (user, profile, link registry, install registry, shell, homebrew) | `modules/` |
 | macOS settings, one file per System Settings concern | `system/` |
 | Applications: everything installed, one directory each | `apps/` |
-| What the Taskfile runs, and the tests | `tasks/`, `tasks/tests/` |
+| What the Taskfile runs, and the tests | `tasks/`; each test is `<script>.test.zsh` beside its script |
 | zsh: startup files, theme, functions, aliases, MOTD | `apps/zsh/` |
 | Active machine name (machine-local) | `$XDG_STATE_HOME/dotfiles/machine` |
 | Alias and login-env gates (machine-local, made by the switch) | `$XDG_STATE_HOME/dotfiles/aliases.d/`, `env.d/` |
@@ -164,8 +164,8 @@ What the file system will not tell you:
 - Machine identity is explicit (`task setup -- <name>`); never infer from hostname.
 - One concept per file, flat directories: one alias topic / function / machine / concern per
   file. A directory nests only to keep a file beside its owner.
-- Tests live at `tasks/tests/`; `task test` is the single aggregator and runs every `.zsh`
-  there, so a test that needs a Mac skips itself elsewhere. The repo tree holds
+- A test is `<script>.test.zsh` beside the script it tests; `task test` is the single
+  aggregator and runs every one git lists, so a test that needs a Mac skips itself elsewhere. The repo tree holds
   source only; no generated file is tracked.
 - AI tooling config lives in `jshvn/ai` (`~/Git/personal/ai`): `apps.claude-code` clones it at
   the pinned ref and calls that repo's contract, `task setup -- <profile>` then `task install`,

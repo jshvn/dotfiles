@@ -1,7 +1,7 @@
 #!/usr/bin/env zsh
 
 # =============================================================================
-# tasks/tests/install-repo-sync.zsh -- smoke tests for tasks/install-repo-sync.zsh
+# tasks/install-repo-sync.test.zsh -- smoke tests for tasks/install-repo-sync.zsh
 #
 # Purpose:      Exercise the guard branches of the repo-sync fast-forward
 #               pull against throwaway git repos: non-repo, detached HEAD,

@@ -1,7 +1,7 @@
 #!/usr/bin/env zsh
 
 # =============================================================================
-# tasks/tests/audit-trust.zsh -- smoke tests for tasks/audit-trust.zsh
+# tasks/audit-trust.test.zsh -- smoke tests for tasks/audit-trust.zsh
 #
 # Purpose:      Exercise the tap/trust drift detector against fixture inputs.
 #               Asserts it flags (a) an installed tap the declaration does not

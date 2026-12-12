@@ -1,7 +1,7 @@
 #!/usr/bin/env zsh
 
 # =============================================================================
-# tasks/tests/install-clear-links.zsh -- smoke tests for tasks/install-clear-links.zsh
+# tasks/install-clear-links.test.zsh -- smoke tests for tasks/install-clear-links.zsh
 #
 # Purpose:      Run the script against a throwaway HOME and assert a symlink
 #               is removed, a file and a directory are moved aside, a taken

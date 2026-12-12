@@ -1,7 +1,7 @@
 #!/usr/bin/env zsh
 
 # =============================================================================
-# tasks/tests/validate.zsh -- smoke test for the read-backs in tasks/validate.zsh
+# tasks/validate.test.zsh -- smoke test for the read-backs in tasks/validate.zsh
 #
 # Purpose:      Run the real validate against a small declaration, with a
 #               sandbox home and checkout and fakes for the commands it reads

@@ -13,31 +13,20 @@ File names:
   each machine and each profile.
 - `messages.zsh` is the shared output library. `bootstrap.zsh` and the activation steps of
   `apps/claude-code/` and `apps/vscode/` also use it.
-- A test in `tests/` has the name of the script that it tests, unless the list below shows a
-  different script.
+- `<script>.test.zsh` is the test of `<script>.zsh` and sits beside it. Tests of other
+  directories sit beside their script too, such as `apps/git/sign.test.zsh`.
 
 The banner at the top of each script tells its purpose, what it uses and its side effects.
 
-`tests/` contains these tests:
-
-- One test for each `<task>-<thing>.zsh` helper. These tests are hermetic. CI also does them.
-- `lint.zsh` tests each rule in `lint.zsh` on a small tree. CI also does it.
-- `install-checkout.zsh` tests the clone guard in `install.zsh`. CI also does it.
-- `ai-checkout.zsh` tests `apps/claude-code/checkout.zsh`. CI also does it.
-- `vscode-vsix.zsh` tests `apps/vscode/vsix.zsh`. CI also does it.
-- `agent-keys.zsh` tests `apps/git/sign.zsh`, `apps/ssh/config` and `profiles/personal/ssh`: who
-  signs and logs in with the Mac's agent keys. CI also does it.
-- `validate.zsh` tests the read-backs in `validate.zsh` with a sandbox and fake commands. It
-  operates only on a Mac. CI does it on the macOS runner.
-- `shell-startup.zsh` tests the live shell and measures its cold start time. The limit is 500 ms. It operates only on a Mac.
-- `negative.sh` breaks the configuration rules on purpose. It operates in the image.
-
-`task test` runs each `.zsh` file in `tests/`. A test that needs a Mac stops with a message on
-other systems.
+`task test` runs every `*.test.zsh` that git lists, so a new test runs before its first commit.
+A test that needs a Mac stops with a message on other systems. CI runs them all, and runs
+`validate.test.zsh` on the macOS runner. `modules/negative.test.sh` breaks the configuration
+rules on purpose and runs in the image. `apps/zsh/startup.test.zsh` also measures the shell's
+cold start; the limit is 500 ms.
 
 `validate.zsh` and `audit.zsh` read the evaluation on stdin. They refuse an empty input.
 `validate.zsh` also refuses an input that does not have a path that it reads. They
 do not change the system. Their only side effects are temporary files, which they remove.
 
-Pipeline logic in this directory must have a test in `tests/`. Interactive functions and
+Pipeline logic in this directory must have a test beside it. Interactive functions and
 aliases do not get tests.

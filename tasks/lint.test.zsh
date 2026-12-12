@@ -1,7 +1,7 @@
 #!/usr/bin/env zsh
 
 # =============================================================================
-# tasks/tests/lint.zsh -- smoke test for tasks/lint.zsh
+# tasks/lint.test.zsh -- smoke test for tasks/lint.zsh
 #
 # Purpose:      Run the real lint over a small git tree. First with nothing
 #               wrong in it, which must pass. Then with each rule broken once:
@@ -28,7 +28,7 @@ source "${DOTFILEDIR}/tasks/messages.zsh"
 typeset -i failures=0
 sandbox=$(mktemp -d "${TMPDIR:-/tmp}/lint-test.XXXXXX")
 trap 'rm -rf "$sandbox"' EXIT INT TERM
-mkdir -p "$sandbox"/{tasks/tests,apps/a,profiles/p,system/d,docs,ignored}
+mkdir -p "$sandbox"/{tasks,apps/a,apps/zsh,profiles/p,system/d,docs,ignored}
 cp "$DOTFILEDIR/tasks/lint.zsh" "$DOTFILEDIR/tasks/messages.zsh" "$sandbox/tasks/"
 git -C "$sandbox" init -q
 print -r -- 'ignored/' > "$sandbox/.gitignore"
@@ -70,11 +70,12 @@ fi
 # --- each rule broken once, beside the form it lets through ----------------------
 broken='if then fi ('
 put profiles/p/hook.zsh "$broken"
-put tasks/tests/broken.sh "$broken"
+put tasks/broken.sh "$broken"
 put ignored/broken.zsh "$broken"
 put tasks/run.zsh "$banner" 'print no set'
 put apps/a/aliases.zsh "$banner" 'alias x=y'
 put apps/a/env.zsh 'export X=1'
+put apps/zsh/x.test.zsh "$banner" 'print no set'
 put system/d/bad.swift 'let x: Int = "not a number"'
 
 add apps/a/config 'pager = /opt/homebrew/bin/delta' # lint-allow: hardcoded-prefix
@@ -123,10 +124,11 @@ else
   failures+=1
 fi
 expect parse-zsh-anywhere 'profiles/p/hook\.zsh: does not parse'
-expect parse-sh 'tasks/tests/broken\.sh: does not parse'
+expect parse-sh 'tasks/broken\.sh: does not parse'
 expect ignored-file 'ignored/broken\.zsh' absent
 expect script-without-set 'tasks/run\.zsh: script without set -euo pipefail'
 expect sourced-without-set 'apps/a/aliases\.zsh: script without' absent
+expect test-is-script 'apps/zsh/x\.test\.zsh: script without set -euo pipefail'
 expect banner "apps/a/env\.zsh: banner lacks '# Purpose:'"
 expect prefix-in-config 'apps/a/config:1:'
 expect prefix-comment 'apps/a/config:2:' absent

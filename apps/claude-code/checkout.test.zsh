@@ -1,7 +1,7 @@
 #!/usr/bin/env zsh
 
 # =============================================================================
-# tasks/tests/ai-checkout.zsh -- smoke tests for apps/claude-code/checkout.zsh
+# apps/claude-code/checkout.test.zsh -- smoke tests for apps/claude-code/checkout.zsh
 #
 # Purpose:      Against a throwaway bare remote holding a main branch and a
 #               tag: a missing checkout is cloned onto the branch; a tag ref

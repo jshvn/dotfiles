@@ -1,7 +1,7 @@
 #!/usr/bin/env zsh
 
 # =============================================================================
-# tasks/tests/audit-brew-cleanup.zsh -- smoke tests for tasks/audit-brew-cleanup.zsh
+# tasks/audit-brew-cleanup.test.zsh -- smoke tests for tasks/audit-brew-cleanup.zsh
 #
 # Purpose:      Feed the scanner the dry-run shapes brew prints (items with a
 #               clean cache and its closing "Run ..." line, items plus a cache

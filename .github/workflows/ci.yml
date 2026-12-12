@@ -34,7 +34,7 @@
 #   a home-manager generation, a package that does not build on darwin).
 # DOES NOT COVER (a Mac that is switched): the switch and its activation
 #   scripts, brew bundle and every formula and cask name, the live shell
-#   and its cold start (shell-startup), task validate and task audit.
+#   and its cold start (apps/zsh/startup.test.zsh), task validate and task audit.
 
 name: ci
 
@@ -89,9 +89,9 @@ jobs:
 
       # what needs a Mac and no switch: validate reads macOS tools, and lint typechecks Swift
       # only on a Mac
-      - name: validate smoke test, swift typecheck
+      - name: validate smoke tests, swift typecheck
         run: |
-          DOTFILEDIR="$PWD" zsh tasks/tests/validate.zsh
+          git ls-files '*validate.test.zsh' | while read -r t; do DOTFILEDIR="$PWD" zsh "$t" </dev/null || exit 1; done
           git ls-files '*.swift' | xargs -n1 swiftc -typecheck
 
       - uses: cachix/install-nix-action@382a9ed9481c7c1f94f68b72ef105b3417c73877 # v32.1.0
