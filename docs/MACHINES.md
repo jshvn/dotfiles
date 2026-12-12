@@ -56,6 +56,16 @@ What no switch can write, on each laptop with the `personal` profile:
   steps again and add the new key to `machines/<name>.pub` as a second line; the old line keeps
   old commits verifying. `task validate` fails when the Mac can no longer sign with a recorded
   key.
+- The Mac has its agent login key, the key Claude Code logs in to the jgrid.net fleet with:
+  1. `sc_auth create-ctk-identity -l agent-login -k p-256-ne -t none` makes the key.
+  2. The export in step 2 above writes its handle and public half as well. It asks before it
+     overwrites a handle that is already there; answer `y`, the file it writes is the same.
+  3. Add the type and key from `~/.ssh/id_ecdsa_sk_rk_agent-login.pub` to
+     `jgrid.authorizedKeys` in jgrid.net (`nix/modules/options.nix`), with `agent@<name>` as the
+     comment. The hosts take it at their next switch.
+
+  With that line an agent on this Mac is `josh` on every fleet host. Removing the line takes
+  the access away. After a wipe, make the key again and replace the line.
 
 ## work (profile only)
 

@@ -67,6 +67,12 @@ What the file system will not tell you:
   `~/.local/state/ai/settings.d/`, which jshvn/ai's install merges into Claude Code's settings.
   Its `env` gives git a `user.signingkey` and a `gpg.ssh.program` that outrank the config
   files. A shell Josh opens has none of it. `git signers` prints who signed each commit.
+- A second Secure Enclave key, `agent-login` (handle `~/.ssh/id_ecdsa_sk_rk_agent-login`), logs
+  Claude Code in to `*.jgrid.net` as `josh`. `profiles/personal/ssh` opens with the
+  `Match ... exec` block that selects it: only when `SSH_SK_PROVIDER` is set (the same settings
+  fragment) and the handle exists. `apps/ssh/config` includes the profile before `Host *`
+  because ssh keeps the first value it meets, and that block overrides `IdentityAgent`. The
+  public half is recorded only in jgrid.net (`jgrid.authorizedKeys`), never here.
 - Links only through `dotfiles.links` (home path to checkout path). Two home files are not
   links into the checkout: home-manager generates `~/.config/git/allowed_signers` (`apps/git/`,
   from the profile's `key.pub` and every `machines/<name>.pub`) and `~/Pictures/Screenshots/.keep`

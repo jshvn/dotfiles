@@ -3,10 +3,14 @@
 #
 # Every connection goes through the 1Password agent; which keys it offers is
 # the profile's agent.toml. The profile's host blocks (profiles/<name>/ssh) are
-# linked to ~/.ssh/profile and included below, so the config is static and
-# resolves at switch time.
+# linked to ~/.ssh/profile and included first, so the config is static and
+# resolves at switch time. ssh keeps the first value it meets for a keyword, so
+# a profile block can set what Host * would otherwise set; today one does, for
+# IdentityAgent (Claude Code's own key for the jgrid.net fleet).
 #
 # Side effects: none (static config; no runtime eval).
+
+Include ~/.ssh/profile
 
 Host *
     SetEnv TERM=xterm-256color
@@ -14,5 +18,3 @@ Host *
     # Homebrew's ssh looks under its own prefix (etc/ssh) by default; both ssh
     # binaries read the /etc file apps/ssh/default.nix writes (GitHub's keys).
     GlobalKnownHostsFile /etc/ssh/ssh_known_hosts
-
-Include ~/.ssh/profile
