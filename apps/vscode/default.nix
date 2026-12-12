@@ -68,7 +68,7 @@ in
     dotfiles.shell.env.vscode = "apps/vscode/env.zsh";
     homebrew.vscode = bundled ++ cfg.extensions;
     # after brew bundle, which installs the cask and so `code`. Warns instead of aborting the
-    # switch (offline, no SSH agent yet); Taskfile's SHAPE adds these ids to the Brewfile it hands
+    # switch (offline, no SSH agent yet); tasks/shape.nix adds these ids to the Brewfile it hands
     # validate, audit and the cleanup, so they read back as declared and are never uninstalled.
     system.activationScripts.postActivation.text = lib.mkIf (cfg.vsix != { }) ''
       sudo -u ${user} -H env PATH=${path} MESSAGES=${../../tasks/messages.zsh} zsh ${./vsix.zsh} \

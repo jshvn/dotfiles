@@ -2,7 +2,8 @@ version: '3'
 
 # The operator surface: thin wrappers around darwin-rebuild, nix eval and the pinned nix image.
 # The machine is picked once with `task setup -- <name>` and never inferred from the hostname.
-# Everything that reads state goes through one evaluation (SHAPE) piped to a script in tasks/.
+# Everything that reads state goes through one evaluation (EVAL, the shape in tasks/shape.nix)
+# piped to jq or to a script in tasks/.
 
 set: [errexit, pipefail]
 silent: true
@@ -37,30 +38,9 @@ vars:
     {{.ENGINE}} run --rm --memory 4g -v "{{.ROOT_DIR}}":/work -w /work
     -e NIX_CONFIG="$NIX_CONFIG" {{.IMAGE}}
   PRELUDE: git config --global --add safe.directory /work
-  # The evaluated declaration every read-only task consumes: the dotfiles namespace (links,
-  # profile, apps, system ...), every defaults group (wrapped in tryEval: nix-darwin keeps
-  # removed groups such as alf that throw when touched; renamed keys such as dock's
-  # expose-group-by-app are dropped, since reading one prints a trace), the ByHost keys, the
-  # login shell, the generated Brewfile plus a `vscode` line per apps.vscode.vsix extension
-  # (installed by an activation step, so read back, kept by the cleanup and never fetched from
-  # the Marketplace), taps, casks, the Homebrew prefix, the hostname, the text of /etc/zshenv,
-  # the Nix package and the display sleep time.
-  SHAPE: >-
-    c: let safe = x: let r = builtins.tryEval (builtins.deepSeq x x); in if r.success then r.value else "<error>"; u = c.system.primaryUser; in {
-      dotfiles = c.dotfiles;
-      defaults = builtins.mapAttrs (n: safe) (c.system.defaults // { dock = removeAttrs c.system.defaults.dock [ "expose-group-by-app" ]; });
-      currentHost = c.home-manager.users.${u}.targets.darwin.currentHostDefaults;
-      loginShell = c.users.users.${u}.shell;
-      brewfile = c.homebrew.brewfile + builtins.concatStringsSep "" (map (id: "vscode \"${id}\"\n") (builtins.attrNames (if c.dotfiles.apps.vscode.enable then c.dotfiles.apps.vscode.vsix else { })));
-      taps = c.homebrew.taps;
-      casks = c.homebrew.casks;
-      brewPrefix = c.homebrew.prefix;
-      hostName = c.networking.localHostName;
-      zshenv = c.environment.etc.zshenv.text;
-      nixPackage = c.nix.package.outPath;
-      displaySleep = c.power.sleep.display;
-    }
-  EVAL: "{{.NIX}} eval --json '{{.ROOT_DIR}}#darwinConfigurations.{{.MACHINE}}.config' --apply '{{.SHAPE}}'"
+  # The evaluated declaration every read task consumes, as JSON: tasks/shape.nix applied to the
+  # selected machine. `task check` evaluates the same for every machine and profile.
+  EVAL: "{{.NIX}} eval --json '{{.ROOT_DIR}}#lib.shape.{{.MACHINE}}'"
 
 tasks:
   default:
@@ -106,9 +86,9 @@ tasks:
         row 'task audit' 'State beyond the declaration, and known CVEs' 'task prune uninstalls the packages it finds installed but not declared'
 
         group checks 'tests the files in this repo; the Nix steps run in a Linux container via {{.ENGINE}}'
-        row 'task check' 'Evaluate every machine and profile, as CI does' 'git add -A first: the flake sees only tracked or staged files'
-        row 'task lint' 'zsh parse, set -euo, banners, hardcoded prefixes and XDG paths, this menu; nix fmt --ci'
-        row 'task test' 'Smoke tests and the negative evaluations' 'shell-startup, its {{.COLD_START_BUDGET}} ms cold-start budget and validate run only on a Mac'
+        row 'task check' 'Evaluate every machine and profile, and the shape the read tasks consume, as CI does' 'git add -A first: the flake sees only tracked or staged files'
+        row 'task lint' 'Parse checks, set -euo, banners, the lines no source may hold, this menu; nix fmt --ci' 'those lines: a Homebrew prefix, an XDG path, path as a variable, an emoji, an AI attribution'
+        row 'task test' 'Every smoke test in tasks/tests/ and the negative evaluations' 'shell-startup, its {{.COLD_START_BUDGET}} ms cold-start budget and validate run only on a Mac'
         row 'task fmt' 'Format every .nix file in place'
 
         group write 'changes this Mac'
@@ -182,12 +162,12 @@ tasks:
       - '{{.EVAL}} | DOTFILES_STATE="{{.STATE}}" zsh "{{.ROOT_DIR}}/tasks/audit.zsh"'
 
   check:
-    desc: 'Evaluate every machine and every profile inside the pinned nix image (CI runs the same)'
+    desc: 'Evaluate every machine and every profile, and the shape the read tasks consume for each, inside the pinned nix image (CI runs the same)'
     cmds:
       - '{{.CONTAINER}} sh -c "{{.PRELUDE}} && nix flake check --no-write-lock-file"'
 
   lint:
-    desc: 'Static checks: zsh parse, set -euo, banners, no hardcoded prefix, every task in the menu; Nix formatting via nix fmt'
+    desc: 'Static checks: zsh, bash and Swift parse, set -euo, banners, no hardcoded prefix or XDG path, path never a variable, no emoji or AI attribution, every task in the menu; Nix formatting via nix fmt'
     cmds:
       - zsh '{{.ROOT_DIR}}/tasks/lint.zsh'
       - task: menu-drift
@@ -199,12 +179,15 @@ tasks:
       - '{{.CONTAINER}} sh -c "{{.PRELUDE}} && nix fmt --no-write-lock-file"'
 
   test:
-    desc: 'Smoke tests (orphan scan, trust scan, cleanup scan and link clearing, clone guard, repo sync, pin check, ai checkout, VSIX install, who gets the agent keys; on a Mac, the live shell and its cold-start budget, and validate reading back a whole dictionary and warning on a preference Firefox Sync carries) and the negative evaluations'
+    desc: 'Every smoke test in tasks/tests/ (the scanners, the install helpers, lint, the checkouts, who gets the agent keys; on a Mac, the live shell and its cold-start budget, and validate against fakes) and the negative evaluations'
+    vars:
+      # every test there is, so a new file runs without a line here; one that needs a Mac
+      # skips itself elsewhere
+      TESTS:
+        sh: cd '{{.ROOT_DIR}}/tasks/tests' && echo *.zsh
     cmds:
-      - for: [audit-brew-cleanup, audit-links, audit-trust, install-clear-links, install-checkout, install-repo-sync, install-pins, ai-checkout, vscode-vsix, agent-keys]
-        cmd: DOTFILEDIR='{{.ROOT_DIR}}' zsh '{{.ROOT_DIR}}/tasks/tests/{{.ITEM}}.zsh'
-      - '{{if eq OS "darwin"}}DOTFILEDIR="{{.ROOT_DIR}}" COLD_START_BUDGET={{.COLD_START_BUDGET}} zsh "{{.ROOT_DIR}}/tasks/tests/shell-startup.zsh"{{else}}echo "shell-startup: skipped, it needs the live Mac shell"{{end}}'
-      - '{{if eq OS "darwin"}}DOTFILEDIR="{{.ROOT_DIR}}" zsh "{{.ROOT_DIR}}/tasks/tests/validate.zsh"{{else}}echo "validate: skipped, it reads macOS defaults"{{end}}'
+      - for: { var: TESTS }
+        cmd: DOTFILEDIR='{{.ROOT_DIR}}' COLD_START_BUDGET={{.COLD_START_BUDGET}} zsh '{{.ROOT_DIR}}/tasks/tests/{{.ITEM}}'
       - '{{.CONTAINER}} sh -c "{{.PRELUDE}} && SRC=/work bash tasks/tests/negative.sh"'
 
   # Every public task has a desc and a menu row, and every row names a task. default and
