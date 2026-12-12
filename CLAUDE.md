@@ -58,23 +58,24 @@ What the file system will not tell you:
   plain include: jshvn/ai's git-identity hook reads the expected commit email from includeIf
   blocks and passes every commit when it finds none. `profiles/README.md` lists the files a
   profile directory may hold.
-- On a Mac with an agent key, Claude Code signs with it and not through 1Password: a Secure Enclave key
-  labelled `agent-signing`, made by hand once per Mac (`docs/MACHINES.md`). Its handle is
-  `~/.ssh/id_ecdsa_sk_rk_agent-signing`, and ssh reaches the key only with
-  `SSH_SK_PROVIDER=/usr/lib/ssh-keychain.dylib`. `machines/<name>.pub` records the public half
-  and is the switch: every Mac's `allowed_signers` then trusts it as `agent@<name>`
-  (`apps/git/`), and that Mac links `apps/claude-code/agent-signing.json` into
-  `~/.local/state/ai/settings.d/`, which jshvn/ai's install merges into Claude Code's settings.
-  Its `env` gives git a `user.signingkey` and a `gpg.ssh.program` that outrank the config
-  files. A shell Josh opens has none of it. `git signers` prints who signed each commit.
-- A second Secure Enclave key, `agent-login` (handle `~/.ssh/id_ecdsa_sk_rk_agent-login`), logs
-  Claude Code in to `*.jgrid.net` as `josh` and is its ssh key for `github.com` (fetch and
-  push). `profiles/personal/ssh` opens with the
-  `Match ... exec` block that selects it: only when `SSH_SK_PROVIDER` is set (the same settings
-  fragment) and the handle exists. `apps/ssh/config` includes the profile before `Host *`
-  because ssh keeps the first value it meets, and that block overrides `IdentityAgent`. The
-  public half is recorded only in jgrid.net (`jgrid.authorizedKeys`) and on the GitHub account
-  (an authentication key), never here.
+- An agent signs and logs in with the Mac's own keys, not through 1Password. A process is an
+  agent when `AI_AGENT` is set (and not `0`, `false`, `no` or `off`): Claude Code sets it on what
+  it runs, Lumo's alias sets it, and any other program gets it from its own settings or from
+  `AI_AGENT=<name> <command>`. Two things read it, where a key is used: `apps/git/sign.zsh`,
+  git's signing program, and the `Match exec` at the top of `apps/ssh/config`, which tags the
+  connection; `profiles/personal/ssh` names the hosts a tagged connection uses the agent key
+  for. The marker selects a key and is not a boundary: any process running as Josh can use the
+  keys directly.
+- The agent keys are two Secure Enclave keys made by hand once per Mac (`docs/MACHINES.md`):
+  `agent-signing` and `agent-login`, with handles `~/.ssh/id_ecdsa_sk_rk_agent-signing` and
+  `~/.ssh/id_ecdsa_sk_rk_agent-login`. `machines/<name>.pub` records the signing key's public
+  half: every Mac's `allowed_signers` trusts it as `agent@<name>` (`apps/git/`), and on that Mac
+  `task validate` requires both keys and reads back that an agent's git and ssh use them. The
+  login key's public half is recorded only in jgrid.net (`jgrid.authorizedKeys`) and on the
+  GitHub account, never here. `git signers` prints who signed each commit.
+- `apps/ssh/config` includes the profile inside `Match all`, after the block that tags an
+  agent's connection: an `Include` written straight after a `Match` block belongs to that
+  block and is read only when it holds.
 - Links only through `dotfiles.links` (home path to checkout path). Two home files are not
   links into the checkout: home-manager generates `~/.config/git/allowed_signers` (`apps/git/`,
   from the profile's `key.pub` and every `machines/<name>.pub`) and `~/Pictures/Screenshots/.keep`

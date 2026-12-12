@@ -6,12 +6,22 @@
 # linked to ~/.ssh/profile and included first, so the config is static and
 # resolves at switch time. ssh keeps the first value it meets for a keyword, so
 # a profile block can set what Host * would otherwise set; today one does, for
-# IdentityAgent (Claude Code's own key for the jgrid.net fleet and GitHub).
+# IdentityAgent (an agent's own key for the jgrid.net fleet and GitHub).
 #
-# Side effects: none of its own. The personal profile's Match block has ssh run
-#   one shell test for each connection to a jgrid.net host or to github.com.
+# Side effects: ssh runs one shell test for each connection, the test that tags
+#   an agent's.
 
-Include ~/.ssh/profile
+# An agent's connection is tagged here, once: AI_AGENT is set (and not 0, false, no or off)
+# and this Mac has the agent login key. A profile says which hosts a tagged connection
+# uses that key for. The test has no quotes of its own: an ssh older than 9.9 cannot read
+# an escaped quote on a Match line.
+Match exec "case ${AI_AGENT:-0} in 0|false|no|off) false;; *) [ -f ~/.ssh/id_ecdsa_sk_rk_agent-login ];; esac"
+    Tag agent
+
+# Match all closes the block above: an Include inside a block is read only when the
+# block holds, and the profile is for every connection.
+Match all
+    Include ~/.ssh/profile
 
 Host *
     SetEnv TERM=xterm-256color

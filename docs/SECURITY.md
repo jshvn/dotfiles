@@ -5,8 +5,10 @@
 The trust chain `bootstrap.zsh` establishes on a fresh machine: what is fetched, from where,
 how (or whether) each artifact is verified, and which trust anchors the installer inherits
 from. Scope is Nix, which the script installs; go-task, which it runs from the Nix store; and
-Homebrew, which the first switch installs; and the audit signals emitted before each. SSH keys live in 1Password; Claude hook
-secret-scanning lives in the jshvn/ai repo.
+Homebrew, which the first switch installs; and the audit signals emitted before each. It also
+covers the agent keys: what they reach, what does and does not protect them, and how to cut
+them off. Josh's own SSH key lives in 1Password; Claude hook secret-scanning lives in the
+jshvn/ai repo.
 
 The per-machine security boundary is explicit selection: every switch keys off the machine
 name `task setup` wrote to `$XDG_STATE_HOME/dotfiles/machine`, never a hostname or an
@@ -99,18 +101,63 @@ uses, go-task included, comes from Homebrew, with its bottle checksums.
 
 ---
 
+## Agent Keys
+
+Each Mac with a `machines/<name>.pub` holds two Secure Enclave keys that agents use with no
+1Password and no approval (`docs/DECISIONS.md` has the decisions).
+
+### What they reach
+
+- `agent-signing` signs commits. It is a signing key on the GitHub account and grants nothing.
+- `agent-login` logs in as `josh` on every jgrid.net host, where `josh` has sudo without a
+  password, and is an authentication key on the GitHub account: it fetches and pushes whatever
+  Josh's own key can.
+- GitHub write reaches further than the key lists suggest, because three repositories install
+  themselves: jgrid.net `master` on the fleet at 04:00, dotfiles `master` and ai `main` on the
+  Macs at the next `update`, the switch running as root. A ruleset on each default branch
+  takes changes by pull request only. That bounds the ssh key; the `gh` token in the keychain
+  can still merge a pull request.
+
+### What protects them, and what does not
+
+- The private halves cannot be exported, so a copied disk, a backup or a stolen file holds no
+  key, and access ends when access to the Mac ends.
+- Any process running as Josh on the Mac can use the keys in place, without a prompt.
+  `AI_AGENT` chooses which key git and ssh use; it is not a boundary, and neither are the
+  hooks in jshvn/ai, which a command can route around.
+- Before these keys an agent needed 1Password unlocked and approving; a locked 1Password was a
+  stop. It no longer is: an agent on either Mac can push and log in at any hour.
+- An agent reads what it is pointed at: a web page, a repository, a log on a fleet host. Text
+  there can steer it, and it now holds these keys while it reads.
+- Nothing alerts on an agent login or push. Misuse would show by its effects.
+
+### Cutting a Mac's keys off
+
+In this order, from any device that is not the Mac in question:
+
+1. GitHub, Settings, SSH and GPG keys: delete `agent@<name> login` and `agent@<name>`. If the
+   Mac itself is suspect, also revoke GitHub CLI under Applications, which ends its `gh` token.
+2. Cloudflare Zero Trust: revoke the Mac's device and Josh's active sessions. The fleet has no
+   open ssh port, so this cuts both ways in before any host has switched.
+3. jgrid.net: remove the Mac's line from `jgrid.authorizedKeys`, merge, and `task apply-all`
+   from the other Mac.
+4. The Mac, if it is still in hand: `sc_auth list-ctk-identities`, then
+   `sc_auth delete-ctk-identity -h <hash>` for both keys.
+5. Afterwards, on each host: read `~josh/.ssh/authorized_keys` (aluminum reads that file too)
+   and the recent logins, and rotate the host's 1Password service account token if anything
+   was entered.
+
+---
+
 ## What This Document Does NOT Cover
 
-- **SSH key handling** -- each profile's `profiles/<name>/` holds its public key (`key.pub`)
+- **Josh's own SSH key** -- each profile's `profiles/<name>/` holds its public key (`key.pub`)
   and the 1Password agent config (`agent.toml`, which keys the agent offers, in order);
   `apps/1password/env.zsh` exports `SSH_AUTH_SOCK` and `apps/ssh/config` sets `IdentityAgent`
-  for every host. A Mac's agent signing key stays in its Secure Enclave; `machines/<name>.pub`
-  holds the public half. Its agent login key stays there too; jgrid.net's `jgrid.authorizedKeys`
-  holds that public half, and with it an agent on the Mac logs in to every fleet host as `josh`.
-  The same key is an authentication key on the GitHub account, so the agent pushes there as Josh.
+  for his connections.
 - **Claude hook secret-scanning** -- the jshvn/ai repo.
 - **Per-machine credential management** -- no secret enters the repo; Josh's SSH and signing
-  key stays in 1Password, and each Mac's agent signing key in that Mac's Secure Enclave.
+  key stays in 1Password, and each Mac's agent keys in that Mac's Secure Enclave.
 
 ---
 

@@ -25,7 +25,7 @@ the machine name from the live hostname.
 ## The agent signing key
 
 A laptop can also have a `<name>.pub` file. This file contains the public half of the key that
-Claude Code signs commits with on that laptop. The private half is in the Secure Enclave of the
+agents sign commits with on that laptop. The private half is in the Secure Enclave of the
 laptop and cannot be copied.
 
 - Each line is `<type> <key>`. A comment after the key is permitted. Blank lines and lines
@@ -33,7 +33,7 @@ laptop and cannot be copied.
 - Each line is one trusted key. Every laptop trusts all the keys as `agent@<name>`.
 - When you replace a key, add the new key as a second line. Do not remove the old line: it
   verifies the old commits.
-- A laptop without this file has no agent key. Claude Code there signs through 1Password.
+- A laptop without this file has no agent keys. Agents there sign through 1Password.
 
 To make the key, do the procedure in "By hand, once" in `docs/MACHINES.md`.
 

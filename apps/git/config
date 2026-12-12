@@ -8,13 +8,13 @@
 # blocks. Signing stays in the overlay so a repository elsewhere (a test
 # sandbox under $TMPDIR) never asks 1Password to sign.
 #
-# The signing key is the profile's key.pub, linked to ~/.ssh/profile.pub;
-# op-ssh-sign asks the 1Password agent to sign with it. Claude Code signs with
-# the Mac's own key instead: its settings carry a user.signingkey and a
-# gpg.ssh.program in the environment (apps/claude-code/agent-signing.json),
-# which outrank this file. allowed_signers, which apps/git/default.nix writes
-# from key.pub and every machines/<name>.pub, is what local verification
-# (git verify-tag, git log --show-signature, git signers) trusts.
+# The signing key is the profile's key.pub, linked to ~/.ssh/profile.pub. The
+# signing program is sign.zsh (linked to ~/.config/git/sign.zsh): it hands
+# Josh's signatures to 1Password's op-ssh-sign, and signs an agent's (a process
+# with AI_AGENT set) with the Mac's own agent key in place of the key named
+# here. allowed_signers, which apps/git/default.nix writes from key.pub and
+# every machines/<name>.pub, is what local verification (git verify-tag,
+# git log --show-signature, git signers) trusts.
 
 [user]
     name = Josh Vaughen
@@ -33,7 +33,7 @@
     format = ssh
 
 [gpg "ssh"]
-    program = "/Applications/1Password.app/Contents/MacOS/op-ssh-sign"
+    program = ~/.config/git/sign.zsh
     allowedSignersFile = ~/.config/git/allowed_signers
 
 [credential]

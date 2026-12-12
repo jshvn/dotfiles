@@ -8,7 +8,7 @@
 #               validate` via nix eval) and verifies, domain by domain, that
 #               the machine matches it: shell plumbing, hostname, every link,
 #               the profile identity (git email, ssh agent), the Mac's agent
-#               signing and login keys, every Homebrew
+#               keys and that an agent's git and ssh use them, every Homebrew
 #               package and cask artifact, the jshvn/ai checkout, the Lumo
 #               Code binary and its signature, and every
 #               macOS default plus the Dock's tiles, the display preset and sleep, the
@@ -151,34 +151,51 @@ elif ssh-add -L 2>/dev/null | awk '$1 ~ /^(ssh-|ecdsa-|sk-)/ {print $2}' | grep 
 else
   fail "ssh-add -L does not offer $PROFILE_DIR/key.pub"
 fi
-# The Mac's own agent keys. agent_key_signs PUB signs the way git does: ssh-keygen is given the
-# .pub beside the handle, and the Secure Enclave holds the key. It prints the signature.
-agent_key_signs() {
-  print -r -- dotfiles-validate | SSH_SK_PROVIDER=/usr/lib/ssh-keychain.dylib \
-    ssh-keygen -q -Y sign -n git -f "$1" 2>/dev/null
-}
-# The signing key: its signature verifies against allowed_signers, which the switch wrote from
-# machines/<name>.pub.
+# The Mac's agent keys, on a Mac with a record (machines/<name>.pub; docs/MACHINES.md makes the
+# keys). They are read back the way an agent meets them: through git's signing program and the
+# ssh config, with AI_AGENT set, which is all that makes a process an agent.
 agent_host=$(j .hostName)
-agent_pub="$HOME/.ssh/id_ecdsa_sk_rk_agent-signing.pub"
+agent_signing="$HOME/.ssh/id_ecdsa_sk_rk_agent-signing"
+agent_login="$HOME/.ssh/id_ecdsa_sk_rk_agent-login"
 if [[ ! -f "$CHECKOUT/machines/$agent_host.pub" ]]; then
-  warn "no machines/$agent_host.pub, agent signing check skipped"
-elif ! agent_sig=$(agent_key_signs "$agent_pub"); then
-  fail "agent signing key: this Mac cannot sign with $agent_pub; export the handle again, or make the key again if the Secure Enclave has lost it (docs/MACHINES.md)"
-elif print -r -- dotfiles-validate | ssh-keygen -q -Y verify -n git -I "agent@$agent_host" \
-    -f "$HOME/.config/git/allowed_signers" -s =(print -r -- "$agent_sig") >/dev/null 2>&1; then
-  check "agent signing key: this Mac signs as agent@$agent_host (machines/$agent_host.pub)"
+  warn "no machines/$agent_host.pub: this Mac has no agent keys, so agents use Josh's key through 1Password"
 else
-  fail "agent signing key: allowed_signers does not trust this Mac's key as agent@$agent_host; run task install, or record $agent_pub in machines/$agent_host.pub"
-fi
-# The login key, on a Mac that has its handle, which is what ssh looks for. Which hosts trust it is jgrid.net's to say
-# (jgrid.authorizedKeys); this reads back only that the key still signs.
-agent_login_pub="$HOME/.ssh/id_ecdsa_sk_rk_agent-login.pub"
-if [[ -f "${agent_login_pub%.pub}" ]]; then
-  if agent_key_signs "$agent_login_pub" >/dev/null; then
+  # signing: the repo's script, as an agent, signs in place of the key git names, and the
+  # signature is one allowed_signers trusts as this Mac's
+  agent_msg=$(mktemp)
+  print -r -- dotfiles-validate > "$agent_msg"
+  if [[ ! -f "$agent_signing" ]]; then
+    fail "agent signing key: no handle at $agent_signing; export it, or make the key (docs/MACHINES.md)"
+  elif ! AI_AGENT=validate zsh "$CHECKOUT/apps/git/sign.zsh" -Y sign -n git \
+      -f "$CHECKOUT/$PROFILE_DIR/key.pub" "$agent_msg" >/dev/null 2>&1; then
+    fail "agent signing key: git's signing program cannot sign as an agent with $agent_signing; export the handle again, or make the key again if the Secure Enclave has lost it (docs/MACHINES.md)"
+  elif ssh-keygen -q -Y verify -n git -I "agent@$agent_host" -f "$HOME/.config/git/allowed_signers" \
+      -s "$agent_msg.sig" < "$agent_msg" >/dev/null 2>&1; then
+    check "agent signing key: an agent's commit is signed as agent@$agent_host (machines/$agent_host.pub)"
+  else
+    fail "agent signing key: allowed_signers does not trust this Mac's key as agent@$agent_host; run task install, or record $agent_signing.pub in machines/$agent_host.pub"
+  fi
+  rm -f "$agent_msg" "$agent_msg.sig"
+  if [[ "$(git config --global --get --path gpg.ssh.program 2>/dev/null || true)" == "$HOME/.config/git/sign.zsh" ]]; then
+    check "git signs through ~/.config/git/sign.zsh"
+  else
+    fail "git's gpg.ssh.program is not ~/.config/git/sign.zsh, so an agent's commit would not use the agent key"
+  fi
+  # login: the key signs, and ssh picks it for an agent and the 1Password agent for Josh. Which
+  # hosts trust it is jgrid.net's and GitHub's to say.
+  if [[ ! -f "$agent_login" ]]; then
+    fail "agent login key: no handle at $agent_login; export it, or make the key (docs/MACHINES.md)"
+  elif print -r -- dotfiles-validate | SSH_AUTH_SOCK= SSH_SK_PROVIDER=/usr/lib/ssh-keychain.dylib \
+      ssh-keygen -q -Y sign -n git -f "$agent_login.pub" >/dev/null 2>&1; then
     check "agent login key: this Mac can sign with it"
   else
-    fail "agent login key: this Mac cannot sign with $agent_login_pub; export the handle again, or make the key again if the Secure Enclave has lost it (docs/MACHINES.md)"
+    fail "agent login key: this Mac cannot sign with $agent_login; export the handle again, or make the key again if the Secure Enclave has lost it (docs/MACHINES.md)"
+  fi
+  if AI_AGENT=validate ssh -G -T github.com 2>/dev/null | grep -qx "identityfile $agent_login" \
+      && ! env -u AI_AGENT ssh -G -T github.com 2>/dev/null | grep -qx "identityfile $agent_login"; then
+    check "ssh offers github.com the agent login key for an agent, and not for Josh"
+  else
+    fail "ssh does not pick the agent login key for an agent only (apps/ssh/config tags the connection, the profile's ssh file names the hosts)"
   fi
 fi
 

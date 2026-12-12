@@ -12,10 +12,11 @@
 #               preference on the fake Sync list (one split across lines, as
 #               in firefox.js) warns; an unmanaged or unlisted one does not.
 #               Display sleep at the declared value on two power sources
-#               checks. The agent signing check warns for a machine with no
-#               machines/<name>.pub; in two more runs whose checkout has one,
-#               it crosses with one message when ssh-keygen cannot sign and
-#               with another when the signature is not trusted. Only those lines are
+#               checks. The agent key check warns for a machine with no
+#               machines/<name>.pub; in three more runs whose checkout has one,
+#               it crosses with one message when the home has no handle, another
+#               when ssh-keygen cannot sign, and a third when the signature is
+#               not trusted. Only those lines are
 #               asserted: the rest of validate runs against nothing, and its
 #               exit code is ignored.
 # Depends on:   DOTFILEDIR env var (exported by Taskfile.yml); macOS
@@ -96,17 +97,28 @@ expect sync-wrapped 'Sync now carries browser\.wrapped'
 expect sync-local 'carries browser\.local' absent
 expect sync-unmanaged 'carries browser\.other' absent
 expect display-sleep 'display\.sleep = 10 min on every power source'
-expect agent-key-unrecorded 'no machines/smoke\.pub, agent signing check skipped'
+expect agent-key-unrecorded 'no machines/smoke\.pub: this Mac has no agent keys'
 
-# --- two more runs: the checkout records an agent key for this machine. First nothing can sign;
-# then the key signs and allowed_signers does not trust it, as before the Mac's first switch ---
-mkdir -p "$sandbox/checkout/machines"
+# --- three more runs: the checkout records an agent key for this machine and carries git's
+# signing program. A home without the handle; then a home with it where nothing can sign; then
+# one where the key signs and allowed_signers does not trust it, as before a Mac's first switch ---
+mkdir -p "$sandbox/checkout/machines" "$sandbox/checkout/apps/git" "$sandbox/home/.ssh" "$sandbox/empty-home"
 print -r -- 'sk-ecdsa-sha2-nistp256@openssh.com AAAA ssh:' > "$sandbox/checkout/machines/smoke.pub"
-out=$(SANDBOX="$sandbox" PATH="$sandbox/bin:$PATH" DOTFILES_STATE="$sandbox/state" \
-  zsh "$DOTFILEDIR/tasks/validate.zsh" <<< "$(jq --arg c "$sandbox/checkout" '.dotfiles.checkout = $c' <<< "$declared")" 2>&1) || true
-expect agent-key-lost 'agent signing key: this Mac cannot sign with .*export the handle again'
-out=$(SIGN_OK=1 SANDBOX="$sandbox" PATH="$sandbox/bin:$PATH" DOTFILES_STATE="$sandbox/state" \
-  zsh "$DOTFILEDIR/tasks/validate.zsh" <<< "$(jq --arg c "$sandbox/checkout" '.dotfiles.checkout = $c' <<< "$declared")" 2>&1) || true
+cp "$DOTFILEDIR/apps/git/sign.zsh" "$sandbox/checkout/apps/git/sign.zsh"
+: > "$sandbox/home/.ssh/id_ecdsa_sk_rk_agent-signing"
+recorded=$(jq --arg c "$sandbox/checkout" '.dotfiles.checkout = $c' <<< "$declared")
+# run HOME-DIR [VAR=VALUE]: validate against the recording checkout, with that home
+run() {
+  local home="$sandbox/$1"
+  shift
+  out=$(env "$@" HOME="$home" SANDBOX="$sandbox" PATH="$sandbox/bin:$PATH" DOTFILES_STATE="$sandbox/state" \
+    zsh "$DOTFILEDIR/tasks/validate.zsh" <<< "$recorded" 2>&1) || true
+}
+run empty-home
+expect agent-key-no-handle 'agent signing key: no handle at .*export it, or make the key'
+run home
+expect agent-key-lost "agent signing key: git's signing program cannot sign as an agent with .*export the handle again"
+run home SIGN_OK=1
 expect agent-key-untrusted "agent signing key: allowed_signers does not trust this Mac's key as agent@smoke; run task install"
 
 (( failures == 0 )) || print -r -- "$out" | sed 's/^/      /'
