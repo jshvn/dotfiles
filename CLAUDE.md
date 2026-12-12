@@ -9,7 +9,7 @@ the options and turn them into nix-darwin and home-manager configuration. Nix ev
 every package; the shell is the repo's own zsh, linked straight from the checkout
 (out-of-store symlinks) so an edit is live without a switch.
 
-Three stages: evaluate (`nix eval` of the selected machine, the `SHAPE` in `Taskfile.yml`),
+Three stages: evaluate (`nix eval` of the selected machine through `tasks/shape.nix`),
 activate (`task install`: fast-forward, `darwin-rebuild switch`, `brew upgrade --formula`,
 antidote bundles), read back
 (`task validate` walks the evaluation against the live system).
@@ -45,7 +45,7 @@ What the file system will not tell you:
   `task check`, or a new file is silently absent from the evaluation.
 - The clone's path is `dotfiles.checkout` and nothing else: `~/Git/personal/dotfiles` unless
   the machine file sets it. Every link points there, `.zshrc` finds `$DOTFILEDIR` by following
-  its own link, `validate` and `audit` read it from `SHAPE`, and `tasks/install.zsh` refuses
+  its own link, `validate` and `audit` read it from the evaluation, and `tasks/install.zsh` refuses
   to run from any other clone. No module or script writes the path itself.
 - Every optional option has no default (`system.<concern>`, `apps.<name>.enable`,
   `apps.zsh.jgrid-net`, `apps.zsh.motd`, `apps.raycast.freeCmdSpace`). Adding
@@ -77,7 +77,8 @@ What the file system will not tell you:
 - `apps/ssh/config` includes the profile inside `Match all`, after the block that tags an
   agent's connection: an `Include` written straight after a `Match` block belongs to that
   block and is read only when it holds.
-- Links only through `dotfiles.links` (home path to checkout path). Two home files are not
+- Links only through `dotfiles.links` (home path to checkout path); a source the repo does not
+  have fails the evaluation. Two home files are not
   links into the checkout: home-manager generates `~/.config/git/allowed_signers` (`apps/git/`,
   from the profile's `key.pub` and every `machines/<name>.pub`) and `~/Pictures/Screenshots/.keep`
   (`system/screenshots.nix`).
@@ -85,10 +86,12 @@ What the file system will not tell you:
   links an enabled owner's file into `aliases.d/` or `env.d/`, and the startup files source
   whatever is there. `.zshrc` globs `apps/zsh/functions/` directly and never globs
   `apps/zsh/aliases/`. A function that exists for one tool is in that tool's `aliases.zsh`.
-- Every read task runs one `nix eval` (`SHAPE`) and pipes the JSON on: `validate` and `audit`
+- Every read task runs one `nix eval` (`tasks/shape.nix`, the Taskfile's `EVAL`) and pipes the JSON on: `validate` and `audit`
   to a script in `tasks/`, `show` and `diff` to jq. `homebrew.casks` and `homebrew.taps` are
   lists of records: read `.name`. Reading a renamed option's alias prints a
-  `trace: Obsolete option` line, so `SHAPE` drops dock's `expose-group-by-app`.
+  `trace: Obsolete option` line, so the shape drops dock's `expose-group-by-app`. `task check` evaluates the
+  shape for every machine and profile, and `tasks/validate.zsh` crosses on a path it reads that
+  the shape lacks: a field or a switch validate reads is added in both.
 - Activation runs as root. A step that must run as the user is
   `sudo -u ${config.system.primaryUser} -H ...` with an explicit `PATH` if it needs Homebrew.
   What an activation script runs is copied into the store with its generation (`${./.}`,
@@ -136,29 +139,33 @@ What the file system will not tell you:
   `./bootstrap.zsh <machine>` is the whole install. What no switch can write (a setting inside
   Raycast or Proton VPN, Proton's `lumo` installer) is set by hand, once, and listed per
   machine in `docs/MACHINES.md`.
-- `path` is the zsh array tied to `$PATH`; never use it as a variable name. The `nixos/nix`
+- `path` is the zsh array tied to `$PATH`; never use it as a variable name (lint fails it). The `nixos/nix`
   image has no `sed`: mutate files in checks with bash `${var//old/new}`. `nix fmt` outside a
   git checkout needs `--tree-root`.
 - `task install` and `task diff` leave a `result` symlink in the repo root; it is ignored.
 - Every `.zsh` carries the three-label banner (Purpose / Depends on / Side effects between
   `# ===` rules); one that is run, not sourced (anything outside `apps/zsh/` but an `aliases.zsh`,
   an `env.zsh` or `tasks/messages.zsh`), sets `set -euo pipefail`. `tasks/lint.zsh` enforces
-  these plus `zsh -n` and no hardcoded `/opt/homebrew` or `/usr/local` outside a
-  `# lint-allow: hardcoded-prefix` line. It also fails a `.zsh` that writes `~/.config`,
-  `~/.cache`, `~/.local/share` or `~/.local/state` (or the `$HOME` form) where the
-  `XDG_*_HOME` variable belongs; the path is written only as a variable's default
-  (`${XDG_CACHE_HOME:-$HOME/.cache}`) or on a `# lint-allow: hardcoded-xdg` line. A script that talks to the user does it through
-  `tasks/messages.zsh`; lint does not check that. The Taskfile uses `{{.ROOT_DIR}}` and passes
+  these over every file git lists (tracked, or new and not ignored), plus `zsh -n`, `bash -n`
+  for a `.sh` and, on a Mac, `swiftc -typecheck` for a `.swift`. It fails a line that holds
+  `/opt/homebrew` or `/usr/local` in any source but markdown; in a `.zsh`, `~/.config`,
+  `~/.cache`, `~/.local/share` or `~/.local/state` (or the `$HOME` or `/Users/<name>` form)
+  where the `XDG_*_HOME` variable belongs, the path being written only as a variable's default
+  (`${XDG_CACHE_HOME:-$HOME/.cache}`), and `path` as a variable; and anywhere, an emoji or an
+  AI attribution line. `# lint-allow: <tag>` on the line lets it through: `hardcoded-prefix`,
+  `hardcoded-xdg`, `path-variable`, `emoji`. A comment line passes the first three. A script
+  that talks to the user does it through `tasks/messages.zsh`; lint does not check that. The Taskfile uses `{{.ROOT_DIR}}` and passes
   it as `DOTFILEDIR` to the install scripts and the tests; `validate`, `audit`, `prune` and
   `lint` find the root from their own path.
 - Machine identity is explicit (`task setup -- <name>`); never infer from hostname.
 - One concept per file, flat directories: one alias topic / function / machine / concern per
   file. A directory nests only to keep a file beside its owner.
-- Tests live at `tasks/tests/`; `task test` is the single aggregator. The repo tree holds
+- Tests live at `tasks/tests/`; `task test` is the single aggregator and runs every `.zsh`
+  there, so a test that needs a Mac skips itself elsewhere. The repo tree holds
   source only; no generated file is tracked.
 - AI tooling config lives in `jshvn/ai` (`~/Git/personal/ai`): `apps.claude-code` clones it at
   the pinned ref and calls that repo's contract, `task setup -- <profile>` then `task install`,
   with `CLAUDE_CONFIG_DIR` passed explicitly (the claude CLI reads it; activation has no login
   environment); `task validate` runs its `task validate`. Dotfiles reads nothing else inside it.
-- No AI attribution and no emojis anywhere, markdown included (hooks enforce both). Public
+- No AI attribution and no emojis anywhere, markdown included (`task lint` fails both). Public
   keys only as `profiles/<name>/key.pub` and `machines/<name>.pub`.

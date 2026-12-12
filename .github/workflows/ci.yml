@@ -1,15 +1,17 @@
 # =============================================================================
 # ci.yml -- evaluate every machine and profile, lint, the hermetic tests, and
-#           build lerasium's closure on a Mac
+#           on a Mac, validate's smoke test and a build of lerasium's closure
 #
 # Purpose:      Two parallel jobs. check: the same `task check`, `task lint`
 #               and `task test` as on a laptop, with Docker as the container
 #               engine: every machine file and every profile evaluates to its
 #               system closure in the pinned nixos/nix image, the Nix sources
 #               are formatted, the declaration rules fail the way they should,
-#               the zsh sources parse and carry their banners, and the
-#               hermetic smoke tests pass. build: the official Nix installer
-#               (as bootstrap.zsh runs it) and a build of lerasium's system
+#               the sources parse, carry their banners and hold no line
+#               lint forbids, and the hermetic smoke tests pass. build: what
+#               needs a Mac and no switch (validate's smoke test, the Swift
+#               helper's typecheck), then the official Nix installer (as
+#               bootstrap.zsh runs it) and a build of lerasium's system
 #               closure, without switching.
 # Depends on:   Taskfile.yml (ENGINE=docker); the nixos/nix image pinned
 #               there; zsh, jq and GNU grep as ggrep on the ubuntu runner; an
@@ -20,16 +22,19 @@
 # =============================================================================
 #
 # COVERS: an option typo, an unaccounted switch in any profile, a failed
-#   assertion, an unformatted .nix file, a zsh file that does not parse or
-#   lacks its banner, a hardcoded Homebrew prefix, the orphan-link,
-#   tap-trust and cleanup scanners, link clearing, the clone guard, repo
-#   sync, the pin check, the ai checkout and the VSIX install; a closure
-#   that evaluates but fails to build (a script or generated file, a
-#   home-manager generation, a package that does not build on darwin).
-# DOES NOT COVER (a Mac only): the switch and its activation scripts, brew
-#   bundle and every formula and cask name, the live shell and its cold
-#   start (shell-startup), validate's read-backs (its smoke test and task
-#   validate) and task audit.
+#   assertion, a link whose source the repo lacks, an option the read tasks'
+#   evaluation names that is gone, an unformatted .nix file, a zsh or bash
+#   file that does not parse, a missing banner, a line lint forbids (a
+#   hardcoded Homebrew prefix or XDG path, path as a variable, an emoji, an
+#   AI attribution), lint's own rules, the orphan-link, tap-trust and
+#   cleanup scanners, link clearing, the clone guard, repo sync, the pin
+#   check, the ai checkout and the VSIX install; on the Mac, validate's
+#   read-backs against fakes, a Swift helper that does not typecheck, and a
+#   closure that evaluates but fails to build (a script or generated file,
+#   a home-manager generation, a package that does not build on darwin).
+# DOES NOT COVER (a Mac that is switched): the switch and its activation
+#   scripts, brew bundle and every formula and cask name, the live shell
+#   and its cold start (shell-startup), task validate and task audit.
 
 name: ci
 
@@ -66,7 +71,7 @@ jobs:
         run: |
           sudo apt-get update -q
           sudo apt-get install -y -q zsh jq
-          sudo ln -sf "$(command -v grep)" /usr/local/bin/ggrep
+          sudo ln -sf "$(command -v grep)" /usr/local/bin/ggrep # lint-allow: hardcoded-prefix
 
       - run: task check
       - run: task lint
@@ -76,11 +81,18 @@ jobs:
   # path is downloaded from cache.nixos.org on each run; a binary cache action
   # is the upgrade if this job grows slow.
   build:
-    name: build lerasium (macos)
+    name: validate smoke test, build lerasium (macos)
     runs-on: macos-latest
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      # what needs a Mac and no switch: validate reads macOS tools, and lint typechecks Swift
+      # only on a Mac
+      - name: validate smoke test, swift typecheck
+        run: |
+          DOTFILEDIR="$PWD" zsh tasks/tests/validate.zsh
+          git ls-files '*.swift' | xargs -n1 swiftc -typecheck
 
       - uses: cachix/install-nix-action@382a9ed9481c7c1f94f68b72ef105b3417c73877 # v32.1.0
 

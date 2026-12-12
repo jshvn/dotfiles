@@ -41,6 +41,14 @@ in
   };
 
   config = {
+    # home-manager links a source without looking at it, so a path that names no file (a typo,
+    # a file renamed without its registration, a new file not staged yet) would switch into a
+    # dangling link
+    assertions = lib.mapAttrsToList (target: source: {
+      assertion = builtins.pathExists (../. + "/${source}");
+      message = "dotfiles.links: ~/${target} links ${source}, which the repo does not have";
+    }) cfg.links;
+
     system.primaryUser = user; # activation runs as root; user-scoped defaults apply to this user
     # ponytail: listing the login account in knownUsers is what lets nix-darwin own its shell,
     # though nix-darwin's option text says not to list the admin user. At the locked rev an
