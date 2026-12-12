@@ -20,7 +20,7 @@ applies in the next shell.
     functions. Then it reads each file in `$XDG_STATE_HOME/dotfiles/aliases.d/`.
   - `.zlogin` operates after `.zshrc` for a login shell. It shows the MOTD.
   - `.zlogout` operates when a login shell exits.
-- `theme.zsh` starts the Starship prompt and sets the man-page and grc colours. `.zshrc` reads
+- `theme.zsh` starts the Starship prompt and sets the man-page colours. `.zshrc` reads
   it after antidote loads the OMZ library and the plugins. The prompt itself is
   `apps/starship/starship.toml`. Its rounded pill ends need a Nerd Font: Ghostty has
   one built in, and `apps/terminal/` sets Terminal.app's.
