@@ -105,7 +105,8 @@ uses, go-task included, comes from Homebrew, with its bottle checksums.
   and the 1Password agent config (`agent.toml`, which keys the agent offers, in order);
   `apps/1password/env.zsh` exports `SSH_AUTH_SOCK` and `apps/ssh/config` sets `IdentityAgent`
   for every host. A Mac's agent signing key stays in its Secure Enclave; `machines/<name>.pub`
-  holds the public half.
+  holds the public half. Its agent login key stays there too; jgrid.net's `jgrid.authorizedKeys`
+  holds that public half, and with it an agent on the Mac logs in to every fleet host as `josh`.
 - **Claude hook secret-scanning** -- the jshvn/ai repo.
 - **Per-machine credential management** -- no secret enters the repo; Josh's SSH and signing
   key stays in 1Password, and each Mac's agent signing key in that Mac's Secure Enclave.
