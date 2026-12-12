@@ -6,9 +6,11 @@
 # Purpose:      The repo's rules for its zsh sources: every .zsh parses
 #               (zsh -n), every .zsh that is run, not sourced, sets -euo
 #               pipefail, every .zsh carries the Purpose / Depends on / Side
-#               effects banner, and no source hardcodes /opt/homebrew or
+#               effects banner, no source hardcodes /opt/homebrew or
 #               /usr/local outside a line marked
-#               `# lint-allow: hardcoded-prefix`. `task lint` checks
+#               `# lint-allow: hardcoded-prefix`, and no .zsh writes the path
+#               of an XDG directory where its variable belongs, outside a line
+#               marked `# lint-allow: hardcoded-xdg`. `task lint` checks
 #               the Nix formatting (`nix fmt -- --ci`) and the menu
 #               (menu-drift) separately.
 # Depends on:   zsh; ggrep (GNU grep); tasks/messages.zsh.
@@ -60,6 +62,22 @@ info "no hardcoded Homebrew prefix"
 pattern='/opt/homebrew|/usr/local' # lint-allow: hardcoded-prefix
 hits=$(ggrep -rnE "$pattern" "$ROOT" --include='*.nix' --include='*.zsh' --include='.z*' --include='Taskfile.yml' \
   | ggrep -vE '^[^:]+:[0-9]+:[[:space:]]*#' | ggrep -vF 'lint-allow: hardcoded-prefix' || true)
+if [[ -n "$hits" ]]; then
+  while IFS= read -r line; do
+    cross "${line#$ROOT/}"
+  done <<< "$hits"
+  failed=1
+else
+  check "none outside annotated lines"
+fi
+
+info "XDG directories by variable"
+# A zsh source names $XDG_CONFIG_HOME, $XDG_DATA_HOME, $XDG_STATE_HOME or $XDG_CACHE_HOME. The
+# path itself is written only as the default a variable falls back to
+# (${XDG_CACHE_HOME:-$HOME/.cache}), which the leading [^-] lets through. Comment lines are prose.
+xdg='(^|[^-])(\$HOME|\$\{HOME\}|~)/\.(config|cache|local/(share|state))'
+hits=$(ggrep -nE "$xdg" $zsh_files \
+  | ggrep -vE '^[^:]+:[0-9]+:[[:space:]]*#' | ggrep -vF 'lint-allow: hardcoded-xdg' || true)
 if [[ -n "$hits" ]]; then
   while IFS= read -r line; do
     cross "${line#$ROOT/}"

@@ -107,7 +107,7 @@ tasks:
 
         group checks 'tests the files in this repo; the Nix steps run in a Linux container via {{.ENGINE}}'
         row 'task check' 'Evaluate every machine and profile, as CI does' 'git add -A first: the flake sees only tracked or staged files'
-        row 'task lint' 'zsh parse, set -euo, banners, hardcoded prefixes, this menu; nix fmt --ci'
+        row 'task lint' 'zsh parse, set -euo, banners, hardcoded prefixes and XDG paths, this menu; nix fmt --ci'
         row 'task test' 'Smoke tests and the negative evaluations' 'shell-startup, its {{.COLD_START_BUDGET}} ms cold-start budget and validate run only on a Mac'
         row 'task fmt' 'Format every .nix file in place'
 

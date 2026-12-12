@@ -1,4 +1,5 @@
 [cache]
+# ponytail: ~/.cache, not $XDG_CACHE_HOME: tlrc expands a leading ~ but no variables.
 dir = "~/.cache/tlrc"
 mirror = "https://github.com/tldr-pages/tldr/releases/latest/download"
 auto_update = true
