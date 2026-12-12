@@ -94,8 +94,13 @@ out=$(sign with "" $SIGN_ARGS)
 expect sign.human "$out" "^other-signer -Y sign -n git -f $sandbox/named\.pub $sandbox/message$"
 out=$(sign with 0 $SIGN_ARGS)
 expect sign.marker-zero "$out" '^other-signer '
-out=$(sign with false $SIGN_ARGS)
-expect sign.marker-false "$out" '^other-signer '
+for off in false no off; do
+  out=$(sign with $off $SIGN_ARGS)
+  expect sign.marker-$off "$out" '^other-signer '
+done
+# git adds -U when the key it names is a literal, which tells ssh-keygen to use an ssh agent
+out=$(sign with some-agent -Y sign -n git -f "$sandbox/named.pub" -U "$sandbox/message")
+expect sign.agent.no-agent-flag "$out" ' -U ' absent
 out=$(sign without some-agent $SIGN_ARGS)
 expect sign.agent-no-handle "$out" '^other-signer '
 
@@ -133,6 +138,7 @@ out=$(resolve with some-agent electrum.jgrid.net)
 expect ssh.agent-fleet.no-agent "$out" '^identityagent none$'
 expect ssh.agent-fleet.handle "$out" "$HANDLE"
 expect ssh.agent-fleet.only-the-handle "$out" "$PROFILE_KEY" absent
+expect ssh.agent-fleet.one-key "$(grep -c '^identityfile ' <<< "$out")" '^1$'
 expect ssh.agent-fleet.provider "$out" '^securitykeyprovider /usr/lib/ssh-keychain\.dylib$'
 expect ssh.agent-fleet.user "$out" '^user josh$'
 
@@ -144,6 +150,7 @@ expect ssh.agent-tunnel.proxy "$out" '^proxycommand .*cloudflared\.zsh access ss
 out=$(resolve with some-agent github.com)
 expect ssh.agent-github.no-agent "$out" '^identityagent none$'
 expect ssh.agent-github.handle "$out" "$HANDLE"
+expect ssh.agent-github.one-key "$(grep -c '^identityfile ' <<< "$out")" '^1$'
 expect ssh.agent-github.provider "$out" '^securitykeyprovider /usr/lib/ssh-keychain\.dylib$'
 
 out=$(resolve with "" electrum.jgrid.net)
@@ -155,8 +162,10 @@ out=$(resolve with "" github.com)
 expect ssh.human-github.1password "$out" "$ONEPASSWORD"
 expect ssh.human-github.no-handle "$out" "$HANDLE" absent
 
-out=$(resolve with 0 electrum.jgrid.net)
-expect ssh.marker-zero.1password "$out" "$ONEPASSWORD"
+for off in 0 false no off; do
+  out=$(resolve with $off electrum.jgrid.net)
+  expect ssh.marker-$off.1password "$out" "$ONEPASSWORD"
+done
 
 out=$(resolve without some-agent electrum.jgrid.net)
 expect ssh.agent-no-handle.1password "$out" "$ONEPASSWORD"

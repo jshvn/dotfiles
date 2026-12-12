@@ -14,14 +14,15 @@
 # pushes to and fetches from GitHub, with the Mac's own key and no agent. This
 # comes first because ssh keeps the first value it meets: here IdentityAgent,
 # ahead of the 1Password socket under Host *.
-Match tagged agent host *.jgrid.net,github.com
+Match tagged agent originalhost *.jgrid.net,github.com
     IdentityAgent none
     IdentityFile ~/.ssh/id_ecdsa_sk_rk_agent-login
     SecurityKeyProvider /usr/lib/ssh-keychain.dylib
 
 # JGRID mesh addresses. Josh's key is named only for a connection of his own, so
-# an agent's offers the one key above.
-Match !tagged agent host *.jgrid.net
+# an agent's offers the one key above. Both Match lines test originalhost, the
+# name as typed, which is what a Host line tests.
+Match !tagged agent originalhost *.jgrid.net
     IdentityFile ~/.ssh/profile.pub
 
 Host *.jgrid.net

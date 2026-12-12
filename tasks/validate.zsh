@@ -158,7 +158,7 @@ agent_host=$(j .hostName)
 agent_signing="$HOME/.ssh/id_ecdsa_sk_rk_agent-signing"
 agent_login="$HOME/.ssh/id_ecdsa_sk_rk_agent-login"
 if [[ ! -f "$CHECKOUT/machines/$agent_host.pub" ]]; then
-  warn "no machines/$agent_host.pub: this Mac has no agent keys, so agents use Josh's key through 1Password"
+  warn "no machines/$agent_host.pub: this Mac's agent keys are not recorded, agent key checks skipped"
 else
   # signing: the repo's script, as an agent, signs in place of the key git names, and the
   # signature is one allowed_signers trusts as this Mac's
@@ -191,8 +191,10 @@ else
   else
     fail "agent login key: this Mac cannot sign with $agent_login; export the handle again, or make the key again if the Secure Enclave has lost it (docs/MACHINES.md)"
   fi
-  if AI_AGENT=validate ssh -G -T github.com 2>/dev/null | grep -qx "identityfile $agent_login" \
-      && ! env -u AI_AGENT ssh -G -T github.com 2>/dev/null | grep -qx "identityfile $agent_login"; then
+  agent_ssh=$(AI_AGENT=validate ssh -G -T github.com 2>/dev/null || true)
+  if grep -q '^identityfile .*id_ecdsa_sk_rk_agent-login$' <<< "$agent_ssh" \
+      && grep -qx 'identityagent none' <<< "$agent_ssh" \
+      && ! env -u AI_AGENT ssh -G -T github.com 2>/dev/null | grep -q 'id_ecdsa_sk_rk_agent-login$'; then
     check "ssh offers github.com the agent login key for an agent, and not for Josh"
   else
     fail "ssh does not pick the agent login key for an agent only (apps/ssh/config tags the connection, the profile's ssh file names the hosts)"

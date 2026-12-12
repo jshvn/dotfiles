@@ -40,36 +40,39 @@ What no switch can write, on each laptop with the `personal` profile:
 - Proton's installer has put `lumo` in `~/.local/bin` (`apps/lumo-code/`).
 - Firefox is the default web browser: `BROWSER` is `open` (`apps/firefox/`), which hands a URL
   to whichever browser that is.
-- The Mac has its two agent keys, which every agent on it signs and logs in with:
+- The Mac has its two agent keys, which every agent on it signs and logs in with. The handles
+  reach `~/.ssh/` last: from then on agents use the keys, so everything that has to trust them
+  comes first.
   1. `sc_auth create-ctk-identity -l agent-signing -k p-256-ne -t none`, and the same with
      `-l agent-login`, make the keys in the Secure Enclave.
   2. In an empty directory, `/usr/bin/ssh-keygen -w /usr/lib/ssh-keychain.dylib -K -N ""` writes
-     both handles and public halves. Press Return at the PIN prompt: there is no PIN. Move the
-     four files to `~/.ssh/`.
-  3. The signing key: copy `~/.ssh/id_ecdsa_sk_rk_agent-signing.pub` to `machines/<name>.pub`
-     and commit it. Every Mac trusts it after its next install.
-  4. The login key: add the type and key from `~/.ssh/id_ecdsa_sk_rk_agent-login.pub` to
+     both handles and public halves. Press Return at the PIN prompt: there is no PIN.
+  3. The signing key: copy `id_ecdsa_sk_rk_agent-signing.pub` to `machines/<name>.pub` and
+     commit it. Every Mac trusts it after its next install.
+  4. The login key: add the type and key from `id_ecdsa_sk_rk_agent-login.pub` to
      `jgrid.authorizedKeys` in jgrid.net (`nix/modules/options.nix`), with `agent@<name>` as the
-     comment. The hosts take it at their next switch.
+     comment. The hosts take it at their next switch; until a host has, it refuses the agent.
   5. GitHub: `gh auth refresh -h github.com -s admin:public_key,admin:ssh_signing_key`, then
-     `gh ssh-key add ~/.ssh/id_ecdsa_sk_rk_agent-signing.pub --type signing --title agent@<name>`
-     and `gh ssh-key add ~/.ssh/id_ecdsa_sk_rk_agent-login.pub --type authentication --title
+     `gh ssh-key add id_ecdsa_sk_rk_agent-signing.pub --type signing --title agent@<name>` and
+     `gh ssh-key add id_ecdsa_sk_rk_agent-login.pub --type authentication --title
      "agent@<name> login"`.
   6. Take the scopes back: `gh auth refresh -h github.com --remove-scopes
      admin:public_key,admin:ssh_signing_key`. While `gh` has them, any program running as Josh
      can add a key of its own to the account.
+  7. Move the four files to `~/.ssh/`.
 
   The keys cannot leave the Mac and have no backup. After a wipe or a logic board repair, do
   the steps again: add the new signing key to `machines/<name>.pub` as a second line (the old
   line keeps old commits verifying), and replace the login key's line in jgrid.net and its
   entry at GitHub. `task validate` fails on a Mac with a `machines/<name>.pub` whose keys are
-  missing or unused, and names the step. `docs/SECURITY.md` says what the keys reach and how to
-  cut them off.
+  missing or unused, and says what to do. `docs/SECURITY.md` says what the keys reach and how
+  to cut them off.
 - An agent program is one that runs with `AI_AGENT` set; nothing else has to know about it.
   Claude Code sets the variable itself. Lumo gets it from its alias (`apps/lumo-code/`). For
   another program, use its own setting for the environment of the commands it runs (OpenAI's
   Codex CLI: `shell_environment_policy.set` in its config), or start it as
   `AI_AGENT=<name> <command>`.
+  Whatever an agent starts inherits the variable, a shell included; `AI_AGENT=0` turns it off.
 
 ## work (profile only)
 

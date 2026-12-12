@@ -33,7 +33,8 @@ laptop and cannot be copied.
 - Each line is one trusted key. Every laptop trusts all the keys as `agent@<name>`.
 - When you replace a key, add the new key as a second line. Do not remove the old line: it
   verifies the old commits.
-- A laptop without this file has no agent keys. Agents there sign through 1Password.
+- A laptop without this file has no recorded agent key. No laptop trusts its agents'
+  signatures, and `task validate` does not check its keys.
 
 To make the key, do the procedure in "By hand, once" in `docs/MACHINES.md`.
 

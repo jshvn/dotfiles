@@ -1,4 +1,4 @@
-#!/bin/zsh
+#!/bin/zsh -f
 
 # =============================================================================
 # apps/git/sign.zsh -- git's signing program: Josh through 1Password, an agent
@@ -16,7 +16,8 @@
 #               agent keys, the handle ~/.ssh/id_ecdsa_sk_rk_agent-signing and
 #               its .pub (docs/MACHINES.md) and Apple's provider library.
 # Side effects: replaces itself with the signer it picks; that signer writes
-#               the signature file git asked for.
+#               the signature file git asked for. Runs with -f, so no zsh
+#               startup file can print into what git reads back.
 # =============================================================================
 
 set -euo pipefail
@@ -30,10 +31,12 @@ esac
 [[ -f "$handle" ]] || exec "$onepassword" "$@"
 
 typeset -a args=("$@")
-# git names the key with -f when it signs; on a verify call -f names allowed_signers
+# git names the key with -f when it signs, and adds -U (use an ssh agent) when that key is a
+# literal; on a verify call -f names allowed_signers
 if [[ "${1:-} ${2:-}" == "-Y sign" ]]; then
   integer i=${args[(i)-f]}
   (( i < $#args )) && args[i+1]="$handle.pub"
+  args=("${(@)args:#-U}")
 fi
 # An empty SSH_AUTH_SOCK keeps ssh-keygen from asking the 1Password agent for the key first:
 # the Secure Enclave holds it, and the provider library is how ssh-keygen reaches it.

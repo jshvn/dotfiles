@@ -65,7 +65,8 @@ What the file system will not tell you:
   git's signing program, and the `Match exec` at the top of `apps/ssh/config`, which tags the
   connection; `profiles/personal/ssh` names the hosts a tagged connection uses the agent key
   for. The marker selects a key and is not a boundary: any process running as Josh can use the
-  keys directly.
+  keys directly. Whatever an agent starts inherits it, a shell included; `AI_AGENT=0` turns it
+  off.
 - The agent keys are two Secure Enclave keys made by hand once per Mac (`docs/MACHINES.md`):
   `agent-signing` and `agent-login`, with handles `~/.ssh/id_ecdsa_sk_rk_agent-signing` and
   `~/.ssh/id_ecdsa_sk_rk_agent-login`. `machines/<name>.pub` records the signing key's public

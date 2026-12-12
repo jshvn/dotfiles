@@ -3,7 +3,7 @@
 #
 # A connection goes through the 1Password agent unless a profile block says
 # otherwise; which keys the agent offers is the profile's agent.toml. The profile's host blocks (profiles/<name>/ssh) are
-# linked to ~/.ssh/profile and included first, so the config is static and
+# linked to ~/.ssh/profile and included ahead of Host *, so the config is static and
 # resolves at switch time. ssh keeps the first value it meets for a keyword, so
 # a profile block can set what Host * would otherwise set; today one does, for
 # IdentityAgent (an agent's own key for the jgrid.net fleet and GitHub).
