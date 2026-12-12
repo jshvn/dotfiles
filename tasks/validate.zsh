@@ -7,7 +7,8 @@
 #               evaluated declaration (JSON on stdin, produced by `task
 #               validate` via nix eval) and verifies, domain by domain, that
 #               the machine matches it: shell plumbing, hostname, every link,
-#               the profile identity (git email, ssh agent), every Homebrew
+#               the profile identity (git email, ssh agent), the Mac's agent
+#               signing key, every Homebrew
 #               package and cask artifact, the jshvn/ai checkout, the Lumo
 #               Code binary and its signature, and every
 #               macOS default plus the Dock's tiles, the display preset and sleep, the
@@ -16,6 +17,7 @@
 #               preference Firefox Sync now carries, and the NextDNS proxy.
 #               One check/cross line per item; exits 1 on any drift.
 # Depends on:   jq; git; brew; defaults; dscl; PlistBuddy; plutil; scutil; ssh-add;
+#               ssh-keygen;
 #               pmset; socketfilterfw; swift (Xcode CLT); unzip; launchctl; curl;
 #               codesign;
 #               tasks/messages.zsh;
@@ -148,6 +150,19 @@ elif ssh-add -L 2>/dev/null | awk '$1 ~ /^(ssh-|ecdsa-|sk-)/ {print $2}' | grep 
   check "ssh-add -L offers $PROFILE_DIR/key.pub"
 else
   fail "ssh-add -L does not offer $PROFILE_DIR/key.pub"
+fi
+# The Mac's own agent signing key: the handle signs (the Secure Enclave holds the key) and the
+# signature verifies against allowed_signers, which the switch wrote from machines/<name>.pub.
+agent_host=$(j .hostName)
+if [[ ! -f "$CHECKOUT/machines/$agent_host.pub" ]]; then
+  warn "no machines/$agent_host.pub, agent signing check skipped"
+elif agent_sig=$(print -r -- dotfiles-validate | SSH_SK_PROVIDER=/usr/lib/ssh-keychain.dylib \
+    ssh-keygen -q -Y sign -n git -f "$HOME/.ssh/id_ecdsa_sk_rk_agent-signing" 2>/dev/null) \
+  && print -r -- dotfiles-validate | ssh-keygen -q -Y verify -n git -I "agent@$agent_host" \
+    -f "$HOME/.config/git/allowed_signers" -s =(print -r -- "$agent_sig") >/dev/null 2>&1; then
+  check "agent signing key: this Mac signs as agent@$agent_host (machines/$agent_host.pub)"
+else
+  fail "agent signing key: this Mac cannot sign as agent@$agent_host; make the key again and record it (docs/MACHINES.md)"
 fi
 
 # --- packages: brew bundle check, then every cask's app artifact ------------

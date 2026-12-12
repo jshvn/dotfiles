@@ -12,8 +12,11 @@
 #               preference on the fake Sync list (one split across lines, as
 #               in firefox.js) warns; an unmanaged or unlisted one does not.
 #               Display sleep at the declared value on two power sources
-#               checks. Only those lines are asserted: the rest of validate runs
-#               against nothing, and its exit code is ignored.
+#               checks. The agent signing check warns for a machine with no
+#               machines/<name>.pub and, in a second run whose checkout has
+#               one, crosses when ssh-keygen cannot sign. Only those lines are
+#               asserted: the rest of validate runs against nothing, and its
+#               exit code is ignored.
 # Depends on:   DOTFILEDIR env var (exported by Taskfile.yml); macOS
 #               (validate reads dscl and scutil); tasks/validate.zsh;
 #               tasks/messages.zsh; plutil; jq.
@@ -32,7 +35,8 @@ mkdir -p "$sandbox/bin" "$sandbox/plist" "$sandbox/state"
 
 # --- the fakes: defaults export serves $SANDBOX/plist/<domain>.plist; unzip prints a Sync list and
 # exits 2, as it does on omni.ja; brew finds nothing; pmset reports display sleep 10 on battery
-# and on AC; swift's display check exits 2, no active built-in panel ---
+# and on AC; swift's display check exits 2, no active built-in panel; ssh-keygen signs nothing,
+# as it does once the Secure Enclave has lost the key ---
 print -r -- '#!/bin/sh
 [ "$1" = export ] && [ -f "$SANDBOX/plist/$2.plist" ] && exec cat "$SANDBOX/plist/$2.plist"; exit 1' > "$sandbox/bin/defaults"
 print -r -- '#!/bin/sh
@@ -46,6 +50,8 @@ print -r -- '#!/bin/sh
 printf "%s\n" "Battery Power:" " displaysleep         10" "AC Power:" " displaysleep         10"' > "$sandbox/bin/pmset"
 print -r -- '#!/bin/sh
 echo "no active built-in panel"; exit 2' > "$sandbox/bin/swift"
+print -r -- '#!/bin/sh
+exit 1' > "$sandbox/bin/ssh-keygen"
 chmod +x "$sandbox/bin/"*
 
 # --- the live side: Same and List hold what is declared, Changed differs, Absent is missing ---
@@ -57,7 +63,7 @@ print -r -- '<?xml version="1.0" encoding="UTF-8"?>
 </dict></plist>' > "$sandbox/plist/test.dict.plist"
 declared=$(jq -n '{
   dotfiles: {checkout: "/nonexistent", profile: "none", links: {}, apps: {firefox: {enable: true}}, system: {display: true}},
-  displaySleep: 10,
+  displaySleep: 10, hostName: "smoke",
   defaults: {CustomUserPreferences: {
     "test.dict": {Same: {t: true, n: 5, r: 1000.0, s: "a\\b\"c"}, List: ["a", "b"], Changed: {n: 5}, Absent: {n: 1}},
     "org.mozilla.firefox": {Preferences: {"browser.synced": {}, "browser.wrapped": {}, "browser.local": {}}}}},
@@ -88,6 +94,14 @@ expect sync-wrapped 'Sync now carries browser\.wrapped'
 expect sync-local 'carries browser\.local' absent
 expect sync-unmanaged 'carries browser\.other' absent
 expect display-sleep 'display\.sleep = 10 min on every power source'
+expect agent-key-unrecorded 'no machines/smoke\.pub, agent signing check skipped'
+
+# --- a second run: the checkout records an agent key for this machine, and nothing can sign ---
+mkdir -p "$sandbox/checkout/machines"
+print -r -- 'sk-ecdsa-sha2-nistp256@openssh.com AAAA ssh:' > "$sandbox/checkout/machines/smoke.pub"
+out=$(SANDBOX="$sandbox" PATH="$sandbox/bin:$PATH" DOTFILES_STATE="$sandbox/state" \
+  zsh "$DOTFILEDIR/tasks/validate.zsh" <<< "$(jq --arg c "$sandbox/checkout" '.dotfiles.checkout = $c' <<< "$declared")" 2>&1) || true
+expect agent-key-lost 'agent signing key: this Mac cannot sign as agent@smoke'
 
 (( failures == 0 )) || print -r -- "$out" | sed 's/^/      /'
 exit $failures
