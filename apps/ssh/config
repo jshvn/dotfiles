@@ -6,10 +6,10 @@
 # linked to ~/.ssh/profile and included first, so the config is static and
 # resolves at switch time. ssh keeps the first value it meets for a keyword, so
 # a profile block can set what Host * would otherwise set; today one does, for
-# IdentityAgent (Claude Code's own key for the jgrid.net fleet).
+# IdentityAgent (Claude Code's own key for the jgrid.net fleet and GitHub).
 #
 # Side effects: none of its own. The personal profile's Match block has ssh run
-#   one shell test for each connection to a jgrid.net host.
+#   one shell test for each connection to a jgrid.net host or to github.com.
 
 Include ~/.ssh/profile
 

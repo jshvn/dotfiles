@@ -56,16 +56,21 @@ What no switch can write, on each laptop with the `personal` profile:
   steps again and add the new key to `machines/<name>.pub` as a second line; the old line keeps
   old commits verifying. `task validate` fails when the Mac can no longer sign with a recorded
   key.
-- The Mac has its agent login key, the key Claude Code logs in to the jgrid.net fleet with:
+- The Mac has its agent login key, the key Claude Code logs in to the jgrid.net fleet and
+  pushes to GitHub with:
   1. `sc_auth create-ctk-identity -l agent-login -k p-256-ne -t none` makes the key.
   2. The export in step 2 above writes its handle and public half as well. It asks before it
      overwrites a handle that is already there; answer `y`, the file it writes is the same.
   3. Add the type and key from `~/.ssh/id_ecdsa_sk_rk_agent-login.pub` to
      `jgrid.authorizedKeys` in jgrid.net (`nix/modules/options.nix`), with `agent@<name>` as the
      comment. The hosts take it at their next switch.
+  4. `gh ssh-key add ~/.ssh/id_ecdsa_sk_rk_agent-login.pub --type authentication --title
+     "agent@<name> login"` registers it at GitHub. `gh` needs the scope for it once:
+     `gh auth refresh -h github.com -s admin:public_key`.
 
-  With that line an agent on this Mac is `josh` on every fleet host. Removing the line takes
-  the access away. After a wipe, make the key again and replace the line. A host that does
+  With that line an agent on this Mac is `josh` on every fleet host, and with the key at GitHub
+  it pushes as Josh. Removing the line, or the key at GitHub, takes that access away. After a
+  wipe, make the key again and replace both. A host that does
   not have the line yet refuses the agent; ssh then tries `~/.ssh/profile.pub` with no agent
   and may print `UNPROTECTED PRIVATE KEY FILE`. That message means only that the host has not
   switched to a list with the key: nothing about that file needs changing.
