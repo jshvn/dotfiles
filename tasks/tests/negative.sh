@@ -4,8 +4,9 @@
 # Purpose:      Mutate a copy of profiles/personal/default.nix five ways (an app left
 #               unaccounted, a System Settings concern left unaccounted, an app
 #               in the Dock switched off, a bundled VS Code extension listed
-#               again, a profile naming no profiles/ directory) and profiles/personal/key.pub one way (no email
-#               comment, so no allowed_signers principal), and require each
+#               again, a profile naming no profiles/ directory), profiles/personal/key.pub one way (no email
+#               comment, so no allowed_signers principal) and machines/lerasium.pub one way (a line
+#               without its key type, so no agent signer), and require each
 #               evaluation of the lerasium machine to fail with the expected message. Runs
 #               inside the nix image (`task test`), with the repo at $SRC.
 # Depends on:   nix (flakes); bash; SRC env var (default /work).
@@ -42,5 +43,6 @@ probe dock-app-off 'discord.enable = true;' 'discord.enable = false;' 'no Dock e
 probe vscode-overlap 'vsix."jshvn.title-buttons"' 'extensions = [ "biomejs.biome" ]; vsix."jshvn.title-buttons"' 'apps.vscode.extensions lists what the app already bundles: biomejs.biome'
 probe unknown-profile 'profile = "personal";' 'profile = "nobody";' "dotfiles.profile' is not of type"
 probe key-without-email ' josh@vaughen.net' '' 'key.pub: expected "<type> <key> <email>"' profiles/personal/key.pub
+probe agent-key-malformed 'sk-ecdsa-sha2-nistp256@openssh.com ' '' 'machines/lerasium.pub: expected "<type> <key>" on each line' machines/lerasium.pub
 
 exit $failed
