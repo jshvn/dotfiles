@@ -50,8 +50,7 @@ in
         && builtins.match "(ssh-|ecdsa-|sk-).*" (lib.head agent.fields) != null;
       message = "machines/${agent.name}.pub: expected \"<type> <key>\" on each line";
     }) agentKeys;
-  # a profile without a key yet (work) on a repo with no agent key gets no file; verification
-  # then fails as it does unset
+  # every Mac gets every agent key; a profile without a key of its own yet (work) gets those lines alone
   home-manager.users.${config.system.primaryUser}.home.file.".config/git/allowed_signers" =
     lib.mkIf (builtins.pathExists key || agentKeys != [ ])
       {

@@ -58,7 +58,7 @@ What the file system will not tell you:
   plain include: jshvn/ai's git-identity hook reads the expected commit email from includeIf
   blocks and passes every commit when it finds none. `profiles/README.md` lists the files a
   profile directory may hold.
-- Claude Code signs with the Mac's own key, never through 1Password: a Secure Enclave key
+- On a Mac with an agent key, Claude Code signs with it and not through 1Password: a Secure Enclave key
   labelled `agent-signing`, made by hand once per Mac (`docs/MACHINES.md`). Its handle is
   `~/.ssh/id_ecdsa_sk_rk_agent-signing`, and ssh reaches the key only with
   `SSH_SK_PROVIDER=/usr/lib/ssh-keychain.dylib`. `machines/<name>.pub` records the public half
@@ -69,7 +69,8 @@ What the file system will not tell you:
   files. A shell Josh opens has none of it. `git signers` prints who signed each commit.
 - Links only through `dotfiles.links` (home path to checkout path). Two home files are not
   links into the checkout: home-manager generates `~/.config/git/allowed_signers` (`apps/git/`,
-  from the profile's `key.pub`) and `~/Pictures/Screenshots/.keep` (`system/screenshots.nix`).
+  from the profile's `key.pub` and every `machines/<name>.pub`) and `~/Pictures/Screenshots/.keep`
+  (`system/screenshots.nix`).
   Shell integration only through `dotfiles.shell.aliases` and `dotfiles.shell.env`: the switch
   links an enabled owner's file into `aliases.d/` or `env.d/`, and the startup files source
   whatever is there. `.zshrc` globs `apps/zsh/functions/` directly and never globs
