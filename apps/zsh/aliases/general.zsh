@@ -4,12 +4,11 @@
 # apps/zsh/aliases/general.zsh -- catch-all interactive shell aliases
 #
 # Purpose:      Reload, env inspection, PATH pretty-print, repo navigation,
-#               long directory listing, history with colours,
-#               and the `t` shorthand for `task`.
+#               long directory listing and history with colours.
 # Depends on:   highlight, omz_history, HIST_STAMPS
-#               (apps/zsh/.zshrc), task.
+#               (apps/zsh/.zshrc).
 # Side effects: defines aliases reload, path, dotfiles, perms,
-#               ll, lastinstalled, history, t.
+#               ll, lastinstalled, history.
 # =============================================================================
 
 alias reload='source "$ZDOTDIR"/.zshrc'
@@ -23,4 +22,3 @@ alias ll='ls -alh'
 alias lastinstalled="ls -l /var/db/.AppleSetupDone"
 
 alias history='omz_history -t "$HIST_STAMPS" | highlight --syntax=bash'
-alias t='task'
