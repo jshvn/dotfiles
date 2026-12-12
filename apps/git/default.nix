@@ -23,7 +23,9 @@ let
       fields = lib.filter (field: field != "") (lib.splitString " " line);
     }) (keyLines file)
   ) (lib.filter (lib.hasSuffix ".pub") (builtins.attrNames (builtins.readDir machines)));
-  signer = principal: type: body: "${principal} namespaces=\"git\" ${type} ${body}\n";
+  signer =
+    principal: type: body:
+    "${principal} namespaces=\"git\" ${type} ${body}\n";
 in
 {
   dotfiles.provided.formulae = [
