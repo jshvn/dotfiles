@@ -1,5 +1,6 @@
 # git: a base app, always on. The shared config and global ignore, the functions directory the
-# config's multi-line aliases run, the profile's overlay (its email, and signing on), which the
+# config's multi-line aliases run, the signing program (sign.zsh: Josh through 1Password, an
+# agent with the Mac's own key), the profile's overlay (its email, and signing on), which the
 # config includes for every repository under ~/git/, and the allowed_signers file local
 # signature verification reads: the profile's key.pub as Josh, then every Mac's agent signing
 # keys (machines/<name>.pub) as agent@<name>.
@@ -8,7 +9,7 @@ let
   key = ../../profiles + "/${config.dotfiles.profile}/key.pub";
   # "<type> <key> <comment>"; the comment is the profile's email, the principal git verifies
   fields = lib.splitString " " (lib.trim (builtins.readFile key));
-  # machines/<name>.pub: "<type> <key> [comment]" per line, the keys Claude Code signs with on
+  # machines/<name>.pub: "<type> <key> [comment]" per line, the keys agents sign with on
   # that Mac; blank lines and # lines are skipped
   machines = ../../machines;
   keyLines =
@@ -36,6 +37,7 @@ in
     ".config/git/config" = "apps/git/config";
     ".config/git/ignore" = "apps/git/ignore";
     ".config/git/functions" = "apps/git/functions";
+    ".config/git/sign.zsh" = "apps/git/sign.zsh";
     ".config/git/profile" = "profiles/${config.dotfiles.profile}/git";
   };
 
