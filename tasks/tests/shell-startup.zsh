@@ -27,6 +27,11 @@ set -euo pipefail
 # shellcheck source=tasks/messages.zsh
 source "${DOTFILEDIR}/tasks/messages.zsh"
 
+if [[ "$OSTYPE" != darwin* ]]; then
+    info "shell-startup: skipped, it needs the live Mac shell"
+    exit 0
+fi
+
 # A fresh terminal never inherits FPATH; an exported FPATH from an old
 # terminal would leak stale paths into the subshells below and fail
 # autoloads. Test the canonical case.

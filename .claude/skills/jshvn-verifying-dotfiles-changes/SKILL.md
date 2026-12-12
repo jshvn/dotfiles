@@ -17,7 +17,8 @@ Run the narrowest check that can fail, then the relevant aggregate. `git add -A`
 | `system/<concern>.nix` | `task install && task validate` | every defaults key reads back (log out and in for the domains that need it) |
 | `apps.claude-code.{profile,ref}` | `task install && task validate` | the checkout is at the ref, the ai repo's own validate passes |
 | `Taskfile.yml`, `tasks/*.zsh`, `tasks/tests/*` | `task lint && task test` | the rules and the smoke tests |
-| `.github/workflows/ci.yml` | push a branch, open a PR | the same `check`, `lint`, `test` with Docker; lerasium's closure builds on macOS |
+| `tasks/shape.nix`, or an option `tasks/validate.zsh` reads | `git add -A && task check`, then `task validate` | the shape evaluates for every machine and profile; validate finds every path it reads |
+| `.github/workflows/ci.yml` | push a branch, open a PR | the same `check`, `lint`, `test` with Docker; on macOS, validate's smoke test passes and lerasium's closure builds |
 
 Aggregates: `task diff` (preview, read-only), `task validate` (installation state),
 `task test` (smoke tests and the negative evaluations), `task audit` (drift beyond the
@@ -26,8 +27,8 @@ declaration, read-only).
 ## The tier model
 
 1. Static lint (`task lint`): syntax and repo rules, no side effects.
-2. Evaluate (`task check`): every machine and profile to its system closure, in the pinned
-   image, no Mac needed.
+2. Evaluate (`task check`): every machine and profile to its system closure, and the shape
+   the read tasks consume, in the pinned image, no Mac needed.
 3. Validate (`task validate`): is the machine in its declared state.
 4. Reconcile (`task install`): converge; a second run must change nothing (`task diff` shows
    no closure change and `brew bundle check` is satisfied), so a re-run that does work is
@@ -48,7 +49,7 @@ ignored). The repo tree holds source only.
 
 The rule itself is `jshvn-one-check-rule`. In this repo the check is a probe in
 `tasks/tests/negative.sh` (a declaration rule, proven by breaking it) or a smoke test under
-`tasks/tests/` wired into `task test`.
+`tasks/tests/`, which `task test` runs.
 
 Interactive convenience functions (`apps/zsh/functions/*.zsh`, any `aliases.zsh`) are exempt,
 even when they contain parsing or formatting logic: `task lint` parse-checks them, and running

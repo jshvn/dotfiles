@@ -16,6 +16,7 @@
     # pam_tid in /etc/pam.d/sudo_local, which macOS updates leave alone; the password still works
     security.pam.services.sudo_local.touchIdAuth = true;
     # ponytail: `sysadminctl -screenLock immediate` wants the account password on a tty, which a
-    # switch does not have. It stays a one-time manual step per machine.
+    # switch does not have. It stays a one-time manual step per machine; task validate reads it
+    # back.
   };
 }

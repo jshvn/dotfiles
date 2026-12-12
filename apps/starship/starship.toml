@@ -77,12 +77,12 @@ style = 'bg:bright-black fg:green'
 
 [git_status]
 format = '([ $untracked$staged$modified$renamed$deleted$stashed$conflicted$ahead_behind](bg:bright-black))'
-untracked = '[✭](bg:bright-black fg:cyan)'
-staged = '[✚](bg:bright-black fg:green)'
-modified = '[✹](bg:bright-black fg:blue)'
-renamed = '[➜](bg:bright-black fg:purple)'
-deleted = '[✖](bg:bright-black fg:red)'
-stashed = '[⚑](bg:bright-black fg:blue)'
+untracked = '[✭](bg:bright-black fg:cyan)' # lint-allow: emoji
+staged = '[✚](bg:bright-black fg:green)' # lint-allow: emoji
+modified = '[✹](bg:bright-black fg:blue)' # lint-allow: emoji
+renamed = '[➜](bg:bright-black fg:purple)' # lint-allow: emoji
+deleted = '[✖](bg:bright-black fg:red)' # lint-allow: emoji
+stashed = '[⚑](bg:bright-black fg:blue)' # lint-allow: emoji
 conflicted = '[═](bg:bright-black fg:yellow)'
 ahead = '[↑](bg:bright-black fg:green)'
 behind = '[↓](bg:bright-black fg:red)'

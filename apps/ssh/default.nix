@@ -12,6 +12,9 @@ in
     ".ssh/config" = "apps/ssh/config";
     ".ssh/cloudflared.zsh" = "apps/ssh/cloudflared.zsh";
     ".ssh/profile" = "${profile}/ssh";
+  }
+  # a profile without a key of its own yet (work) has no public key to link
+  // lib.optionalAttrs (builtins.pathExists (../.. + "/${profile}/key.pub")) {
     ".ssh/profile.pub" = "${profile}/key.pub";
   };
 

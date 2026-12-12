@@ -5,8 +5,9 @@
 #               unaccounted, a System Settings concern left unaccounted, an app
 #               in the Dock switched off, a bundled VS Code extension listed
 #               again, a profile naming no profiles/ directory), profiles/personal/key.pub one way (no email
-#               comment, so no allowed_signers principal) and machines/lerasium.pub one way (a line
-#               without its key type, so no agent signer), and require each
+#               comment, so no allowed_signers principal), machines/lerasium.pub one way (a line
+#               without its key type, so no agent signer) and apps/bat/default.nix one way
+#               (a link whose source the repo does not have), and require each
 #               evaluation of the lerasium machine to fail with the expected message. Runs
 #               inside the nix image (`task test`), with the repo at $SRC.
 # Depends on:   nix (flakes); bash; SRC env var (default /work).
@@ -44,5 +45,6 @@ probe vscode-overlap 'vsix."jshvn.title-buttons"' 'extensions = [ "biomejs.biome
 probe unknown-profile 'profile = "personal";' 'profile = "nobody";' "dotfiles.profile' is not of type"
 probe key-without-email ' josh@vaughen.net' '' 'key.pub: expected "<type> <key> <email>"' profiles/personal/key.pub
 probe agent-key-malformed 'sk-ecdsa-sha2-nistp256@openssh.com ' '' 'machines/lerasium.pub: expected "<type> <key>" on each line' machines/lerasium.pub
+probe link-source-missing '"apps/bat/config"' '"apps/bat/confg"' 'links apps/bat/confg, which the repo does not have' apps/bat/default.nix
 
 exit $failed

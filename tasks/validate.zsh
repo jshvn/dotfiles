@@ -4,9 +4,12 @@
 # tasks/validate.zsh -- read the whole declared state back from the live system
 #
 # Purpose:      Nix activates state but never reads it back. This takes the
-#               evaluated declaration (JSON on stdin, produced by `task
-#               validate` via nix eval) and verifies, domain by domain, that
-#               the machine matches it: shell plumbing, hostname, every link,
+#               evaluated declaration (JSON on stdin, tasks/shape.nix through
+#               `task validate`) and verifies, domain by domain, that
+#               the machine matches it: shell plumbing and every /etc file
+#               the switch links, the Mac's names and DNS servers, every link
+#               and generated home file and that aliases.d and env.d hold
+#               nothing else,
 #               the profile identity (git email, ssh agent), the Mac's agent
 #               keys and that an agent's git and ssh use them, every Homebrew
 #               package and cask artifact, the jshvn/ai checkout, the Lumo
@@ -14,10 +17,13 @@
 #               macOS default plus the Dock's tiles, the display preset and sleep, the
 #               symbolic hotkeys, the application firewall, Terminal's
 #               profile, Rex's custom themes and Firefox's policy, warning for each policy
-#               preference Firefox Sync now carries, and the NextDNS proxy.
+#               preference Firefox Sync now carries, the NextDNS proxy, and
+#               two settings made by hand (docs/MACHINES.md): the screen
+#               lock and the default browser. A path it reads that the
+#               declaration lacks is a cross before anything is read back.
 #               One check/cross line per item; exits 1 on any drift.
 # Depends on:   jq; git; brew; defaults; dscl; PlistBuddy; plutil; scutil; ssh-add;
-#               ssh-keygen;
+#               ssh-keygen; networksetup; sysadminctl;
 #               pmset; socketfilterfw; swift (Xcode CLT); unzip; launchctl; curl;
 #               codesign;
 #               tasks/messages.zsh;
@@ -43,6 +49,41 @@ if ! jq -e '.dotfiles | type == "object"' <<< "$declared" >/dev/null 2>&1; then
   exit 1
 fi
 j() { jq -r "$1" <<< "$declared"; }
+
+# The contract with tasks/shape.nix: every path read below, and its type. One that is missing
+# or of another type is a cross here, so an option renamed in the declaration never turns a
+# read-back into a loop over nothing or a block that does not run.
+broken=$(jq -r '
+  def need(f; $want):
+    (f | type) as $have | select($have != $want)
+    | "\(path(f) | map(tostring) | join(".")) is \($have), not \($want)";
+  need(.dotfiles.checkout; "string"), need(.dotfiles.profile; "string"),
+  need(.dotfiles.links; "object"), need(.homeText; "object"), need(.etc; "array"),
+  need(.zshenv; "string"), need(.loginShell; "string"), need(.nixPackage; "string"),
+  need(.names; "object"), need(.dns; "array"), need(.services; "array"),
+  need(.brewfile; "string"), need(.casks; "array"),
+  need(.defaults; "object"), need(.defaults.dock; "object"),
+  need(.defaults.CustomUserPreferences; "object"),
+  need(.defaults.CustomSystemPreferences; "object"), need(.currentHost; "object"),
+  need(.dotfiles.system.display; "boolean"), need(.dotfiles.system.input; "boolean"),
+  need(.dotfiles.system.security; "boolean"),
+  need(.dotfiles.apps."claude-code".enable; "boolean"),
+  need(.dotfiles.apps."lumo-code".enable; "boolean"),
+  need(.dotfiles.apps.firefox.enable; "boolean"), need(.dotfiles.apps.nextdns.enable; "boolean"),
+  need(.dotfiles.apps.raycast.enable; "boolean"),
+  need(.dotfiles.apps.raycast.freeCmdSpace; "boolean"),
+  need(.dotfiles.apps.rex.enable; "boolean"), need(.dotfiles.apps.terminal.enable; "boolean"),
+  (select(.dotfiles.system.display == true) | need(.displaySleep; "number")),
+  (select(.dotfiles.apps."claude-code".enable == true)
+    | need(.dotfiles.apps."claude-code".dir; "string"),
+      need(.dotfiles.apps."claude-code".ref; "string")),
+  (select(.dotfiles.apps.firefox.enable == true)
+    | need(.defaults.CustomUserPreferences."org.mozilla.firefox".Preferences; "object"))
+' <<< "$declared" 2>&1) || broken+=$'\n'"jq could not read it"
+if [[ -n "$broken" ]]; then
+  for line in ${(f)broken}; do cross "declaration: $line"; done
+  exit 1
+fi
 
 typeset -r CHECKOUT="$(j .dotfiles.checkout)"
 typeset -r PROFILE="$(j .dotfiles.profile)"
@@ -77,6 +118,14 @@ if grep -qxF "$login_shell" /etc/shells 2>/dev/null; then
 else
   fail "/etc/shells does not list $login_shell"
 fi
+# every /etc file the declaration writes is nix-darwin's link into the running generation
+for etc in ${(f)"$(j '.etc[]')"}; do
+  if [[ "$(readlink "/etc/$etc" 2>/dev/null)" == "/etc/static/$etc" ]]; then
+    check "/etc/$etc -> /etc/static/$etc"
+  else
+    fail "/etc/$etc is not the switch's link to /etc/static/$etc (task install makes it)"
+  fi
+done
 nix_package=$(j .nixPackage)
 if [[ "$(readlink -f /nix/var/nix/profiles/default)" == "$nix_package" ]]; then
   check "default profile is nix.package (${nix_package#*-})"
@@ -93,20 +142,43 @@ else
   fail "machine state file missing (task setup -- <name>)"
 fi
 
-# --- hostname ----------------------------------------------------------------
-info "hostname"
-want=$(j .hostName)
-have=$(scutil --get LocalHostName 2>/dev/null || echo "<unset>")
-if [[ "$have" == "$want" ]]; then check "LocalHostName = $want"; else fail "LocalHostName: expected '$want', got '$have'"; fi
+# --- the names macOS keeps, and the DNS servers of each network service ---------
+info "network"
+for name in ComputerName HostName LocalHostName; do
+  want=$(j ".names.$name")
+  have=$(scutil --get "$name" 2>/dev/null || echo "<unset>")
+  if [[ "$have" == "$want" ]]; then check "$name = $want"; else fail "$name: expected '$want', got '$have'"; fi
+done
+dns=(${(f)"$(j '.dns[]')"})
+if (( ${#dns} )); then
+  have_services=$(networksetup -listallnetworkservices 2>/dev/null || true)
+  found=0
+  for service in ${(f)"$(j '.services[]')"}; do
+    # a service this Mac lacks (no such adapter) is not drift: the switch skips it too
+    grep -qxF -- "$service" <<< "$have_services" || continue
+    found=1
+    servers=(${(f)"$(networksetup -getdnsservers "$service" 2>/dev/null || true)"})
+    if [[ "${servers[*]}" == "${dns[*]}" ]]; then
+      check "dns: $service asks ${dns[*]}"
+    else
+      fail "dns: $service asks ${servers[*]:-nothing}, expected ${dns[*]} (task install sets it)"
+    fi
+  done
+  (( found )) || fail "dns: this Mac has none of the declared network services ($(j '.services | join(", ")'))"
+fi
 
 # --- links: every registered link resolves to its source in the checkout -----
 info "links"
+registered=()
 while IFS=$'\t' read -r target source; do
   [[ -n "$target" ]] || continue
   # not `path`: in zsh that is the array tied to $PATH
   link="$HOME/$target"
+  registered+=("$link")
   want="$(readlink -f "$CHECKOUT/$source" 2>/dev/null || echo "$CHECKOUT/$source")"
-  if [[ -L "$link" && "$(readlink -f "$link" 2>/dev/null)" == "$want" ]]; then
+  if [[ ! -e "$CHECKOUT/$source" ]]; then
+    fail "~/$target -> $source: the checkout has no $source"
+  elif [[ -L "$link" && "$(readlink -f "$link" 2>/dev/null)" == "$want" ]]; then
     check "~/$target -> $source"
   elif [[ -L "$link" ]]; then
     fail "~/$target -> $(readlink -f "$link" 2>/dev/null || readlink "$link"), expected $source"
@@ -114,6 +186,22 @@ while IFS=$'\t' read -r target source; do
     fail "~/$target is not a symlink (expected -> $source)"
   fi
 done < <(j '.dotfiles.links | to_entries[] | [.key, .value] | @tsv')
+# a .zsh in aliases.d or env.d is sourced because it is there, so each one is a registered link
+gates=("$STATE"/(aliases|env).d/*.zsh(N))
+strays=(${gates:|registered})
+if (( ${#strays} )); then
+  for f in $strays; do fail "$f: not a registered link, and the shell sources what is there (remove it)"; done
+else
+  check "aliases.d and env.d hold registered links only"
+fi
+# the files home-manager writes from text, which are not links into the checkout
+for target in ${(f)"$(j '.homeText | keys[]')"}; do
+  if [[ -f "$HOME/$target" && "$(<"$HOME/$target")" == "$(jq -r --arg t "$target" '.homeText[$t]' <<< "$declared")" ]]; then
+    check "~/$target holds its declared text"
+  else
+    fail "~/$target does not hold its declared text (task install writes it)"
+  fi
+done
 
 # --- profile identity: stray files, git email, the 1Password agent ------------
 info "profile ($PROFILE)"
@@ -156,7 +244,7 @@ fi
 # The Mac's agent keys, on a Mac with a record (machines/<name>.pub; docs/MACHINES.md makes the
 # keys). They are read back the way an agent meets them: through git's signing program and the
 # ssh config, with AI_AGENT set, which is all that makes a process an agent.
-agent_host=$(j .hostName)
+agent_host=$(j .names.LocalHostName)
 agent_signing="$HOME/.ssh/id_ecdsa_sk_rk_agent-signing"
 agent_login="$HOME/.ssh/id_ecdsa_sk_rk_agent-login"
 if [[ ! -f "$CHECKOUT/machines/$agent_host.pub" ]]; then
@@ -363,19 +451,28 @@ done < <(j '
 
 # The Dock's tile lists (the arrays the loop above skips). The Dock keeps each tile as a
 # percent-encoded file:// URL ending in /, so the lists compare as decoded paths, in order; a
-# spacer has no URL on either side. The Dock drops a tile whose app is missing when it restarts,
+# spacer has no URL on either side. A folder's tile also holds how it is sorted and shown, and
+# those compare with its path. The Dock drops a tile whose app is missing when it restarts,
 # as a cask app is on a Mac's first switch (system/dock.nix).
 dock=$(mktemp)
 defaults export com.apple.dock "$dock" 2>/dev/null || true
 tile_path() { local u=${${1#file://}%/}; printf '%b' "${u//\%/\\x}"; }
 for key in ${(f)"$(j '.defaults.dock | objects | to_entries[] | select(.value | type == "array") | .key')"}; do
   want=() got=()
-  for u in ${(f)"$(j ".defaults.dock.\"$key\"[] | .\"tile-data\".\"file-data\"._CFURLString // \"spacer\"")"}; do
-    want+=("$(tile_path "$u")")
-  done
+  # the unit separator, not a tab: read drops an empty field between whitespace separators
+  while IFS=$'\x1f' read -r u look; do
+    want+=("$(tile_path "$u")$look")
+  done < <(jq -r --arg key "$key" '.defaults.dock[$key][] | ."tile-data"
+    | [(."file-data"._CFURLString // "spacer"),
+       ([("arrangement", "displayas", "showas") as $a | select(.[$a] != null) | " \($a)=\(.[$a])"] | join(""))]
+    | join("\u001f")' <<< "$declared")
   for (( i = 0; i < $(plutil -extract "$key" raw -o - "$dock" 2>/dev/null || echo 0); i++ )); do
     u=$(plutil -extract "$key.$i.tile-data.file-data._CFURLString" raw -o - "$dock" 2>/dev/null || echo spacer)
-    got+=("$(tile_path "$u")")
+    look=""
+    for a in arrangement displayas showas; do
+      if v=$(plutil -extract "$key.$i.tile-data.$a" raw -o - "$dock" 2>/dev/null); then look+=" $a=$v"; fi
+    done
+    got+=("$(tile_path "$u")$look")
   done
   missing=(${want:|got})
   if [[ "${(pj:\n:)want}" == "${(pj:\n:)got}" ]]; then
@@ -416,6 +513,14 @@ if [[ "$(j .dotfiles.system.security)" == true ]]; then
     check "security.firewall = enabled"
   else
     fail "security.firewall: expected enabled, got '${fw:-<unset>}'"
+  fi
+  # set by hand, once per Mac (docs/MACHINES.md): sysadminctl wants the account password on a
+  # tty to change it, and nothing to report it
+  lock=$(sysadminctl -screenLock status 2>&1 || true)
+  if [[ "$lock" == *'screenLock delay is immediate'* ]]; then
+    check "security.screenLock = immediate"
+  else
+    fail "security.screenLock: expected immediate, got '${lock##*\] }' (sysadminctl -screenLock immediate -password -)"
   fi
 fi
 
@@ -490,6 +595,18 @@ if [[ "$(j .dotfiles.apps.firefox.enable)" == true ]]; then
   else
     check "firefox: Sync carries none of the ${#managed} policy preferences (it carries ${#synced})"
   fi
+  # set by hand, once per Mac (docs/MACHINES.md).
+  # ponytail: read from defaults' text form of the handler list, where a dictionary's keys
+  # print in order, so each handler's line comes before its scheme's. A scheme without a
+  # handler of its own would take the one before it; plutil cannot convert the list (it holds
+  # dates), so the upgrade is an NSWorkspace call from Swift.
+  browser=$(defaults read com.apple.LaunchServices/com.apple.launchservices.secure LSHandlers 2>/dev/null |
+    awk '/LSHandlerRoleAll/ { role = $3 } /LSHandlerURLScheme = https;/ { print role; exit }' | tr -d '";' || true)
+  if [[ "$browser" == org.mozilla.firefox ]]; then
+    check "firefox: the default web browser"
+  else
+    fail "firefox: the default web browser is '${browser:-<unset>}' (System Settings > Desktop & Dock > Default web browser)"
+  fi
 fi
 
 # NextDNS (apps/nextdns/): the daemon runs, and test.nextdns.io sees this Mac's queries come
@@ -503,7 +620,7 @@ if [[ "$(j .dotfiles.apps.nextdns.enable)" == true ]]; then
   else
     fail "nextdns: daemon org.nixos.nextdns not running (task install)"
   fi
-  host=$(j .hostName)
+  host=$(j .names.LocalHostName)
   seen=$(curl -fsSL --max-time 5 https://test.nextdns.io 2>/dev/null \
     | jq -r '"\(.status) \(.clientName) \(.deviceName)"' 2>/dev/null || true)
   if [[ -z "$seen" ]]; then
