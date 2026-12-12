@@ -8,9 +8,8 @@
 #               non-interactive contexts (scripts, scp, cron). Must stay tiny.
 # Depends on:   nothing.
 # Side effects: exports XDG_{CONFIG,DATA,STATE,CACHE}_HOME, XDG_{DATA,CONFIG}_DIRS,
-#               ZDOTDIR, CLAUDE_CONFIG_DIR, GNUPGHOME, GOPATH, NPM_CONFIG_CACHE,
-#               NODE_REPL_HISTORY, PYTHON_HISTORY, MPLCONFIGDIR, EDITOR,
-#               HIGHLIGHT_OPTIONS, LANG, LC_ALL, SHELL_SESSIONS_DISABLE,
+#               ZDOTDIR, CLAUDE_CONFIG_DIR, GNUPGHOME, PYTHON_HISTORY,
+#               MPLCONFIGDIR, EDITOR, LANG, LC_ALL, SHELL_SESSIONS_DISABLE,
 #               __CF_USER_TEXT_ENCODING, DOTFILES_STATE, DOTFILES_MACHINE (gated).
 # =============================================================================
 
@@ -27,25 +26,20 @@ export XDG_CONFIG_DIRS="${XDG_CONFIG_DIRS:-/etc/xdg}"
 
 export ZDOTDIR="${ZDOTDIR:-$XDG_CONFIG_HOME/zsh}"
 
-# Claude Code: XDG-compliant config directory instead of ~/.claude.
+# Claude Code: XDG-compliant config directory instead of ~/.claude. Here and not
+# in an env.zsh beside the app, because other programs start claude too, and a
+# claude without it runs from an empty ~/.claude: no settings, no hooks.
 export CLAUDE_CONFIG_DIR="${XDG_CONFIG_HOME}/claude"
 
-# Tools that otherwise write a dot-directory or dot-file straight into $HOME.
+# Tools no app here owns, which otherwise write a dot-directory or dot-file
+# straight into $HOME. A tool an app owns has its export in that app's env.zsh.
 export GNUPGHOME="${XDG_DATA_HOME}/gnupg"
-export GOPATH="${XDG_DATA_HOME}/go"
-export NPM_CONFIG_CACHE="${XDG_CACHE_HOME}/npm"
-export NODE_REPL_HISTORY="${XDG_STATE_HOME}/node_repl_history"
 export PYTHON_HISTORY="${XDG_STATE_HOME}/python_history"
 export MPLCONFIGDIR="${XDG_CONFIG_HOME}/matplotlib"
 
 # The fallback editor; git and the rest prefer VISUAL, which apps/vscode/env.zsh
 # exports when VS Code is on.
 export EDITOR="nano"
-
-# highlight reads its default options from here, so every caller (aliases,
-# functions, git aliases) gets the same output format and theme: Merino Deep in
-# 24-bit color, from the theme apps/highlight/ links.
-export HIGHLIGHT_OPTIONS="--out-format=truecolor --style=$XDG_CONFIG_HOME/highlight/merino-deep.theme"
 
 # UTF-8 locale -- critical for prompt width calculation in zsh.
 export LANG="${LANG:-en_US.UTF-8}"
