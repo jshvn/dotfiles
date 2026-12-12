@@ -6,8 +6,8 @@ macOS laptops declared as one nix-darwin configuration each. `machines/<name>.ni
 laptop and imports a profile (lerasium and harmonium import `profiles/personal/`); the
 profile sets every option and carries the identity; `modules/`, `system/` and `apps/` declare
 the options and turn them into nix-darwin and home-manager configuration. Nix evaluates and activates; Homebrew installs
-every package; the shell is the repo's own zsh, linked straight from the checkout
-(out-of-store symlinks) so an edit is live without a switch.
+every package but the program a root daemon runs; the shell is the repo's own zsh, linked
+straight from the checkout (out-of-store symlinks) so an edit is live without a switch.
 
 Three stages: evaluate (`nix eval` of the selected machine through `tasks/shape.nix`),
 activate (`task install`: fast-forward, `darwin-rebuild switch`, `brew upgrade --formula`,
@@ -54,6 +54,10 @@ What the file system will not tell you:
 - Everything installed is an app. A formula, a cask or an App Store id is named only in an
   `apps/<name>/default.nix`, through `dotfiles.provided`; a profile only switches apps, and no
   module installs. `apps/README.md` has the conventions and the steps.
+- A launchd daemon runs as root with no password, so its program is a nixpkgs store path
+  (`apps/nextdns/` runs `pkgs.nextdns`), never a file under the Homebrew prefix, which Josh's
+  account can write. It is the one nixpkgs package and moves with `flake.lock`; `task validate`
+  reads back that the daemon's program is in the store.
 - `apps/git/config` includes the profile's overlay with `includeIf "gitdir/i:~/git/"`, never a
   plain include: jshvn/ai's git-identity hook reads the expected commit email from includeIf
   blocks and passes every commit when it finds none. `profiles/README.md` lists the files a

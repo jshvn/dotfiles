@@ -35,6 +35,9 @@ or false.
   belongs to the shell itself is in `zsh/functions/`.
 - A formula that only the files of one app call is installed by that app. For example,
   `whois/` installs rdap, libpsl and coreutils, because only its function calls them.
+- A program that a root daemon runs comes from nixpkgs, not from Homebrew. The account of Josh
+  can write the Homebrew prefix, and root alone can write the Nix store. `nextdns/` names its
+  program by the store path and has no `dotfiles.provided` entry.
 
 ## Add an app
 

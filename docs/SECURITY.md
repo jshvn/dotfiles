@@ -68,8 +68,9 @@ environment variable.
 `flake.lock` pins (by content hash) and any store paths from `cache.nixos.org`, each
 signature-checked against the cache's key. Nix supplies nix-darwin, home-manager, the Nix
 (`nixVersions.latest`) that replaces the installer's as both the daemon and the default
-profile, and nixpkgs' CA bundle at `/etc/ssl/certs/ca-certificates.crt`; every package Josh
-uses, go-task included, comes from Homebrew, with its bottle checksums.
+profile, nixpkgs' CA bundle at `/etc/ssl/certs/ca-certificates.crt` and the NextDNS proxy the
+root daemon runs (`apps/nextdns/`); every package Josh uses, go-task included, comes from
+Homebrew, with its bottle checksums.
 
 ---
 
@@ -84,6 +85,7 @@ uses, go-task included, comes from Homebrew, with its bottle checksums.
 | A tampered store path from `cache.nixos.org` | Nix verifies the narinfo signature | Mitigated |
 | A flake input moved under the same name | `flake.lock` pins content hashes | Mitigated |
 | Local user runs bootstrap with a hostile `$DOTFILEDIR` | `bootstrap.zsh` resolves it from `$0` | Mitigated |
+| A process running as Josh replaces a program root runs with no password | The one root daemon (`apps/nextdns/`) runs from the Nix store, which root alone can write; `task validate` reads it back | Mitigated for the daemon. The switch runs as root from a checkout Josh's account can write: the password it asks for is the gate |
 
 ---
 

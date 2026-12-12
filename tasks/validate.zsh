@@ -609,7 +609,8 @@ if [[ "$(j .dotfiles.apps.firefox.enable)" == true ]]; then
   fi
 fi
 
-# NextDNS (apps/nextdns/): the daemon runs, and test.nextdns.io sees this Mac's queries come
+# NextDNS (apps/nextdns/): the daemon runs, its program is in the Nix store (the daemon is root,
+# and root runs nothing Josh's account can write), and test.nextdns.io sees this Mac's queries come
 # through it. The test answers for the path curl's own lookup took: Proton's custom DNS with the
 # VPN on, the network service's DNS (or a configuration profile that overrides it) with it off.
 # Its profile field is a fingerprint, not the ID, so the device name stands in for it.
@@ -619,6 +620,11 @@ if [[ "$(j .dotfiles.apps.nextdns.enable)" == true ]]; then
     check "nextdns: daemon org.nixos.nextdns running"
   else
     fail "nextdns: daemon org.nixos.nextdns not running (task install)"
+  fi
+  if launchctl print system/org.nixos.nextdns 2>/dev/null | grep -q 'program = /nix/store/'; then
+    check "nextdns: the daemon's program is in the Nix store"
+  else
+    fail "nextdns: the daemon's program is not in the Nix store, so a process running as Josh can replace what root runs (task install)"
   fi
   host=$(j .names.LocalHostName)
   seen=$(curl -fsSL --max-time 5 https://test.nextdns.io 2>/dev/null \
