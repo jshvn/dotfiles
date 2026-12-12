@@ -1,15 +1,15 @@
 #!/usr/bin/env zsh
 
 # =============================================================================
-# tasks/tests/ssh-agent-key.zsh -- smoke test for which key ssh picks for the fleet
+# tasks/tests/ssh-agent-key.zsh -- smoke test for which key ssh picks for the fleet and GitHub
 #
 # Purpose:      Resolve the repo's ssh config with `ssh -G` and assert who gets
 #               the Mac's agent login key. With Claude Code's environment
 #               (SSH_SK_PROVIDER set) and the key's handle present, a
 #               *.jgrid.net host gets the handle and no agent, on the plain
-#               name and on the -ssh name, which keeps its ProxyCommand.
-#               Without the variable, without the handle, or for a host
-#               outside the fleet, ssh stays on the 1Password agent.
+#               name and on the -ssh name, which keeps its ProxyCommand, and
+#               so does github.com. Without the variable, without the handle,
+#               or for any other host, ssh stays on the 1Password agent.
 # Depends on:   DOTFILEDIR env var (exported by Taskfile.yml); ssh;
 #               apps/ssh/config; profiles/personal/ssh; tasks/messages.zsh.
 # Side effects: creates a sandbox under mktemp -d, removed via trap. Connects
@@ -80,6 +80,15 @@ expect agent-no-handle.1password "$out" "$ONEPASSWORD"
 expect agent-no-handle.no-handle "$out" "$HANDLE" absent
 
 out=$(resolve with "$PROVIDER" github.com)
+expect agent-github.no-agent "$out" '^identityagent none$'
+expect agent-github.handle "$out" "$HANDLE"
+expect agent-github.provider "$out" '^securitykeyprovider /usr/lib/ssh-keychain\.dylib$'
+
+out=$(resolve with "" github.com)
+expect human-github.1password "$out" "$ONEPASSWORD"
+expect human-github.no-handle "$out" "$HANDLE" absent
+
+out=$(resolve with "$PROVIDER" example.com)
 expect agent-elsewhere.1password "$out" "$ONEPASSWORD"
 expect agent-elsewhere.no-handle "$out" "$HANDLE" absent
 

@@ -23,7 +23,7 @@ The banner at the top of each script tells its purpose, what it uses and its sid
 - `ai-checkout.zsh` tests `apps/claude-code/checkout.zsh`. CI also does it.
 - `vscode-vsix.zsh` tests `apps/vscode/vsix.zsh`. CI also does it.
 - `ssh-agent-key.zsh` tests `apps/ssh/config` and `profiles/personal/ssh`: which key ssh picks
-  for a fleet host. CI also does it.
+  for a fleet host and for GitHub. CI also does it.
 - `validate.zsh` tests three read-backs in `validate.zsh`: a dictionary value, the Firefox Sync
   warning and the display sleep time. It operates only on a Mac.
 - `shell-startup.zsh` tests the live shell and measures its cold start time. The limit is 500 ms. It operates only on a Mac.

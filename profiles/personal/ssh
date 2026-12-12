@@ -4,19 +4,20 @@
 # block, which routes every other connection through the 1Password agent.
 # Side effects: pins the profile's key for jgrid.net and plex.me hosts; applies
 #   the cloudflared ProxyCommand for jgrid.net tunnel hostnames and plex.me;
-#   gives Claude Code the Mac's agent login key for jgrid.net hosts, by a shell
-#   test that ssh runs once for each connection to one.
+#   gives Claude Code the Mac's agent login key for jgrid.net hosts and for
+#   github.com, by a shell test that ssh runs once for each connection to one.
 # Paths: IdentityFile is the profile's key.pub (~/.ssh/profile.pub); the
 #   ProxyCommand is apps/ssh/cloudflared.zsh (~/.ssh/cloudflared.zsh); the agent
 #   login key's handle is ~/.ssh/id_ecdsa_sk_rk_agent-login (docs/MACHINES.md).
 
-# Claude Code logs in to the fleet with the Mac's own key and no agent. The test
+# Claude Code logs in to the fleet, and pushes to and fetches from GitHub, with
+# the Mac's own key and no agent. The test
 # holds only in its processes, whose settings export SSH_SK_PROVIDER
 # (apps/claude-code/agent-signing.json), and only on a Mac that has the key. It
 # comes first because ssh keeps the first value it meets: here IdentityAgent,
 # ahead of the 1Password socket under Host *. The test has no quotes of its
 # own: an ssh older than 9.9 cannot read an escaped quote on a Match line.
-Match host *.jgrid.net exec "[ ${SSH_SK_PROVIDER:+1} ] && [ -f ~/.ssh/id_ecdsa_sk_rk_agent-login ]"
+Match host *.jgrid.net,github.com exec "[ ${SSH_SK_PROVIDER:+1} ] && [ -f ~/.ssh/id_ecdsa_sk_rk_agent-login ]"
     IdentityAgent none
     IdentityFile ~/.ssh/id_ecdsa_sk_rk_agent-login
     SecurityKeyProvider /usr/lib/ssh-keychain.dylib
