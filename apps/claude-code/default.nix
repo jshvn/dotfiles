@@ -2,6 +2,13 @@
 # it. An activation step, because that repo owns its own install: the checkout is put at the
 # pinned ref, told its profile (that repo's `task setup`, which writes its own state file), then
 # installed.
+#
+# On a Mac with an agent signing key (a machines/<name>.pub), agent-signing.json is linked into
+# the directory that repo's install merges into Claude Code's settings. Its env block points
+# git at the Mac's own key (~/.ssh/id_ecdsa_sk_rk_agent-signing, a handle to a Secure Enclave
+# key) and ssh at Apple's provider for it, so whatever Claude Code runs signs as
+# agent@<name> without 1Password. The link exists before that install runs: home-manager's
+# activation is the first thing in postActivation.
 { config, lib, ... }:
 let
   cfg = config.dotfiles.apps.claude-code;
@@ -41,6 +48,9 @@ in
     ];
     dotfiles.provided.casks = lib.mkIf cfg.enable [ "claude-code" ];
     dotfiles.shell.aliases.claude-code = lib.mkIf cfg.enable "apps/claude-code/aliases.zsh";
+    dotfiles.links.".local/state/ai/settings.d/50-agent-signing.json" = lib.mkIf (
+      cfg.enable && builtins.pathExists (../../machines + "/${config.networking.hostName}.pub")
+    ) "apps/claude-code/agent-signing.json";
     # checkout.zsh and the two tasks/ scripts it uses come into the store by path. The chain warns
     # instead of aborting the switch (offline, an unknown ref, the ai repo's install failing);
     # task validate reads the checkout and the ai repo's state back.

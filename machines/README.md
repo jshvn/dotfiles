@@ -1,6 +1,6 @@
 # machines
 
-Each physical laptop has one file. The file has the name of the laptop. A machine file
+Each physical laptop has one `.nix` file. The file has the name of the laptop. A machine file
 contains only the data that a profile cannot contain. This data is the platform of the laptop,
 and the path of the clone when it is not `~/Git/personal/dotfiles`. The profile that the file
 imports supplies all other configuration.
@@ -21,6 +21,21 @@ imports supplies all other configuration.
 You must select the machine explicitly. `task setup -- <name>` writes the name to
 `$XDG_STATE_HOME/dotfiles/machine`. Each task reads that file. No part of this repository gets
 the machine name from the live hostname.
+
+## The agent signing key
+
+A laptop can also have a `<name>.pub` file. This file contains the public half of the key that
+Claude Code signs commits with on that laptop. The private half is in the Secure Enclave of the
+laptop and cannot be copied.
+
+- Each line is `<type> <key>`. A comment after the key is permitted. Blank lines and lines
+  that start with `#` are ignored.
+- Each line is one trusted key. Every laptop trusts all the keys as `agent@<name>`.
+- When you replace a key, add the new key as a second line. Do not remove the old line: it
+  verifies the old commits.
+- A laptop without this file has no agent key. Claude Code there signs through 1Password.
+
+To make the key, do the procedure in "By hand, once" in `docs/MACHINES.md`.
 
 ## Add a machine
 

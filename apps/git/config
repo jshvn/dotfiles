@@ -9,9 +9,12 @@
 # sandbox under $TMPDIR) never asks 1Password to sign.
 #
 # The signing key is the profile's key.pub, linked to ~/.ssh/profile.pub;
-# op-ssh-sign asks the 1Password agent to sign with it. allowed_signers, which
-# apps/git/default.nix writes from the same key.pub, is what local
-# verification (git verify-tag, git log --show-signature) trusts.
+# op-ssh-sign asks the 1Password agent to sign with it. Claude Code signs with
+# the Mac's own key instead: its settings carry a user.signingkey and a
+# gpg.ssh.program in the environment (apps/claude-code/agent-signing.json),
+# which outrank this file. allowed_signers, which apps/git/default.nix writes
+# from key.pub and every machines/<name>.pub, is what local verification
+# (git verify-tag, git log --show-signature, git signers) trusts.
 
 [user]
     name = Josh Vaughen
@@ -98,6 +101,10 @@
 
     # Show the user email for the current repository.
     whoami = config user.email
+
+    # who signed each commit: Josh, or an agent and the Mac it ran on. A merge GitHub
+    # signed has no name here: its signature is GPG, and gpg is not installed
+    signers = -c gpg.program=true log --format='%h %GS %s'
 
     # useful displays
     hist = log --graph --abbrev-commit --decorate --all --format=format:'%C(bold blue)%h%C(reset) - %C(bold cyan)%aD%C(dim white) - %an%C(reset) %C(bold green)(%ar)%C(reset)%C(bold yellow)%d%C(reset)%n %C(white)%s%C(reset)'

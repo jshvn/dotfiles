@@ -1,0 +1,10 @@
+{
+  "env": {
+    "SSH_SK_PROVIDER": "/usr/lib/ssh-keychain.dylib",
+    "GIT_CONFIG_COUNT": "2",
+    "GIT_CONFIG_KEY_0": "user.signingkey",
+    "GIT_CONFIG_VALUE_0": "~/.ssh/id_ecdsa_sk_rk_agent-signing.pub",
+    "GIT_CONFIG_KEY_1": "gpg.ssh.program",
+    "GIT_CONFIG_VALUE_1": "ssh-keygen"
+  }
+}
