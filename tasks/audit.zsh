@@ -7,7 +7,7 @@
 #               other direction: what is on the machine beyond the declaration
 #               (packages brew would clean up, taps and trust grants nobody
 #               declared, symlinks into the checkout nothing registered) and
-#               which declared packages carry known vulnerabilities. Takes the
+#               which installed formulae carry known vulnerabilities. Takes the
 #               evaluated declaration on stdin (`task audit`). Findings are
 #               warnings and never change the exit code.
 # Depends on:   DOTFILES_STATE env var (the Taskfile's STATE); jq; brew
@@ -70,6 +70,7 @@ else
     warn "drift: $line"
     drift=$((drift + 1))
   done <<< "$findings"
+  info "task prune untaps an undeclared tap and resets the grants; a grant alone: brew untrust <name>"
 fi
 
 # --- symlinks into the checkout that nothing registers -----------------------
@@ -85,22 +86,35 @@ else
   done <<< "$orphans"
 fi
 
-# --- known vulnerabilities in the declared set --------------------------------
+# --- known vulnerabilities in every installed formula -------------------------
+# every installed formula, not --brewfile: about half of them are dependencies the Brewfile
+# does not list
 info "brew vulns (severity >= high)"
-vulns=$(brew vulns --brewfile="$tmpdir/Brewfile" --severity=high --json 2>/dev/null || true)
-if ! jq -e '.findings | type == "array"' <<< "$vulns" >/dev/null 2>&1; then
-  cross "brew vulns returned no parseable JSON (offline, or OSV.dev unreachable?)"
+vulns=$(brew vulns --severity=high --json 2>/dev/null || true)
+# the shape the lines below read: anything else is a failed scan, never a clean one
+if ! jq -e '
+  (.checked | type == "number") and (.skipped_formulae | type == "array")
+  and (.unscanned_formulae | type == "object") and (.outdated_without_sbom | type == "array")
+  and (.findings | type == "array")
+  and all(.findings[]; (.formula | type == "string") and (.vulnerabilities | type == "array"))
+' <<< "$vulns" >/dev/null 2>&1; then
+  cross "brew vulns returned no JSON in the shape audit reads (offline, OSV.dev unreachable, or brew changed it)"
   exit 1
 fi
-count=$(jq '.findings | length' <<< "$vulns")
-if (( count == 0 )); then
-  check "no findings"
+found=$(jq -r '.findings[] | .formula as $f | .vulnerabilities[] | "\($f): \(.id) (\(.severity))"' <<< "$vulns")
+if [[ -z "$found" ]]; then
+  check "no findings in $(jq .checked <<< "$vulns") formulae"
 else
-  jq -r '.findings[] | "\(.package // .name // "?"): \(.id // "?") (\(.severity // "?"))"' <<< "$vulns" | while IFS= read -r line; do
+  while IFS= read -r line; do
     warn "vuln: $line"
-  done
-  drift=$((drift + count))
+    drift=$((drift + 1))
+  done <<< "$found"
 fi
+# what the scan could not cover: no source it can match (skipped), an untrusted tap or a formula
+# that would not load (unscanned), an outdated formula with no SBOM. Reported, never counted.
+unseen=$(jq -r '[.skipped_formulae[], (.unscanned_formulae | keys[]), .outdated_without_sbom[]] | unique
+  | if length > 0 then "\(length) not scanned: \(join(" "))" else empty end' <<< "$vulns")
+[[ -z "$unseen" ]] || info "$unseen"
 
 if (( drift == 0 )); then
   success "audit: clean"

@@ -8,13 +8,16 @@
 #               formula, cask, tap, Mac App Store app, VS Code extension and
 #               go, cargo, uv, npm or krew install the Brewfile does not list.
 #               On a terminal brew prints the list and asks; only y removes
-#               anything. Without a terminal it prints the list and removes
-#               nothing. --list prints the list and a pointer to `task prune`
-#               and never asks (`task install` runs it after the switch).
+#               anything, and a y also resets brew's trust store to the grants
+#               the Brewfile declares. Without a terminal it prints the list
+#               and removes nothing. With nothing to uninstall it stops before
+#               brew asks, so a trust grant alone stays: `brew untrust` removes
+#               it. --list prints the list and a pointer to `task prune` and
+#               never asks (`task install` runs it after the switch).
 # Depends on:   jq; brew (under the declaration's brewPrefix);
 #               tasks/messages.zsh; tasks/audit-brew-cleanup.zsh.
-# Side effects: uninstalls packages after a y at brew's prompt; writes one
-#               mktemp directory (trap-removed).
+# Side effects: after a y at brew's prompt, uninstalls packages and rewrites
+#               brew's trust store; writes one mktemp directory (trap-removed).
 # =============================================================================
 
 set -euo pipefail
