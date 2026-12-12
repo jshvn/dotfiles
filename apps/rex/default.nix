@@ -40,7 +40,7 @@ in
       # lets the `rex` CLI, and the agents using it, act in this app: `rex -C <client> do ...`
       "rex.client.remoteControl" = true;
       # Rex checks for updates by default; this installs them too. The cask is auto_updates, so
-      # brew leaves the version to Rex.
+      # the switch leaves the version to Rex (modules/homebrew.nix).
       SUAutomaticallyUpdate = true;
     };
   };
