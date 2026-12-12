@@ -13,8 +13,9 @@
 #               in firefox.js) warns; an unmanaged or unlisted one does not.
 #               Display sleep at the declared value on two power sources
 #               checks. The agent signing check warns for a machine with no
-#               machines/<name>.pub and, in a second run whose checkout has
-#               one, crosses when ssh-keygen cannot sign. Only those lines are
+#               machines/<name>.pub; in two more runs whose checkout has one,
+#               it crosses with one message when ssh-keygen cannot sign and
+#               with another when the signature is not trusted. Only those lines are
 #               asserted: the rest of validate runs against nothing, and its
 #               exit code is ignored.
 # Depends on:   DOTFILEDIR env var (exported by Taskfile.yml); macOS
@@ -35,8 +36,8 @@ mkdir -p "$sandbox/bin" "$sandbox/plist" "$sandbox/state"
 
 # --- the fakes: defaults export serves $SANDBOX/plist/<domain>.plist; unzip prints a Sync list and
 # exits 2, as it does on omni.ja; brew finds nothing; pmset reports display sleep 10 on battery
-# and on AC; swift's display check exits 2, no active built-in panel; ssh-keygen signs nothing,
-# as it does once the Secure Enclave has lost the key ---
+# and on AC; swift's display check exits 2, no active built-in panel; ssh-keygen signs only
+# when SIGN_OK is set and verifies nothing, so a run can lose the key or lose the trust ---
 print -r -- '#!/bin/sh
 [ "$1" = export ] && [ -f "$SANDBOX/plist/$2.plist" ] && exec cat "$SANDBOX/plist/$2.plist"; exit 1' > "$sandbox/bin/defaults"
 print -r -- '#!/bin/sh
@@ -51,6 +52,7 @@ printf "%s\n" "Battery Power:" " displaysleep         10" "AC Power:" " displays
 print -r -- '#!/bin/sh
 echo "no active built-in panel"; exit 2' > "$sandbox/bin/swift"
 print -r -- '#!/bin/sh
+case " $* " in *" -Y sign "*) [ -n "$SIGN_OK" ] && { cat >/dev/null; echo signature; exit 0; } ;; esac
 exit 1' > "$sandbox/bin/ssh-keygen"
 chmod +x "$sandbox/bin/"*
 
@@ -96,12 +98,16 @@ expect sync-unmanaged 'carries browser\.other' absent
 expect display-sleep 'display\.sleep = 10 min on every power source'
 expect agent-key-unrecorded 'no machines/smoke\.pub, agent signing check skipped'
 
-# --- a second run: the checkout records an agent key for this machine, and nothing can sign ---
+# --- two more runs: the checkout records an agent key for this machine. First nothing can sign;
+# then the key signs and allowed_signers does not trust it, as before the Mac's first switch ---
 mkdir -p "$sandbox/checkout/machines"
 print -r -- 'sk-ecdsa-sha2-nistp256@openssh.com AAAA ssh:' > "$sandbox/checkout/machines/smoke.pub"
 out=$(SANDBOX="$sandbox" PATH="$sandbox/bin:$PATH" DOTFILES_STATE="$sandbox/state" \
   zsh "$DOTFILEDIR/tasks/validate.zsh" <<< "$(jq --arg c "$sandbox/checkout" '.dotfiles.checkout = $c' <<< "$declared")" 2>&1) || true
-expect agent-key-lost 'agent signing key: this Mac cannot sign as agent@smoke'
+expect agent-key-lost 'agent signing key: this Mac cannot sign with .*export the handle again'
+out=$(SIGN_OK=1 SANDBOX="$sandbox" PATH="$sandbox/bin:$PATH" DOTFILES_STATE="$sandbox/state" \
+  zsh "$DOTFILEDIR/tasks/validate.zsh" <<< "$(jq --arg c "$sandbox/checkout" '.dotfiles.checkout = $c' <<< "$declared")" 2>&1) || true
+expect agent-key-untrusted "agent signing key: allowed_signers does not trust this Mac's key as agent@smoke; run task install"
 
 (( failures == 0 )) || print -r -- "$out" | sed 's/^/      /'
 exit $failures
