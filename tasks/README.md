@@ -24,24 +24,25 @@ The banner at the top of each script tells its purpose, what it uses and its sid
 A test that needs a Mac stops with a message on other systems. CI runs them all, and runs
 each `validate.test.zsh` on the macOS runner. `modules/negative.test.sh` breaks the configuration
 rules on purpose and runs in the image. `apps/zsh/startup.test.zsh` also measures the shell's
-cold start; the limit is 500 ms.
+cold start against the limit it holds, 500 ms.
 
 `validate.zsh` and `audit.zsh` read the evaluation on stdin. They refuse an empty input.
 `validate.zsh` also refuses an input that lacks a path its own sections read; a read-back
-that finds its path missing crosses, and the run goes on. They do not change the system. Their only side effects are temporary files, which they remove.
+that finds its path missing crosses, and the run goes on. They do not change the system.
+Their only side effects are temporary files, which they remove.
 
 Pipeline logic in this directory must have a test beside it. Interactive functions and
 aliases do not get tests.
 
 ## Read-backs
 
-`validate.zsh` reads back what no one owner holds: the shell and `/etc`, the names and DNS,
-the links and generated home files, the profile directory, the packages and every defaults
-key. Then it runs the read-back that each owner registers in `dotfiles.validate`, each after
-an `[INFO]` line with its name. A read-back is a `validate.zsh` in the directory of its app or
-concern. `validate.zsh` sources it, so it has the banner and no `set -euo pipefail`, and it
-prints no header of its own. It can use what `validate.zsh` defines before the loop, and
-nothing else:
+`validate.zsh` reads back what no one owner holds: the machine (its names, the `/etc` links,
+Nix's default profile and the state file), the links and generated home files, the profile
+directory, the packages and every defaults key. Then it runs the read-back that each owner
+registers in `dotfiles.validate`, each after an `[INFO]` line with its name. A read-back is a
+`validate.zsh` in the directory of its app or concern. `validate.zsh` sources it, so it has the
+banner and no `set -euo pipefail`, and it prints no header of its own. It can use what
+`validate.zsh` defines before the loop, and nothing else:
 
 - the functions `j`, `check`, `fail`, `warn`, `info`, `need` and `hotkey_off`
 - the variables `$declared`, `$ROOT`, `$CHECKOUT`, `$PROFILE`, `$PROFILE_DIR` and `$STATE`

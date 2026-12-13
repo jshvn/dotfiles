@@ -7,15 +7,14 @@
 #               test. On one it makes a sandbox home, checkout and state, with
 #               fakes first on PATH: defaults, which answers from files in the
 #               sandbox, and quiet ones for what the shared sections of
-#               tasks/validate.zsh ask the Mac (brew, dscl, scutil,
-#               networksetup). Each run has HOME, the XDG directories and
-#               ZDOTDIR in the sandbox, so it is fast and reads neither the
-#               caller's files nor the Mac's settings; what validate names by
-#               absolute path (/etc, the Nix profile, /Applications, the
-#               firewall) stays real and is only read. A test writes its data
-#               and the fakes its owner reads, then runs the real validate on
-#               the base declaration with a jq filter applied: fake,
-#               declaration, validate, expect, finish.
+#               tasks/validate.zsh ask the Mac (brew, scutil). Each run has
+#               HOME, the XDG directories and ZDOTDIR in the sandbox, so it is
+#               fast and reads neither the caller's files nor the Mac's
+#               settings; what validate names by absolute path (/etc, the Nix
+#               profile, /Applications, the firewall) stays real and is only
+#               read. A test writes its data and the fakes its owner reads,
+#               then runs the real validate on the base declaration with a jq
+#               filter applied: fake, declaration, validate, expect, finish.
 # Depends on:   DOTFILEDIR env var (exported by Taskfile.yml); macOS (validate
 #               reads PlistBuddy); tasks/validate.zsh; tasks/messages.zsh; jq.
 # Side effects: creates a sandbox under mktemp -d, removed via trap; puts its
@@ -56,17 +55,15 @@ case "$1" in
   read) [ -f "$SANDBOX/read/$2/$3" ] && cat "$SANDBOX/read/$2/$3" || exit 1 ;;
   *) exit 1 ;;
 esac'
-# the rest of what the shared sections ask the Mac, answered with nothing and success: validate
-# pipes dscl under pipefail, so a fake that fails ends the run. A test that reads one of them
-# back writes its own.
-for cmd in brew dscl scutil networksetup; do fake "$cmd" 'exit 0'; done
+# the rest of what the shared sections ask the Mac, answered with nothing and success. A test
+# that reads one of them back writes its own.
+for cmd in brew scutil; do fake "$cmd" 'exit 0'; done
 
 # the base declaration: every path the contract reads, no read-back registered
 base=$(jq -n --arg checkout "$checkout" '{
   dotfiles: {checkout: $checkout, profile: "none", links: {}, validate: {}},
   names: {ComputerName: "smoke", HostName: "smoke", LocalHostName: "smoke"},
-  dns: [], services: [], etc: [], homeText: {},
-  zshenv: "", loginShell: "/bin/zsh", nixPackage: "/nix/store/smoke-nix-0", currentHost: {},
+  etc: [], homeText: {}, nixPackage: "/nix/store/smoke-nix-0", currentHost: {},
   defaults: {dock: {}, CustomSystemPreferences: {}, CustomUserPreferences: {}},
   casks: [], brewfile: ""}')
 

@@ -48,7 +48,7 @@ _zsh_plugins_static="$ANTIDOTE_HOME/.zsh_plugins.zsh"
 if [[ -n "$HOMEBREW_PREFIX" && -f "$_antidote_sh" && -f "$_zsh_plugins_txt" ]]; then
     # OMZ self-update (sourced by use-omz) would interactively prompt every
     # ~2 weeks and git-pull a clone antidote also manages. Updates go through
-    # `task install` instead.
+    # the switch instead (apps/antidote/).
     zstyle ':omz:update' mode disabled
 
     # Self-heal a partial static file (e.g. an offline first run writes a

@@ -10,9 +10,8 @@ every package but the program a root daemon runs; the shell is the repo's own zs
 straight from the checkout (out-of-store symlinks) so an edit is live without a switch.
 
 Three stages: evaluate (`nix eval` of the selected machine through `tasks/shape.nix`),
-activate (`task install`: fast-forward, `darwin-rebuild switch`, `brew upgrade --formula`,
-antidote bundles), read back
-(`task validate` walks the evaluation against the live system).
+activate (`task install`: fast-forward, `darwin-rebuild switch`, `brew upgrade --formula`),
+read back (`task validate` walks the evaluation against the live system).
 
 | Concept | Location |
 |---------|----------|
