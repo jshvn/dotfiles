@@ -17,7 +17,7 @@ Run the narrowest check that can fail, then the relevant aggregate. `git add -A`
 | `system/<concern>/` | `task install && task validate` | every defaults key reads back (log out and in for the domains that need it) |
 | `apps.claude-code.{profile,ref}` | `task install && task validate` | the checkout is at the ref, the ai repo's own validate passes |
 | `Taskfile.yml`, `tasks/*.zsh`, any `*.test.zsh` | `task lint && task test` | the rules and the smoke tests |
-| `tasks/shape.nix`, or an option `tasks/validate.zsh` reads | `git add -A && task check`, then `task validate` | the shape evaluates for every machine and profile; validate finds every path it reads |
+| `tasks/shape.nix`, or an option `tasks/validate.zsh` or a registered `validate.zsh` reads | `git add -A && task check`, then `task validate` | the shape evaluates for every machine and profile; validate finds every path it reads |
 | `.github/workflows/ci.yml` | push a branch, open a PR | the same `check`, `lint`, `test` with Docker; on macOS, validate's smoke test passes and lerasium's closure builds |
 
 Aggregates: `task diff` (preview, read-only), `task validate` (installation state),

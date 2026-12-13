@@ -26,6 +26,7 @@ in
     dotfiles.dock.rex = "/Applications/Rex.app";
     dotfiles.links.".config/rex/init.lua" = "apps/rex/init.lua";
     dotfiles.shell.aliases.rex = "apps/rex/aliases.zsh";
+    dotfiles.validate.rex = "apps/rex/validate.zsh";
     system.activationScripts.postActivation.text = ''
       sudo -u ${user} -H defaults write com.superlogical.rex Workspace.customThemes -data "$(/usr/bin/xxd -p ${./custom-themes.json} | tr -d '\n')"
     '';

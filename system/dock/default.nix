@@ -38,6 +38,7 @@ in
   };
 
   config = lib.mkIf cfg.system.dock {
+    dotfiles.validate.dock = "system/dock/validate.zsh";
     system.defaults.dock = {
       orientation = "bottom";
       tilesize = 45;

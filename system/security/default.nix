@@ -6,6 +6,7 @@
   };
 
   config = lib.mkIf config.dotfiles.system.security {
+    dotfiles.validate.security = "system/security/validate.zsh";
     system.defaults.loginwindow.GuestEnabled = false;
     # a ByHost plist: nix-darwin cannot write -currentHost, home-manager can
     home-manager.users.${config.system.primaryUser}.targets.darwin.currentHostDefaults."com.apple.ImageCapture".disableHotPlug =

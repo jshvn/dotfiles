@@ -4,7 +4,9 @@ This directory contains the plumbing. It declares the options that each profile 
 turns these options into nix-darwin and home-manager configuration. A profile does not refer
 to a file here. A profile only sets `dotfiles.*` options.
 
-The comment at the top of each file tells what the file declares.
+The comment at the top of each file tells what the file declares. `default.nix` declares the
+registries that apps and concerns fill: `dotfiles.links`, the links into the checkout, and
+`dotfiles.validate`, the read-backs that `task validate` runs (`tasks/README.md`).
 
 A module does not install. Each formula, cask and App Store app is an app in `apps/`.
 
@@ -14,6 +16,8 @@ The modules enforce these rules. If you break a rule, the evaluation fails.
 - A profile must not list a bundled VS Code extension again. `apps/vscode/default.nix` makes
   this check.
 - `dotfiles.profile` must name a directory in `profiles/`. `default.nix` makes this check.
+- Each `dotfiles.links` source must be in the repo, and each `dotfiles.validate` entry must
+  name a file in the repo. `default.nix` makes these checks.
 
 `modules/negative.test.sh` breaks each rule to prove that the rule works.
 

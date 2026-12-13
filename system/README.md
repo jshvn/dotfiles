@@ -20,8 +20,11 @@ Use the first method that works for a setting:
 3. An activation script. Use a script only when `defaults write` is not the correct tool. For
    example, the display mode needs a CoreGraphics reconfiguration.
 
-A concern's other files go next to its `default.nix`. For example, an `aliases.zsh` or a helper
-script.
+A concern's other files go next to its `default.nix`. For example, an `aliases.zsh`, a helper
+script, or a `validate.zsh`: the read-back of what `task validate` does not read in its own
+sections, with a `validate.test.zsh` beside it. The concern registers it as
+`dotfiles.validate.<concern>` under its `mkIf`, so `task validate` runs it only when the
+concern is on.
 
 nix-darwin has these limits:
 
@@ -35,13 +38,15 @@ nix-darwin has these limits:
 `tasks/validate.zsh` reads each key back from the live system. For a typed group, it uses its
 `DOMAIN` table. This table maps each group to a defaults domain. It reads
 `CustomUserPreferences`, `CustomSystemPreferences` and ByHost keys directly. If you add a typed
-group, add a `DOMAIN` row. If you do not, `task validate` reports a failure. It reads the
-Dock tiles back as paths, in order.
+group, add a `DOMAIN` row. If you do not, `task validate` reports a failure.
 
 ## Add a concern
 
 1. Create `system/<concern>/default.nix`. If the concern has other files, put them next to it.
-2. If the concern has an `aliases.zsh`, register it as `dotfiles.shell.aliases.<concern>`.
+2. If the concern has an `aliases.zsh`, register it as `dotfiles.shell.aliases.<concern>`. If
+   it sets something that `tasks/validate.zsh` does not read back, read it back in a
+   `validate.zsh` and register it as `dotfiles.validate.<concern>` (`tasks/README.md` lists
+   what it can use).
 3. Enter `git add system/<concern>`. `system/default.nix` imports each concern, but the
    evaluation sees only the files that git tracks.
 4. Set `dotfiles.system.<concern>` in each profile. If a profile does not set it, `task check`

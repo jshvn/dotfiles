@@ -6,6 +6,7 @@
   dotfiles.provided.casks = [ "1password" ];
   dotfiles.dock."1password" = "/Applications/1Password.app";
   dotfiles.shell.env."1password" = "apps/1password/env.zsh";
+  dotfiles.validate."1password" = "apps/1password/validate.zsh";
   dotfiles.links.".config/1Password/ssh/agent.toml" =
     "profiles/${config.dotfiles.profile}/agent.toml";
 }

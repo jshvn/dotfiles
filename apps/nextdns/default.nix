@@ -47,6 +47,7 @@ in
         message = "apps.nextdns: enable and profile travel together";
       }
     ];
+    dotfiles.validate.nextdns = lib.mkIf cfg.enable "apps/nextdns/validate.zsh";
     launchd.daemons.nextdns = lib.mkIf cfg.enable {
       serviceConfig = {
         ProgramArguments = [

@@ -95,7 +95,12 @@ What the file system will not tell you:
   lists of records: read `.name`. Reading a renamed option's alias prints a
   `trace: Obsolete option` line, so the shape drops dock's `expose-group-by-app`. `task check` evaluates the
   shape for every machine and profile, and `tasks/validate.zsh` crosses on a path it reads that
-  the shape lacks: a field or a switch validate reads is added in both.
+  the shape lacks: a field validate reads is added in both.
+- `tasks/validate.zsh` reads back what no one owner holds, then sources the `validate.zsh` each
+  app or concern registers in `dotfiles.validate`, inside its own `mkIf`: registering is the
+  switch. A read-back checks a path beyond its registration with `need` first;
+  `tasks/README.md` lists what it can use, and its `validate.test.zsh` runs on
+  `tasks/validate-sandbox.zsh`.
 - Activation runs as root. A step that must run as the user is
   `sudo -u ${config.system.primaryUser} -H ...` with an explicit `PATH` if it needs Homebrew.
   What an activation script runs is copied into the store with its generation (`${./.}`,

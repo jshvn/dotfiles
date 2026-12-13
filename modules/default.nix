@@ -1,7 +1,7 @@
 # What every laptop shares: the one user, the checkout the live-edited files link from, the
-# profile the machine imports, the link registry, Nix's own housekeeping, and the module tree. Nix
-# evaluates the declaration and activates it. Homebrew installs everything but the program a
-# root daemon runs (apps/nextdns/).
+# profile the machine imports, the link and read-back registries, Nix's own housekeeping, and the
+# module tree. Nix evaluates the declaration and activates it. Homebrew installs everything but
+# the program a root daemon runs (apps/nextdns/).
 {
   config,
   lib,
@@ -38,16 +38,27 @@ in
       default = { };
       description = "home-relative link -> path under the checkout; home-manager installs each as an out-of-store symlink and task validate reads each back";
     };
+    validate = lib.mkOption {
+      type = lib.types.attrsOf lib.types.str;
+      default = { };
+      description = "name -> a read-back under the checkout; task validate sources each, after its own sections";
+    };
   };
 
   config = {
-    # home-manager links a source without looking at it, so a path that names no file (a typo,
-    # a file renamed without its registration, a new file not staged yet) would switch into a
-    # dangling link
-    assertions = lib.mapAttrsToList (target: source: {
-      assertion = builtins.pathExists (../. + "/${source}");
-      message = "dotfiles.links: ~/${target} links ${source}, which the repo does not have";
-    }) cfg.links;
+    # home-manager links a source without looking at it, and task validate sources a read-back
+    # the same way, so a link to nothing or a read-back that is not a file (a typo, a file
+    # renamed without its registration, a new file not staged yet, a directory, an empty path)
+    # would switch into a dangling link or a validate that dies on it
+    assertions =
+      lib.mapAttrsToList (target: source: {
+        assertion = builtins.pathExists (../. + "/${source}");
+        message = "dotfiles.links: ~/${target} links ${source}, which the repo does not have";
+      }) cfg.links
+      ++ lib.mapAttrsToList (name: file: {
+        assertion = lib.pathIsRegularFile (../. + "/${file}");
+        message = "dotfiles.validate: ${name} registers ${file}, which is not a file in the repo";
+      }) cfg.validate;
 
     system.primaryUser = user; # activation runs as root; user-scoped defaults apply to this user
     # ponytail: listing the login account in knownUsers is what lets nix-darwin own its shell,

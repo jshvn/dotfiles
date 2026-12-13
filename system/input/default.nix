@@ -25,6 +25,7 @@ in
   };
 
   config = lib.mkIf config.dotfiles.system.input {
+    dotfiles.validate.input = "system/input/validate.zsh";
     system.defaults.NSGlobalDomain."com.apple.swipescrolldirection" = false;
     # Genmoji suggestions while typing
     system.defaults.CustomUserPreferences."com.apple.keyboard.preferences".IsMixmojiSuggestionsEnabled =

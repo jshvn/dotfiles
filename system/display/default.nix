@@ -6,6 +6,7 @@
   };
 
   config = lib.mkIf config.dotfiles.system.display {
+    dotfiles.validate.display = "system/display/validate.zsh";
     # Lock Screen, "Turn display off on battery / on power adapter when inactive": nix-darwin
     # sets the option with systemsetup, and pmset -a below gives every power source the same
     # value; task validate reads each back from pmset
