@@ -1,7 +1,7 @@
 #!/usr/bin/env zsh
 
 # =============================================================================
-# tasks/tests/shell-startup.zsh -- smoke tests for zsh startup files
+# apps/zsh/startup.test.zsh -- smoke tests for zsh startup files
 #
 # Purpose:      Assert the interactive shell actually works: parse-check the
 #               five startup files, verify a login

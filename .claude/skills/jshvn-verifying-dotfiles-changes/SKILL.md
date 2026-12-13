@@ -16,7 +16,7 @@ Run the narrowest check that can fail, then the relevant aggregate. `git add -A`
 | Shell files (`apps/zsh/`, an `aliases.zsh`, an `env.zsh`) | `task lint && task test && exec zsh -l` | parse-check, the live login shell loads (only a login shell reads `env.d`), the plugin markers hold |
 | `system/<concern>/` | `task install && task validate` | every defaults key reads back (log out and in for the domains that need it) |
 | `apps.claude-code.{profile,ref}` | `task install && task validate` | the checkout is at the ref, the ai repo's own validate passes |
-| `Taskfile.yml`, `tasks/*.zsh`, `tasks/tests/*` | `task lint && task test` | the rules and the smoke tests |
+| `Taskfile.yml`, `tasks/*.zsh`, any `*.test.zsh` | `task lint && task test` | the rules and the smoke tests |
 | `tasks/shape.nix`, or an option `tasks/validate.zsh` reads | `git add -A && task check`, then `task validate` | the shape evaluates for every machine and profile; validate finds every path it reads |
 | `.github/workflows/ci.yml` | push a branch, open a PR | the same `check`, `lint`, `test` with Docker; on macOS, validate's smoke test passes and lerasium's closure builds |
 
@@ -48,8 +48,8 @@ ignored). The repo tree holds source only.
 ## The one-check rule here
 
 The rule itself is `jshvn-one-check-rule`. In this repo the check is a probe in
-`tasks/tests/negative.sh` (a declaration rule, proven by breaking it) or a smoke test under
-`tasks/tests/`, which `task test` runs.
+`modules/negative.test.sh` (a declaration rule, proven by breaking it) or a
+`<script>.test.zsh` beside the script it tests, which `task test` runs.
 
 Interactive convenience functions (`apps/zsh/functions/*.zsh`, any `aliases.zsh`) are exempt,
 even when they contain parsing or formatting logic: `task lint` parse-checks them, and running

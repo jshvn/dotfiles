@@ -1,7 +1,7 @@
 #!/usr/bin/env zsh
 
 # =============================================================================
-# tasks/tests/vscode-vsix.zsh -- smoke tests for apps/vscode/vsix.zsh
+# apps/vscode/vsix.test.zsh -- smoke tests for apps/vscode/vsix.zsh
 #
 # Purpose:      Against a throwaway bare remote committing title-buttons.vsix
 #               and a fake `code` that records installs: an extension not

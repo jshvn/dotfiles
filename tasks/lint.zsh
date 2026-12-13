@@ -76,10 +76,10 @@ else
 fi
 
 info "scripts set -euo pipefail"
-# a script is every .zsh that is run, not sourced: sourced are apps/zsh/, the aliases and env
+# a script is every .zsh that is run, not sourced: sourced are apps/zsh/ (but not its tests), the aliases and env
 # files the startup files source, and tasks/messages.zsh
 for f in $zsh_files; do
-  [[ "$f" == $ROOT/apps/zsh/* || ${f:t} == (aliases|env|messages).zsh ]] && continue
+  [[ ${f:t} != *.test.zsh && ( "$f" == $ROOT/apps/zsh/* || ${f:t} == (aliases|env|messages).zsh ) ]] && continue
   if ! head -40 "$f" | ggrep -qE '^set -euo pipefail$'; then
     cross "${f#$ROOT/}: script without set -euo pipefail"
     failed=1

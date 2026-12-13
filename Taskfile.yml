@@ -88,7 +88,7 @@ tasks:
         group checks 'tests the files in this repo; the Nix steps run in a Linux container via {{.ENGINE}}'
         row 'task check' 'Evaluate every machine and profile, and the shape the read tasks consume, as CI does' 'git add -A first: the flake sees only tracked or staged files'
         row 'task lint' 'Parse checks, set -euo, banners, the lines no source may hold, this menu; nix fmt --ci' 'those lines: a Homebrew prefix, an XDG path, path as a variable, an emoji, an AI attribution'
-        row 'task test' 'Every smoke test in tasks/tests/ and the negative evaluations' 'shell-startup, its {{.COLD_START_BUDGET}} ms cold-start budget and validate run only on a Mac'
+        row 'task test' 'Every <script>.test.zsh git lists and the negative evaluations' 'apps/zsh/startup.test.zsh, its {{.COLD_START_BUDGET}} ms cold-start budget and validate run only on a Mac'
         row 'task fmt' 'Format every .nix file in place'
 
         group write 'changes this Mac'
@@ -177,16 +177,16 @@ tasks:
       - '{{.CONTAINER}} sh -c "{{.PRELUDE}} && nix fmt --no-write-lock-file"'
 
   test:
-    desc: 'Every smoke test in tasks/tests/ (the scanners, the install helpers, lint, the checkouts, who gets the agent keys; on a Mac, the live shell and its cold-start budget, and validate against fakes) and the negative evaluations'
+    desc: 'Every <script>.test.zsh that git lists, beside the script it tests (the scanners, the install helpers, lint, the checkouts, who gets the agent keys; on a Mac, the live shell and its cold-start budget, and validate against fakes) and the negative evaluations'
     vars:
-      # every test there is, so a new file runs without a line here; one that needs a Mac
-      # skips itself elsewhere
+      # every test git lists (tracked, or new and not ignored), so a new file runs without a
+      # line here; one that needs a Mac skips itself elsewhere
       TESTS:
-        sh: cd '{{.ROOT_DIR}}/tasks/tests' && echo *.zsh
+        sh: cd '{{.ROOT_DIR}}' && git ls-files --cached --others --exclude-standard '*.test.zsh'
     cmds:
       - for: { var: TESTS }
-        cmd: DOTFILEDIR='{{.ROOT_DIR}}' COLD_START_BUDGET={{.COLD_START_BUDGET}} zsh '{{.ROOT_DIR}}/tasks/tests/{{.ITEM}}'
-      - '{{.CONTAINER}} sh -c "{{.PRELUDE}} && SRC=/work bash tasks/tests/negative.sh"'
+        cmd: DOTFILEDIR='{{.ROOT_DIR}}' COLD_START_BUDGET={{.COLD_START_BUDGET}} zsh '{{.ROOT_DIR}}/{{.ITEM}}'
+      - '{{.CONTAINER}} sh -c "{{.PRELUDE}} && SRC=/work bash modules/negative.test.sh"'
 
   # Every public task has a desc and a menu row, and every row names a task. default and
   # help are the menu itself. Needs task and jq wherever lint runs.

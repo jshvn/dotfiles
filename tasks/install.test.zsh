@@ -1,7 +1,7 @@
 #!/usr/bin/env zsh
 
 # =============================================================================
-# tasks/tests/install-checkout.zsh -- smoke test for the clone guard in tasks/install.zsh
+# tasks/install.test.zsh -- smoke test for the clone guard in tasks/install.zsh
 #
 # Purpose:      Asserts that tasks/install.zsh stops before the build when it
 #               runs from a clone other than dotfiles.checkout, and reaches
