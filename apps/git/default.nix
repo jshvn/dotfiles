@@ -33,6 +33,7 @@ in
     "git"
     "git-delta"
   ];
+  dotfiles.validate.git = "apps/git/validate.zsh";
   dotfiles.links = {
     ".config/git/config" = "apps/git/config";
     ".config/git/ignore" = "apps/git/ignore";

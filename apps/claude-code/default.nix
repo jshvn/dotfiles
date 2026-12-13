@@ -42,6 +42,7 @@ in
     ];
     dotfiles.provided.casks = lib.mkIf cfg.enable [ "claude-code" ];
     dotfiles.shell.aliases.claude-code = lib.mkIf cfg.enable "apps/claude-code/aliases.zsh";
+    dotfiles.validate.claude-code = lib.mkIf cfg.enable "apps/claude-code/validate.zsh";
     # checkout.zsh and the two tasks/ scripts it uses come into the store by path. The chain warns
     # instead of aborting the switch (offline, an unknown ref, the ai repo's install failing);
     # task validate reads the checkout and the ai repo's state back.

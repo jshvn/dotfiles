@@ -8,6 +8,7 @@ in
 {
   dotfiles.provided.formulae = [ "openssh" ];
   dotfiles.shell.aliases.ssh = "apps/ssh/aliases.zsh";
+  dotfiles.validate.ssh = "apps/ssh/validate.zsh";
   dotfiles.links = {
     ".ssh/config" = "apps/ssh/config";
     ".ssh/cloudflared.zsh" = "apps/ssh/cloudflared.zsh";

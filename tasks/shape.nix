@@ -2,7 +2,8 @@
 # `nix eval --json .#lib.shape.<machine>`, piped to jq or to a script beside this file. flake.nix
 # also applies it to every machine and every profile inside `nix flake check`, so an option read
 # here that is renamed fails `task check`, not a task on a Mac. tasks/validate.zsh lists every
-# path it reads and crosses on one that is missing.
+# path its own sections read, a registered read-back checks any other it reads with need, and
+# each crosses on one that is missing.
 c:
 let
   u = c.system.primaryUser;

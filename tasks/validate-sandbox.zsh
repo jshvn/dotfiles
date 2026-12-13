@@ -61,15 +61,9 @@ esac'
 # back writes its own.
 for cmd in brew dscl scutil networksetup; do fake "$cmd" 'exit 0'; done
 
-# the base declaration: every path the contract reads, every switch off, no read-back registered
+# the base declaration: every path the contract reads, no read-back registered
 base=$(jq -n --arg checkout "$checkout" '{
-  dotfiles: {
-    checkout: $checkout, profile: "none", links: {}, validate: {},
-    apps: {
-      "claude-code": {enable: false}, "lumo-code": {enable: false}, firefox: {enable: false},
-      nextdns: {enable: false}, raycast: {enable: false, freeCmdSpace: false}, rex: {enable: false},
-      terminal: {enable: false}},
-    system: {display: false, input: false, security: false}},
+  dotfiles: {checkout: $checkout, profile: "none", links: {}, validate: {}},
   names: {ComputerName: "smoke", HostName: "smoke", LocalHostName: "smoke"},
   dns: [], services: [], etc: [], homeText: {},
   zshenv: "", loginShell: "/bin/zsh", nixPackage: "/nix/store/smoke-nix-0", currentHost: {},

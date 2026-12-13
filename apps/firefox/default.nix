@@ -21,6 +21,7 @@
     dotfiles.dock.firefox = "/Applications/Firefox.app";
     dotfiles.shell.env.firefox = "apps/firefox/env.zsh";
     dotfiles.shell.aliases.firefox = "apps/firefox/aliases.zsh";
+    dotfiles.validate.firefox = "apps/firefox/validate.zsh";
     system.defaults.CustomUserPreferences."org.mozilla.firefox" = {
       EnterprisePoliciesEnabled = true;
       Preferences =

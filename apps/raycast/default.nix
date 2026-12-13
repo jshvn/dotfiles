@@ -30,6 +30,8 @@ in
 
   config = lib.mkIf cfg.enable {
     dotfiles.provided.casks = [ "raycast" ];
+    # its read-back reads hotkey 64 alone, so it runs only while that is declared off
+    dotfiles.validate.raycast = lib.mkIf cfg.freeCmdSpace "apps/raycast/validate.zsh";
     # ponytail: -dict-add rather than CustomUserPreferences, which would replace the whole
     # 22-entry hotkey table with this one entry. activateSettings reloads it without a logout.
     system.activationScripts.postActivation.text = lib.mkIf cfg.freeCmdSpace ''

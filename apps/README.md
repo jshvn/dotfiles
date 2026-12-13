@@ -8,6 +8,11 @@ all the parts of that app:
 - The shell integration. The switch links `aliases.zsh` into `aliases.d/` and `env.zsh` into
   `env.d/`. The switch does this only when the app is on.
 - The system settings that only this app uses.
+- The read-back. `validate.zsh` reads the state of the app back from the live system.
+  `default.nix` registers it as `dotfiles.validate.<name>`, so `task validate` runs it only
+  when the app is on.
+- The tests. A script can have a `<script>.test.zsh` beside it, and `validate.zsh` can have
+  `validate.test.zsh`. `task test` runs each one.
 
 An app that has only an install has a directory too. That directory contains only
 `default.nix`. Only the files in `apps/` name a formula, a cask or an App Store app. A profile
@@ -33,6 +38,9 @@ or false.
   That is the gate.
 - A function that exists for one tool is in the `aliases.zsh` of that tool. A function that
   belongs to the shell itself is in `zsh/functions/`.
+- A `validate.zsh` has the three-label banner and no `set -euo pipefail`. `task validate`
+  sources it, and `tasks/README.md` lists what it can use. `task lint` fails a `validate.zsh`,
+  `aliases.zsh` or `env.zsh` that `default.nix` does not name.
 - A formula that only the files of one app call is installed by that app. For example,
   `whois/` installs rdap, libpsl and coreutils, because only its function calls them.
 - A program that a root daemon runs comes from nixpkgs, not from Homebrew. The account of Josh
@@ -51,8 +59,12 @@ or false.
      integration.
    - `dotfiles.dock.<name>` for the path of the `.app` bundle, if a profile can put the app in
      the Dock.
-3. Put the configuration files and `aliases.zsh` in the same directory. A script there can have
-   a `<script>.test.zsh` beside it; `task test` runs it.
+   - `dotfiles.validate.<name>` for `validate.zsh`, if the app has state that `task validate`
+     must read back.
+3. Put the configuration files, `aliases.zsh` and `validate.zsh` in the same directory. A script
+   there can have a `<script>.test.zsh` beside it; `task test` runs it. A `validate.zsh` can
+   have a `validate.test.zsh`, which runs it against fakes in the shared sandbox
+   (`tasks/README.md`).
 4. Enter `git add apps/<name>`. `apps/default.nix` imports each directory, but the evaluation
    sees only the files that git tracks.
 5. Set `dotfiles.apps.<name>.enable` in each profile. If a profile does not set it,
