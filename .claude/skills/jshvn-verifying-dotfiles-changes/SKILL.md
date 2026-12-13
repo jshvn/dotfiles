@@ -14,7 +14,7 @@ Run the narrowest check that can fail, then the relevant aggregate. `git add -A`
 | What an app installs (`provided.*`), or an app switched on or off in a profile | `task diff`, then `task install && task audit`; after a removal, Josh runs `task prune` | the preview is what you expected; brew bundle converges; nothing undeclared remains |
 | `dotfiles.links`, `shell.aliases`, `shell.env` | `task diff`, then `task install && task validate && task audit` | the closure diff lists the intended links; each resolves into the checkout; no orphans |
 | Shell files (`apps/zsh/`, an `aliases.zsh`, an `env.zsh`) | `task lint && task test && exec zsh -l` | parse-check, the live login shell loads (only a login shell reads `env.d`), the plugin markers hold |
-| `system/<concern>.nix` | `task install && task validate` | every defaults key reads back (log out and in for the domains that need it) |
+| `system/<concern>/` | `task install && task validate` | every defaults key reads back (log out and in for the domains that need it) |
 | `apps.claude-code.{profile,ref}` | `task install && task validate` | the checkout is at the ref, the ai repo's own validate passes |
 | `Taskfile.yml`, `tasks/*.zsh`, `tasks/tests/*` | `task lint && task test` | the rules and the smoke tests |
 | `tasks/shape.nix`, or an option `tasks/validate.zsh` reads | `git add -A && task check`, then `task validate` | the shape evaluates for every machine and profile; validate finds every path it reads |

@@ -40,7 +40,7 @@ back the ones macOS reports: the screen lock, the default browser, `lumo` and th
   because one overrides the NextDNS proxy while the VPN is off.
 - Proton's installer has put `lumo` in `~/.local/bin` (`apps/lumo-code/`).
 - The screen locks at once: `sysadminctl -screenLock immediate -password -`
-  (`system/security.nix`).
+  (`system/security/`).
 - Firefox is the default web browser: `BROWSER` is `open` (`apps/firefox/`), which hands a URL
   to whichever browser that is.
 - The Mac has its two agent keys, which every agent on it signs and logs in with. The handles

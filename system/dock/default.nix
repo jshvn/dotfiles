@@ -28,7 +28,7 @@ in
   # the one non-bool under system: the app list is a profile's choice, the rest of the Dock is not
   options.dotfiles.system.dockApps = lib.mkOption {
     type = lib.types.nullOr (lib.types.listOf lib.types.str);
-    description = "the Dock's apps by name, left to right: an app in apps/ that is on, or one of Apple's own (system/dock.nix); null leaves them alone";
+    description = "the Dock's apps by name, left to right: an app in apps/ that is on, or one of Apple's own (system/dock/); null leaves them alone";
   };
 
   options.dotfiles.dock = lib.mkOption {
