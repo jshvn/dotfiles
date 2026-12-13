@@ -47,17 +47,17 @@ in
 
   config = {
     # home-manager links a source without looking at it, and task validate sources a read-back
-    # the same way, so a path that names no file (a typo, a file renamed without its
-    # registration, a new file not staged yet) would switch into a dangling link or a validate
-    # that dies on it
+    # the same way, so a link to nothing or a read-back that is not a file (a typo, a file
+    # renamed without its registration, a new file not staged yet, a directory, an empty path)
+    # would switch into a dangling link or a validate that dies on it
     assertions =
       lib.mapAttrsToList (target: source: {
         assertion = builtins.pathExists (../. + "/${source}");
         message = "dotfiles.links: ~/${target} links ${source}, which the repo does not have";
       }) cfg.links
       ++ lib.mapAttrsToList (name: file: {
-        assertion = builtins.pathExists (../. + "/${file}");
-        message = "dotfiles.validate: ${name} registers ${file}, which the repo does not have";
+        assertion = lib.pathIsRegularFile (../. + "/${file}");
+        message = "dotfiles.validate: ${name} registers ${file}, which is not a file in the repo";
       }) cfg.validate;
 
     system.primaryUser = user; # activation runs as root; user-scoped defaults apply to this user

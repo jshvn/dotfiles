@@ -6,9 +6,9 @@
 #               in the Dock switched off, a bundled VS Code extension listed
 #               again, a profile naming no profiles/ directory), profiles/personal/key.pub one way (no email
 #               comment, so no allowed_signers principal), machines/lerasium.pub one way (a line
-#               without its key type, so no agent signer) and apps/bat/default.nix two ways
-#               (a link whose source the repo does not have, a read-back registered
-#               without its file), and require each
+#               without its key type, so no agent signer) and apps/bat/default.nix three
+#               ways (a link whose source the repo does not have, a read-back registered
+#               without its file, a read-back registered as a directory), and require each
 #               evaluation of the lerasium machine to fail with the expected message. Runs
 #               inside the nix image (`task test`), with the repo at $SRC.
 # Depends on:   nix (flakes); bash; SRC env var (default /work).
@@ -47,6 +47,7 @@ probe unknown-profile 'profile = "personal";' 'profile = "nobody";' "dotfiles.pr
 probe key-without-email ' josh@vaughen.net' '' 'key.pub: expected "<type> <key> <email>"' profiles/personal/key.pub
 probe agent-key-malformed 'sk-ecdsa-sha2-nistp256@openssh.com ' '' 'machines/lerasium.pub: expected "<type> <key>" on each line' machines/lerasium.pub
 probe link-source-missing '"apps/bat/config"' '"apps/bat/confg"' 'links apps/bat/confg, which the repo does not have' apps/bat/default.nix
-probe fragment-missing 'dotfiles.provided.formulae = [ "bat" ];' 'dotfiles.provided.formulae = [ "bat" ]; dotfiles.validate.bat = "apps/bat/validate.zsh";' 'dotfiles.validate: bat registers apps/bat/validate.zsh, which the repo does not have' apps/bat/default.nix
+probe fragment-missing 'dotfiles.provided.formulae = [ "bat" ];' 'dotfiles.provided.formulae = [ "bat" ]; dotfiles.validate.bat = "apps/bat/validate.zsh";' 'dotfiles.validate: bat registers apps/bat/validate.zsh, which is not a file in the repo' apps/bat/default.nix
+probe fragment-directory 'dotfiles.provided.formulae = [ "bat" ];' 'dotfiles.provided.formulae = [ "bat" ]; dotfiles.validate.bat = "apps/bat";' 'dotfiles.validate: bat registers apps/bat, which is not a file in the repo' apps/bat/default.nix
 
 exit $failed

@@ -8,7 +8,8 @@
 #               .zsh parses (zsh -n) and every .sh parses (bash -n); every
 #               .zsh that is run, not sourced, sets -euo pipefail; every
 #               validate.zsh, aliases.zsh and env.zsh in apps/<x>/ or
-#               system/<x>/ is named in <x>/default.nix; every .zsh
+#               system/<x>/ is named in apps/<x>/default.nix or
+#               system/<x>/default.nix, beside it; every .zsh
 #               carries the Purpose / Depends on / Side effects banner; every
 #               .swift typechecks, on a Mac. Then the lines no
 #               source may hold, each with the `# lint-allow: <tag>` that lets

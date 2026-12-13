@@ -8,10 +8,14 @@
 #               fakes first on PATH: defaults, which answers from files in the
 #               sandbox, and quiet ones for what the shared sections of
 #               tasks/validate.zsh ask the Mac (brew, dscl, scutil,
-#               networksetup), so a run is fast and reads nothing real. A test
-#               writes its data and the fakes its owner reads, then runs the
-#               real validate on the base declaration with a jq filter applied:
-#               fake, declaration, validate, expect, finish.
+#               networksetup). Each run has HOME, the XDG directories and
+#               ZDOTDIR in the sandbox, so it is fast and reads neither the
+#               caller's files nor the Mac's settings; what validate names by
+#               absolute path (/etc, the Nix profile, /Applications, the
+#               firewall) stays real and is only read. A test writes its data
+#               and the fakes its owner reads, then runs the real validate on
+#               the base declaration with a jq filter applied: fake,
+#               declaration, validate, expect, finish.
 # Depends on:   DOTFILEDIR env var (exported by Taskfile.yml); macOS (validate
 #               reads PlistBuddy); tasks/validate.zsh; tasks/messages.zsh; jq.
 # Side effects: creates a sandbox under mktemp -d, removed via trap; puts its
@@ -75,13 +79,15 @@ base=$(jq -n --arg checkout "$checkout" '{
 # declaration [FILTER]: the base declaration with the jq FILTER applied
 declaration() { jq "${1:-.}" <<< "$base"; }
 
-# validate DECLARATION [VAR=VALUE...]: run the real validate on it, in the sandbox home unless a
-# VAR names another; its output, stdout and stderr, is $out
+# validate DECLARATION [VAR=VALUE...]: run the real validate on it, with HOME, the XDG
+# directories and ZDOTDIR in the sandbox home unless a VAR names another; its output, stdout and
+# stderr, is $out
 validate() {
   local declaration=$1
   shift
-  out=$(env HOME="$home" DOTFILES_STATE="$state" "$@" \
-    zsh "$DOTFILEDIR/tasks/validate.zsh" <<< "$declaration" 2>&1) || true
+  out=$(env HOME="$home" XDG_CONFIG_HOME="$home/.config" XDG_DATA_HOME="$home/.local/share" \
+    XDG_STATE_HOME="$home/.local/state" XDG_CACHE_HOME="$home/.cache" ZDOTDIR="$home/.config/zsh" \
+    DOTFILES_STATE="$state" "$@" zsh "$DOTFILEDIR/tasks/validate.zsh" <<< "$declaration" 2>&1) || true
 }
 
 # expect NAME PATTERN [absent]: the pattern is in validate's output, or with absent, is not
