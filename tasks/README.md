@@ -27,8 +27,8 @@ rules on purpose and runs in the image. `apps/zsh/startup.test.zsh` also measure
 cold start; the limit is 500 ms.
 
 `validate.zsh` and `audit.zsh` read the evaluation on stdin. They refuse an empty input.
-`validate.zsh` also refuses an input that does not have a path that it reads. They
-do not change the system. Their only side effects are temporary files, which they remove.
+`validate.zsh` also refuses an input that lacks a path its own sections read; a read-back
+that finds its path missing crosses, and the run goes on. They do not change the system. Their only side effects are temporary files, which they remove.
 
 Pipeline logic in this directory must have a test beside it. Interactive functions and
 aliases do not get tests.
@@ -47,9 +47,12 @@ nothing else:
 - the variables `$declared`, `$ROOT`, `$CHECKOUT`, `$PROFILE`, `$PROFILE_DIR` and `$STATE`
 
 A read-back runs under the `set -e` of `validate.zsh`, so it guards each command that can
-fail. When it reads a path of the evaluation that the contract does not check, it checks that
-path first: `need .displaySleep number || return 0` crosses in the words of the contract and
-ends the read-back.
+fail. It ends on a command that succeeds, leaves early with `return` and never `exit`, sets no
+trap, and assigns none of the names above: a read-back whose last command fails ends
+`task validate` there, with no cross, and the read-backs after it never run. When it reads a
+path of the evaluation that the contract does not check, it checks that path first:
+`need .displaySleep number || return 0` crosses in the words of the contract and ends the
+read-back.
 
 `validate-sandbox.zsh` is the shared part of each `validate.test.zsh`. On a Mac it makes a
 sandbox home, checkout and state, puts fakes first on `PATH` and gives the real `validate.zsh`

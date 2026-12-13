@@ -79,9 +79,9 @@ else
 fi
 
 info "scripts set -euo pipefail"
-# a script is every .zsh that is run, not sourced: sourced are apps/zsh/ (but not its tests), the aliases and env
-# files the startup files source, an owner's validate.zsh and the sandbox the validate tests
-# share, and tasks/messages.zsh
+# a script is every .zsh that is run, not sourced: sourced are apps/zsh/ (but not its tests),
+# the aliases and env files the startup files source, an owner's validate.zsh and the sandbox
+# the validate tests share, and tasks/messages.zsh
 for f in $zsh_files; do
   [[ ${f:t} != *.test.zsh && ( "$f" == $ROOT/apps/zsh/* || ${f:t} == (aliases|env|messages).zsh
      || ( ${f:t} == validate.zsh && ${f:h:h} == $ROOT/(apps|system) )

@@ -24,8 +24,7 @@ A concern's other files go next to its `default.nix`. For example, an `aliases.z
 script, or a `validate.zsh`: the read-back of what `task validate` does not read in its own
 sections, with a `validate.test.zsh` beside it. The concern registers it as
 `dotfiles.validate.<concern>` under its `mkIf`, so `task validate` runs it only when the
-concern is on. `dock/` reads back the Dock's tiles, `display/` the display mode and sleep,
-`input/` the hotkeys, and `security/` the firewall and the screen lock.
+concern is on.
 
 nix-darwin has these limits:
 

@@ -85,8 +85,8 @@ need() {
   return 1
 }
 
-# hotkey_off KEY LABEL: symbolic hotkey KEY is off. The hotkeys are written with -dict-add
-# (apps/raycast/, system/input/) and exported on the first call, then read per entry. Only the
+# hotkey_off KEY LABEL: symbolic hotkey KEY is off. An owner that turns a hotkey off writes it
+# with -dict-add; the table is exported on the first call, then read per entry. Only the
 # bool false counts: PlistBuddy prints a string "0" as 0, and macOS keeps a string-typed hotkey on
 hotkeys=""
 hotkey_off() {
