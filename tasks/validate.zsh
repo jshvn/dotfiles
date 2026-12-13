@@ -7,19 +7,19 @@
 #               evaluated declaration (JSON on stdin, tasks/shape.nix through
 #               `task validate`) and verifies, domain by domain, that the
 #               machine matches it. Its own sections read back what no one
-#               owner does: shell plumbing and every /etc file the switch
-#               links, the Mac's names and DNS servers, every link and
-#               generated home file and that aliases.d and env.d hold nothing
-#               else, that a profile directory holds only its own files, every
-#               Homebrew package and cask artifact, and every macOS default
-#               (the DOMAIN table, dictionaries and lists, ByHost keys). Then
-#               it sources every read-back an owner registers
-#               (dotfiles.validate), each under its name, with the functions
-#               and variables tasks/README.md lists. A path it reads that the
-#               declaration lacks is a cross before anything is read back.
-#               One check/cross line per item; exits 1 on any drift.
-# Depends on:   jq; git; brew; defaults; dscl; PlistBuddy; plutil; scutil;
-#               networksetup; tasks/messages.zsh; the read-backs
+#               owner does: the Mac's names, every /etc file the switch links,
+#               Nix's default profile and the machine state file, every link
+#               and generated home file and that aliases.d and env.d hold
+#               nothing else, that a profile directory holds only its own
+#               files, every Homebrew package and cask artifact, and every
+#               macOS default (the DOMAIN table, dictionaries and lists,
+#               ByHost keys). Then it sources every read-back an owner
+#               registers (dotfiles.validate), each under its name, with the
+#               functions and variables tasks/README.md lists. A path it reads
+#               that the declaration lacks is a cross before anything is read
+#               back. One check/cross line per item; exits 1 on any drift.
+# Depends on:   jq; git; brew; defaults; PlistBuddy; plutil; scutil;
+#               tasks/messages.zsh; the read-backs
 #               dotfiles.validate registers; DOTFILES_STATE env var (the
 #               Taskfile's STATE); MACHINE env var (the selected machine name,
 #               optional).
@@ -52,9 +52,8 @@ typeset -r NEED='def need(f; $want):
 broken=$(jq -r "$NEED"'
   need(.dotfiles.checkout; "string"), need(.dotfiles.profile; "string"),
   need(.dotfiles.links; "object"), need(.dotfiles.validate; "object"),
-  need(.homeText; "object"), need(.etc; "array"),
-  need(.zshenv; "string"), need(.loginShell; "string"), need(.nixPackage; "string"),
-  need(.names; "object"), need(.dns; "array"), need(.services; "array"),
+  need(.homeText; "object"), need(.etc; "array"), need(.nixPackage; "string"),
+  need(.names; "object"),
   need(.brewfile; "string"), need(.casks; "array"),
   need(.defaults; "object"), need(.defaults.dock; "object"),
   need(.defaults.CustomUserPreferences; "object"),
@@ -103,30 +102,13 @@ hotkey_off() {
   fi
 }
 
-# --- shell plumbing ----------------------------------------------------------
-info "shell"
-for dir in "${XDG_CONFIG_HOME:-$HOME/.config}" "${XDG_DATA_HOME:-$HOME/.local/share}" \
-           "${XDG_STATE_HOME:-$HOME/.local/state}" "${XDG_CACHE_HOME:-$HOME/.cache}" \
-           "${ZDOTDIR:-$HOME/.config/zsh}"; do
-  if [[ -d "$dir" ]]; then check "dir $dir"; else fail "dir $dir missing"; fi
+# --- the machine: its names, the /etc links, Nix's default profile, the state file ---
+info "machine"
+for name in ComputerName HostName LocalHostName; do
+  want=$(j ".names.$name")
+  have=$(scutil --get "$name" 2>/dev/null || echo "<unset>")
+  if [[ "$have" == "$want" ]]; then check "$name = $want"; else fail "$name: expected '$want', got '$have'"; fi
 done
-if [[ -f /etc/zshenv && "$(</etc/zshenv)" == "$(j .zshenv)" ]]; then
-  check "/etc/zshenv matches environment.etc.zshenv"
-else
-  fail "/etc/zshenv differs from environment.etc.zshenv (nix-darwin writes it on the switch)"
-fi
-login_shell=$(j .loginShell)
-have_shell=$(dscl . -read "/Users/$USER" UserShell 2>/dev/null | awk '{ print $2 }')
-if [[ "$have_shell" == "$login_shell" && -x "$login_shell" ]]; then
-  check "login shell $login_shell"
-else
-  fail "login shell: expected $login_shell, got ${have_shell:-<unset>}"
-fi
-if grep -qxF "$login_shell" /etc/shells 2>/dev/null; then
-  check "/etc/shells lists $login_shell"
-else
-  fail "/etc/shells does not list $login_shell"
-fi
 # every /etc file the declaration writes is nix-darwin's link into the running generation
 for etc in ${(f)"$(j '.etc[]')"}; do
   if [[ "$(readlink "/etc/$etc" 2>/dev/null)" == "/etc/static/$etc" ]]; then
@@ -149,31 +131,6 @@ if [[ -r "$STATE/machine" ]]; then
   fi
 else
   fail "machine state file missing (task setup -- <name>)"
-fi
-
-# --- the names macOS keeps, and the DNS servers of each network service ---------
-info "network"
-for name in ComputerName HostName LocalHostName; do
-  want=$(j ".names.$name")
-  have=$(scutil --get "$name" 2>/dev/null || echo "<unset>")
-  if [[ "$have" == "$want" ]]; then check "$name = $want"; else fail "$name: expected '$want', got '$have'"; fi
-done
-dns=(${(f)"$(j '.dns[]')"})
-if (( ${#dns} )); then
-  have_services=$(networksetup -listallnetworkservices 2>/dev/null || true)
-  found=0
-  for service in ${(f)"$(j '.services[]')"}; do
-    # a service this Mac lacks (no such adapter) is not drift: the switch skips it too
-    grep -qxF -- "$service" <<< "$have_services" || continue
-    found=1
-    servers=(${(f)"$(networksetup -getdnsservers "$service" 2>/dev/null || true)"})
-    if [[ "${servers[*]}" == "${dns[*]}" ]]; then
-      check "dns: $service asks ${dns[*]}"
-    else
-      fail "dns: $service asks ${servers[*]:-nothing}, expected ${dns[*]} (task install sets it)"
-    fi
-  done
-  (( found )) || fail "dns: this Mac has none of the declared network services ($(j '.services | join(", ")'))"
 fi
 
 # --- links: every registered link resolves to its source in the checkout -----

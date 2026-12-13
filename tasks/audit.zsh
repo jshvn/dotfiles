@@ -75,8 +75,11 @@ fi
 
 # --- symlinks into the checkout that nothing registers -----------------------
 info "orphan links"
+# the scan roots: XDG_CONFIG_HOME (ZDOTDIR lies under it), the state directory, and each other
+# home directory a registered link's first component names
+tops=(${(f)"$(j '[.dotfiles.links | keys[] | split("/")[0] | select(. != ".config" and . != ".local")] | unique[]')"})
 orphans=$(j '.dotfiles.links | keys[]' | sed "s|^|$HOME/|" | zsh "$HERE/audit-links.zsh" "$CHECKOUT" \
-  "${XDG_CONFIG_HOME:-$HOME/.config}" "${ZDOTDIR:-$HOME/.config/zsh}" "$DOTFILES_STATE" "$HOME/.ssh")
+  "${XDG_CONFIG_HOME:-$HOME/.config}" "$DOTFILES_STATE" "$HOME/"${^tops})
 if [[ -z "$orphans" ]]; then
   check "no orphan links into the checkout"
 else

@@ -31,12 +31,6 @@ in
     description = "the Dock's apps by name, left to right: an app in apps/ that is on, or one of Apple's own (system/dock/); null leaves them alone";
   };
 
-  options.dotfiles.dock = lib.mkOption {
-    type = lib.types.attrsOf lib.types.str;
-    default = { };
-    description = "name -> .app bundle: what dockApps may name; an app registers its own, under its directory name";
-  };
-
   config = lib.mkIf cfg.system.dock {
     dotfiles.validate.dock = "system/dock/validate.zsh";
     system.defaults.dock = {

@@ -6,7 +6,8 @@ is a bool with no default. The file declares its configuration under
 `config = lib.mkIf config.dotfiles.system.<concern> { ... }`. A profile sets each concern to
 true or false. The one exception is `dockApps` in `dock/`. It is a list of app names that
 each profile sets. `dock/` gets the bundle of each name from `dotfiles.dock`, where each app
-in `apps/` registers its own, and from its list of the Apple apps.
+in `apps/` registers its own (`modules/default.nix` declares it), and from its list of the
+Apple apps.
 
 The `description` of the option in each file tells what the concern sets.
 

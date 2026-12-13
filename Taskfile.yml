@@ -19,7 +19,6 @@ vars:
   MACHINES:
     sh: for f in '{{.ROOT_DIR}}/machines'/*.nix; do b=${f##*/}; printf '%s ' "${b%.nix}"; done
   REBUILD: /run/current-system/sw/bin/darwin-rebuild
-  COLD_START_BUDGET: 500
   # the official installer's profile, called by path: a Taskfile env cannot override the caller's PATH
   NIX: /nix/var/nix/profiles/default/bin/nix
   # Apple container when its daemon is up, else Docker; ENGINE=docker reproduces a CI run
@@ -88,12 +87,12 @@ tasks:
         group checks 'tests the files in this repo; the Nix steps run in a Linux container via {{.ENGINE}}'
         row 'task check' 'Evaluate every machine and profile, and the shape the read tasks consume, as CI does' 'git add -A first: the flake sees only tracked or staged files'
         row 'task lint' 'Parse checks, set -euo, banners, the lines no source may hold, this menu; nix fmt --ci' 'those lines: a Homebrew prefix, an XDG path, path as a variable, an emoji, an AI attribution'
-        row 'task test' 'Every <script>.test.zsh git lists and the negative evaluations' 'apps/zsh/startup.test.zsh, its {{.COLD_START_BUDGET}} ms cold-start budget and validate run only on a Mac'
+        row 'task test' 'Every <script>.test.zsh git lists and the negative evaluations' 'apps/zsh/startup.test.zsh, its cold-start budget and validate run only on a Mac'
         row 'task fmt' 'Format every .nix file in place'
 
         group write 'changes this Mac'
         row 'task setup -- <name>' 'Select the machine'
-        row 'task install' 'Fast-forward, build and switch, refresh plugins; never uninstalls' 'sudo prompts; ends with what task prune would remove and each stale pin'
+        row 'task install' 'Fast-forward, build and switch; never uninstalls' 'sudo prompts; ends with what task prune would remove and each stale pin'
         row 'task prune' 'Uninstall every package the declaration no longer lists; brew asks y/n' 'not only brew: App Store apps, VS Code extensions, go/cargo/uv/npm/krew tools'
         row 'task rollback' 'Activate the previous generation' 'sudo prompts'
 
@@ -109,15 +108,13 @@ tasks:
       - 'echo "machine: {{.CLI_ARGS}}"'
 
   install:
-    desc: 'Fast-forward the checkout (warn-only), build and switch the selected machine (a first run on a Mac clears the way itself), upgrade every formula the Brewfile does not list, list what is no longer declared, warn about each pin it does not move, refresh the zsh plugin bundles'
+    desc: 'Fast-forward the checkout (warn-only), build and switch the selected machine (a first run on a Mac clears the way itself), upgrade every formula the Brewfile does not list, list what is no longer declared, warn about each pin it does not move'
     preconditions: &need-machine
       - sh: test -f '{{.ROOT_DIR}}/machines/{{.MACHINE}}.nix'
         msg: 'no machine selected (no machines/{{.MACHINE}}.nix): task setup -- <name>; the machines are: {{.MACHINES | trim}}'
     cmds:
       - DOTFILEDIR='{{.ROOT_DIR}}' REPO_NAME=jshvn/dotfiles zsh '{{.ROOT_DIR}}/tasks/install-repo-sync.zsh'
       - '{{.EVAL}} | DOTFILEDIR="{{.ROOT_DIR}}" MACHINE={{.MACHINE}} NIX={{.NIX}} zsh "{{.ROOT_DIR}}/tasks/install.zsh"'
-      # a login shell, because .zprofile puts Homebrew on the PATH and bootstrap's shell lacks it
-      - zsh -lic 'antidote update --bundles' >/dev/null 2>&1 || echo "antidote update failed (offline?), bundles unchanged"
 
   prune:
     desc: 'Uninstall every formula, cask, tap, App Store app, VS Code extension and go/cargo/uv/npm/krew install the Brewfile does not list (brew asks first; no terminal, no uninstall)'
@@ -185,7 +182,7 @@ tasks:
         sh: cd '{{.ROOT_DIR}}' && git ls-files --cached --others --exclude-standard '*.test.zsh'
     cmds:
       - for: { var: TESTS }
-        cmd: DOTFILEDIR='{{.ROOT_DIR}}' COLD_START_BUDGET={{.COLD_START_BUDGET}} zsh '{{.ROOT_DIR}}/{{.ITEM}}'
+        cmd: DOTFILEDIR='{{.ROOT_DIR}}' zsh '{{.ROOT_DIR}}/{{.ITEM}}'
       - '{{.CONTAINER}} sh -c "{{.PRELUDE}} && SRC=/work bash modules/negative.test.sh"'
 
   # Every public task has a desc and a menu row, and every row names a task. default and

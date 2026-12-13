@@ -1,7 +1,8 @@
 # What every laptop shares: the one user, the checkout the live-edited files link from, the
-# profile the machine imports, the link and read-back registries, Nix's own housekeeping, and the
-# module tree. Nix evaluates the declaration and activates it. Homebrew installs everything but
-# the program a root daemon runs (apps/nextdns/).
+# profile the machine imports, the registries that apps and concerns write into (links,
+# read-backs, shell integration, Dock entries), Nix's own housekeeping, and the module tree. Nix
+# evaluates the declaration and activates it. Homebrew installs everything but the program a root
+# daemon runs (apps/nextdns/).
 {
   config,
   lib,
@@ -12,6 +13,11 @@ let
   cfg = config.dotfiles;
   user = "josh";
   home = "/Users/${user}";
+  fragments = lib.mkOption {
+    type = lib.types.attrsOf lib.types.str;
+    default = { };
+    description = "name -> path under the checkout";
+  };
 in
 {
   imports = [
@@ -43,6 +49,16 @@ in
       default = { };
       description = "name -> a read-back under the checkout; task validate sources each, after its own sections";
     };
+    # apps/zsh/ links each into aliases.d/ or env.d/
+    shell = {
+      aliases = fragments; # sourced by .zshrc, interactive shells
+      env = fragments; # sourced by .zprofile, login shells
+    };
+    dock = lib.mkOption {
+      type = lib.types.attrsOf lib.types.str;
+      default = { };
+      description = "name -> .app bundle: what dockApps may name; an app registers its own, under its directory name";
+    };
   };
 
   config = {
@@ -61,15 +77,15 @@ in
       }) cfg.validate;
 
     system.primaryUser = user; # activation runs as root; user-scoped defaults apply to this user
-    # ponytail: listing the login account in knownUsers is what lets nix-darwin own its shell,
-    # though nix-darwin's option text says not to list the admin user. At the locked rev an
-    # existing user only gets PrimaryGroupID and UserShell re-set and deletion is guarded;
-    # isHidden is pinned in case a later rev starts syncing it. Recheck on every flake update.
+    # ponytail: listing the login account in knownUsers is what lets nix-darwin own its shell
+    # (apps/zsh/ sets it), though nix-darwin's option text says not to list the admin user. At
+    # the locked rev an existing user only gets PrimaryGroupID and UserShell re-set and deletion
+    # is guarded; isHidden is pinned in case a later rev starts syncing it. Recheck on every
+    # flake update.
     users.knownUsers = [ user ];
     users.users.${user} = {
       uid = 501;
       inherit home;
-      shell = "${config.homebrew.prefix}/bin/zsh"; # Homebrew's zsh
       isHidden = false;
     };
 

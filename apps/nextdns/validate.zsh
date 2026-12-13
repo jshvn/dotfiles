@@ -2,13 +2,35 @@
 # apps/nextdns/validate.zsh -- read back the NextDNS proxy
 #
 # Purpose:      Sourced by tasks/validate.zsh while the app is on (default.nix
-#               registers it). The daemon runs, its program is in the Nix
-#               store, and test.nextdns.io sees this Mac's queries come
+#               registers it). Each network service this Mac has asks the
+#               declared DNS servers, the daemon runs, its program is in the
+#               Nix store, and test.nextdns.io sees this Mac's queries come
 #               through it.
-# Depends on:   tasks/validate.zsh (j, check, fail, warn); launchctl; curl;
-#               jq; the network.
+# Depends on:   tasks/validate.zsh (j, check, fail, warn, need); networksetup;
+#               launchctl; curl; jq; the network.
 # Side effects: one HTTPS request to test.nextdns.io.
 # =============================================================================
+
+need .dns array || return 0
+need .services array || return 0
+# the DNS servers of each network service
+dns=(${(f)"$(j '.dns[]')"})
+if (( ${#dns} )); then
+  have_services=$(networksetup -listallnetworkservices 2>/dev/null || true)
+  found=0
+  for service in ${(f)"$(j '.services[]')"}; do
+    # a service this Mac lacks (no such adapter) is not drift: the switch skips it too
+    grep -qxF -- "$service" <<< "$have_services" || continue
+    found=1
+    servers=(${(f)"$(networksetup -getdnsservers "$service" 2>/dev/null || true)"})
+    if [[ "${servers[*]}" == "${dns[*]}" ]]; then
+      check "dns: $service asks ${dns[*]}"
+    else
+      fail "dns: $service asks ${servers[*]:-nothing}, expected ${dns[*]} (task install sets it)"
+    fi
+  done
+  (( found )) || fail "dns: this Mac has none of the declared network services ($(j '.services | join(", ")'))"
+fi
 
 # The daemon is root, and root runs nothing Josh's account can write. The test answers for the
 # path curl's own lookup took: Proton's custom DNS with the VPN on, the network service's DNS (or

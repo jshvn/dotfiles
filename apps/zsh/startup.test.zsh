@@ -10,9 +10,10 @@
 #               autosuggestions), that Starship owns the prompt, plus
 #               deferred compinit via a simulated prompt (use-omz runs
 #               compinit from precmd), and that a cold start, the mean of
-#               five after a warmup, is within $COLD_START_BUDGET ms.
-# Depends on:   DOTFILEDIR and COLD_START_BUDGET env vars (exported by
-#               Taskfile.yml); tasks/messages.zsh; antidote + bundles and
+#               five after a warmup, is within COLD_START_BUDGET: 500 ms,
+#               unless the environment sets another.
+# Depends on:   DOTFILEDIR env var (exported by Taskfile.yml);
+#               tasks/messages.zsh; antidote + bundles and
 #               starship installed (task install); hyperfine
 #               (apps.hyperfine) and jq.
 # Side effects: spawns interactive zsh subshells (sources live .zshrc; may
@@ -22,7 +23,7 @@
 set -euo pipefail
 
 : "${DOTFILEDIR:?DOTFILEDIR must be set (run via task test)}"
-: "${COLD_START_BUDGET:?COLD_START_BUDGET must be set (run via task test)}"
+typeset -ri COLD_START_BUDGET=${COLD_START_BUDGET:-500}
 
 # shellcheck source=tasks/messages.zsh
 source "${DOTFILEDIR}/tasks/messages.zsh"

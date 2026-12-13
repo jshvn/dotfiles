@@ -5,8 +5,11 @@ turns these options into nix-darwin and home-manager configuration. A profile do
 to a file here. A profile only sets `dotfiles.*` options.
 
 The comment at the top of each file tells what the file declares. `default.nix` declares the
-registries that apps and concerns fill: `dotfiles.links`, the links into the checkout, and
-`dotfiles.validate`, the read-backs that `task validate` runs (`tasks/README.md`).
+registries that apps and concerns fill: `dotfiles.links`, the links into the checkout;
+`dotfiles.validate`, the read-backs that `task validate` runs (`tasks/README.md`);
+`dotfiles.shell.aliases` and `dotfiles.shell.env`, the shell integration that `apps/zsh/` links
+into `aliases.d/` and `env.d/`; and `dotfiles.dock`, the app bundles that `system/dock/` can
+put in the Dock.
 
 A module does not install. Each formula, cask and App Store app is an app in `apps/`.
 

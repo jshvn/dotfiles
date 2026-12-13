@@ -7,10 +7,13 @@ applies in the next shell.
 
 ## Files
 
-- `default.nix` installs the formula and links the startup files. It writes `/etc/zshenv` and
-  adds the login shell to `/etc/shells`. It declares the two options that a profile sets,
-  `apps.zsh.motd` and `apps.zsh.jgrid-net`. It also declares `dotfiles.shell.aliases` and
-  `dotfiles.shell.env`, where each app registers its shell integration.
+- `default.nix` installs the formula, makes it the login shell and links the startup files.
+  It writes `/etc/zshenv` and adds the login shell to `/etc/shells`. It declares the two
+  options that a profile sets, `apps.zsh.motd` and `apps.zsh.jgrid-net`. It links each file
+  that an app or a concern registers in `dotfiles.shell.aliases` or `dotfiles.shell.env`
+  (`modules/default.nix` declares both) into `aliases.d/` or `env.d/`.
+- `validate.zsh` reads back the XDG directories and `$ZDOTDIR`, `/etc/zshenv`, the login shell
+  and `/etc/shells`. `default.nix` registers it.
 - `.zshenv`, `.zprofile`, `.zshrc`, `.zlogin` and `.zlogout` are the startup files. zsh reads
   them in its documented sequence. Each file has one role:
   - `.zshenv` exports the XDG variables. zsh always reads it, so keep it small.
@@ -82,8 +85,8 @@ A primitive that other functions call goes in `functions/helpers/`. Its name sta
 
 A cold interactive shell must start in less than 500 ms. On a Mac, `task test` measures the
 start time with `hyperfine --warmup 1 --runs 5 'zsh -lic exit'`. The test fails if the time is
-more than the limit in `Taskfile.yml`. Measure again after each change to a plugin or
-a startup file.
+more than the limit, `COLD_START_BUDGET` in `startup.test.zsh`. Measure again after each change
+to a plugin or a startup file.
 
 ## References
 

@@ -1,21 +1,18 @@
-# zsh: a base app, always on, because it is the login shell (modules/default.nix). Homebrew's
+# zsh: a base app, always on, because it is the login shell, which this file sets. Homebrew's
 # zsh, with the startup files, theme, functions, aliases and login banner beside this file.
 # nix-darwin's zsh and bash wiring stays off (Apple's /etc/zshrc, /etc/zprofile and /etc/bashrc
 # untouched); the one startup file declared is /etc/zshenv: ZDOTDIR, and HOMEBREW_PREFIX for
-# every zsh, including the ones that never read .zprofile (an ssh ProxyCommand).
+# every zsh, including the ones that never read .zprofile (an ssh ProxyCommand). validate.zsh
+# reads back the XDG directories, /etc/zshenv, the login shell and /etc/shells.
 #
 # Shell integration that belongs to another app or a System Settings concern lives beside its
-# owner and is registered here: aliases.zsh files are linked into
-# $XDG_STATE_HOME/dotfiles/aliases.d/ and login-env fragments into env.d/, only when their owner
-# is on. The startup files read those two directories; whether a file is there is the gate.
+# owner, which registers it in dotfiles.shell (modules/default.nix). This file links each
+# aliases.zsh into $XDG_STATE_HOME/dotfiles/aliases.d/ and each login-env fragment into env.d/;
+# an owner registers only while it is on. The startup files read those two directories; whether
+# a file is there is the gate.
 { config, lib, ... }:
 let
   cfg = config.dotfiles;
-  fragments = lib.mkOption {
-    type = lib.types.attrsOf lib.types.str;
-    default = { };
-    description = "name -> path under the checkout";
-  };
   into = dir: lib.mapAttrs' (n: p: lib.nameValuePair ".local/state/dotfiles/${dir}/${n}.zsh" p);
   startup = [
     ".zshenv"
@@ -36,13 +33,9 @@ in
       description = "the login banner, apps/zsh/motd/motd.zsh; its GitHub lines need apps.gh and are left out without it";
     };
   };
-  options.dotfiles.shell = {
-    aliases = fragments; # sourced by .zshrc, interactive shells
-    env = fragments; # sourced by .zprofile, login shells
-  };
-
   config = {
     dotfiles.provided.formulae = [ "zsh" ];
+    dotfiles.validate.zsh = "apps/zsh/validate.zsh";
 
     dotfiles.shell.aliases = {
       general = "apps/zsh/aliases/general.zsh";
@@ -60,6 +53,7 @@ in
 
     programs.zsh.enable = false;
     programs.bash.enable = false;
+    users.users.${config.system.primaryUser}.shell = "${config.homebrew.prefix}/bin/zsh"; # Homebrew's zsh
     environment.shells = [ "${config.homebrew.prefix}/bin/zsh" ]; # /etc/shells, so chsh accepts it
     environment.etc."zshenv".text = ''
       export ZDOTDIR="$HOME/.config/zsh"

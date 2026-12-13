@@ -10,13 +10,13 @@
 #               a group that failed to evaluate; links (one that resolves, one
 #               that points elsewhere, a plain file, a source the checkout
 #               lacks) and a stray file in aliases.d; a generated home file, an
-#               /etc link, the three names, the DNS servers; scalars (a bool, a
-#               number, a string that differs, an unset key, a group with no
-#               domain) and dictionaries (one that matches with its keys in
-#               another order and 1000.0 read back as 1000, a list, one that
-#               differs, one that is absent); a cask whose app is missing and
-#               one brew lacks. Only those lines are asserted: the rest of
-#               validate runs against nothing, and its exit code is ignored.
+#               /etc link, the three names; scalars (a bool, a number, a string
+#               that differs, an unset key, a group with no domain) and
+#               dictionaries (one that matches with its keys in another order
+#               and 1000.0 read back as 1000, a list, one that differs, one
+#               that is absent); a cask whose app is missing and one brew
+#               lacks. Only those lines are asserted: the rest of validate runs
+#               against nothing, and its exit code is ignored.
 #               Each owner's read-back has its own validate.test.zsh beside it.
 # Depends on:   DOTFILEDIR env var (exported by Taskfile.yml);
 #               tasks/validate-sandbox.zsh; plutil; jq.
@@ -30,14 +30,10 @@ source "${DOTFILEDIR}/tasks/validate-sandbox.zsh"
 mkdir -p "$sandbox/read/com.apple.dock" "$checkout/apps" "$home/.config" "$state/aliases.d"
 
 # --- the fakes this test reads back. brew knows one installed cask and its app; scutil names
-# the Mac smoke, but for HostName; networksetup has Wi-Fi alone, asking two servers ---
+# the Mac smoke, but for HostName ---
 fake brew '[ "$1" = info ] && exec cat "$SANDBOX/brew-info.json"; exit 1'
 print -r -- '{"casks": [{"token": "present", "artifacts": [{"app": ["DotfilesValidateSmoke.app"]}]}]}' > "$sandbox/brew-info.json"
 fake scutil 'case "$2" in ComputerName|LocalHostName) echo smoke ;; HostName) echo other ;; *) exit 1 ;; esac'
-fake networksetup 'case "$1" in
-  -listallnetworkservices) printf "%s\n" "An asterisk (*) denotes that a network service is disabled." "Wi-Fi" ;;
-  -getdnsservers) [ "$2" = Wi-Fi ] && printf "%s\n" 127.0.0.1 1.1.1.1 ;;
-esac'
 
 # --- the live side ---
 # links: ok resolves into the checkout, elsewhere points outside it, plain is a file, gone
@@ -71,7 +67,6 @@ declared=$(declaration '. * {
     links: {
       ".config/ok": "apps/ok", ".config/elsewhere": "apps/elsewhere", ".config/plain": "apps/plain",
       ".config/gone": "apps/gone", ".local/state/dotfiles/aliases.d/ok.zsh": "apps/ok"}},
-  dns: ["127.0.0.1", "1.1.1.1"], services: ["Wi-Fi", "USB 10/100/1000 LAN"],
   etc: ["dotfiles-validate-smoke"],
   homeText: {".config/generated": "one\ntwo\n", ".config/absent": ""},
   defaults: {
@@ -108,8 +103,6 @@ expect generated-absent '~/\.config/absent does not hold its declared text'
 expect etc-not-linked '/etc/dotfiles-validate-smoke is not the switch.s link'
 expect name-same 'ComputerName = smoke'
 expect name-differs "HostName: expected 'smoke', got 'other'"
-expect dns-same 'dns: Wi-Fi asks 127\.0\.0\.1 1\.1\.1\.1$'
-expect dns-service-absent 'USB 10/100/1000 LAN' absent
 expect scalar-bool 'com\.apple\.dock\.autohide = 1'
 expect scalar-number 'com\.apple\.dock\.autohide-time-modifier = 0\.15'
 expect scalar-differs "com\.apple\.dock\.orientation: expected 'bottom', got 'left'"
