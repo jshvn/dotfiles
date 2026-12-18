@@ -31,7 +31,8 @@ answers it in one file.
 ## By hand, once
 
 What no switch can write, on each laptop with the `personal` profile. `task validate` reads
-back the ones macOS reports: the screen lock, the default browser, `lumo` and the agent keys.
+back the ones macOS reports: the screen lock, the default browser, `lumo`, Klack and the
+agent keys.
 
 - Raycast's script-command directory (`apps/raycast/`) is registered in Raycast: Settings >
   Extensions > Script Commands > Add Directories.
@@ -39,6 +40,8 @@ back the ones macOS reports: the screen lock, the default browser, `lumo` and th
 - No DNS configuration profile is installed (System Settings > General > Device Management),
   because one overrides the NextDNS proxy while the VPN is off.
 - Proton's installer has put `lumo` in `~/.local/bin` (`apps/lumo-code/`).
+- Klack, the developer's own build, is in `/Applications` (`apps/klack/`): the download link
+  comes in Klack's email, and the app updates itself.
 - The screen locks at once: `sysadminctl -screenLock immediate -password -`
   (`system/security/`).
 - Firefox is the default web browser: `BROWSER` is `open` (`apps/firefox/`), which hands a URL

@@ -48,6 +48,7 @@
       htop.enable = true;
       hugo.enable = true;
       hyperfine.enable = true;
+      klack.enable = false;
       lumo.enable = false;
       lumo-code.enable = false;
       microsoft-excel.enable = true;
