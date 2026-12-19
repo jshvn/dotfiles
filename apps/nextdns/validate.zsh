@@ -3,9 +3,9 @@
 #
 # Purpose:      Sourced by tasks/validate.zsh while the app is on (default.nix
 #               registers it). Each network service this Mac has asks the
-#               declared DNS servers, the daemon runs, its program is in the
-#               Nix store, and test.nextdns.io sees this Mac's queries come
-#               through it.
+#               declared DNS servers, the daemon runs, it waits for the Nix
+#               store and runs its program from it, and test.nextdns.io sees
+#               this Mac's queries come through it.
 # Depends on:   tasks/validate.zsh (j, check, fail, warn, need); networksetup;
 #               launchctl; curl; jq; the network.
 # Side effects: one HTTPS request to test.nextdns.io.
@@ -41,10 +41,13 @@ if launchctl print system/org.nixos.nextdns 2>/dev/null | grep -q 'state = runni
 else
   fail "nextdns: daemon org.nixos.nextdns not running (task install)"
 fi
-if launchctl print system/org.nixos.nextdns 2>/dev/null | grep -q 'program = /nix/store/'; then
-  check "nextdns: the daemon's program is in the Nix store"
+# At boot launchd starts the daemon before the Nix store volume is mounted and never retries a
+# program it did not find, so the daemon is /bin/sh, which waits for the store.
+if launchctl print system/org.nixos.nextdns 2>/dev/null |
+  grep -q '/bin/wait4path /nix/store && exec /nix/store/[^/ ]*/bin/nextdns '; then
+  check "nextdns: the daemon waits for the Nix store, then runs its program from it"
 else
-  fail "nextdns: the daemon's program is not in the Nix store, so a process running as Josh can replace what root runs (task install)"
+  fail "nextdns: the daemon is not /bin/sh waiting for the Nix store, then running its program from it: a boot leaves it stopped, or a process running as Josh can replace what root runs (task install)"
 fi
 host=$(j .names.LocalHostName)
 seen=$(curl -fsSL --max-time 5 https://test.nextdns.io 2>/dev/null \

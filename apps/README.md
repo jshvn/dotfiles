@@ -45,7 +45,8 @@ or false.
   `whois/` installs rdap, libpsl and coreutils, because only its function calls them.
 - A program that a root daemon runs comes from nixpkgs, not from Homebrew. The account of Josh
   can write the Homebrew prefix, and root alone can write the Nix store. `nextdns/` names its
-  program by the store path and has no `dotfiles.provided` entry.
+  program by the store path and has no `dotfiles.provided` entry. It declares the daemon with
+  `command`, which waits for the store volume at boot; `serviceConfig.ProgramArguments` does not.
 
 ## Add an app
 

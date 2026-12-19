@@ -55,8 +55,11 @@ What the file system will not tell you:
   module installs. `apps/README.md` has the conventions and the steps.
 - A launchd daemon runs as root with no password, so its program is a nixpkgs store path
   (`apps/nextdns/` runs `pkgs.nextdns`), never a file under the Homebrew prefix, which Josh's
-  account can write. It is the one nixpkgs package and moves with `flake.lock`; `task validate`
-  reads back that the daemon's program is in the store.
+  account can write. It is the one nixpkgs package and moves with `flake.lock`. At boot launchd
+  starts daemons before the store volume is mounted and never retries a program it did not
+  find, so a daemon is declared with `command`, which nix-darwin runs behind
+  `/bin/wait4path /nix/store`, never with `serviceConfig.ProgramArguments`. `task validate`
+  reads back that the daemon waits for the store and runs its program from it.
 - `apps/git/config` includes the profile's overlay with `includeIf "gitdir/i:~/git/"`, never a
   plain include: jshvn/ai's git-identity hook reads the expected commit email from includeIf
   blocks and passes every commit when it finds none. `profiles/README.md` lists the files a
