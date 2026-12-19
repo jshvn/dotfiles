@@ -3,8 +3,12 @@
 # as root, so its binary is nixpkgs' nextdns, in the Nix store, which root alone can write: the
 # Homebrew prefix belongs to Josh's account, and whatever runs as him could replace a binary
 # there. It is the one package Nix installs (docs/DECISIONS.md): its version moves with
-# flake.lock, a switch that changes it reloads the daemon, and nothing puts it on the PATH. The
-# switch points the physical network services at the proxy (a service a Mac lacks is skipped).
+# flake.lock, a switch that changes it reloads the daemon, and nothing puts it on the PATH. At
+# boot launchd starts daemons before the Nix store volume is mounted, and it never retries a
+# program it did not find. So the daemon is declared by `command`, which nix-darwin runs as
+# /bin/sh waiting for the store (/bin/wait4path) and then exec'ing the proxy; launchd runs a
+# serviceConfig.ProgramArguments as written, with no wait. The switch points the physical
+# network services at the proxy (a service a Mac lacks is skipped).
 # The daemon itself changes no service: -auto-activate sets DNS on every one, Proton's VPN
 # service included, and Proton's WireGuard handshake then fails. With the VPN on, the tunnel's
 # DNS wins, so Proton's custom DNS server is 127.0.0.1, set by hand once per Mac
@@ -17,8 +21,9 @@
 # Proton does with its own server while the VPN is on. -detect-captive-portals lets the proxy
 # use the network's own DNS while a hotel login page blocks DoH. -report-client-info sends
 # the computer name, which the switch sets from the machine file. task validate reads back that
-# the daemon runs from the store, and the path a query takes. The proxy's hold on port 53 breaks
-# DNS inside Apple container VMs; apps/container/ gives containers their own resolvers.
+# the daemon waits for the store and runs from it, and the path a query takes. The proxy's hold
+# on port 53 breaks DNS inside Apple container VMs; apps/container/ gives containers their own
+# resolvers.
 # ponytail: turning the app off leaves 127.0.0.1 on those services; `networksetup
 # -setdnsservers <service> empty` gives each back to DHCP.
 {
@@ -49,17 +54,17 @@ in
     ];
     dotfiles.validate.nextdns = lib.mkIf cfg.enable "apps/nextdns/validate.zsh";
     launchd.daemons.nextdns = lib.mkIf cfg.enable {
+      command = lib.escapeShellArgs [
+        "${pkgs.nextdns}/bin/nextdns"
+        "run"
+        "-listen"
+        "127.0.0.1:53"
+        "-profile"
+        cfg.profile
+        "-detect-captive-portals"
+        "-report-client-info"
+      ];
       serviceConfig = {
-        ProgramArguments = [
-          "${pkgs.nextdns}/bin/nextdns"
-          "run"
-          "-listen"
-          "127.0.0.1:53"
-          "-profile"
-          cfg.profile
-          "-detect-captive-portals"
-          "-report-client-info"
-        ];
         KeepAlive = true;
         RunAtLoad = true;
       };
