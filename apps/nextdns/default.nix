@@ -15,11 +15,16 @@
 # (docs/MACHINES.md): Proton keeps it in a sandboxed container the switch cannot write. Custom
 # DNS turns NetShield off. A DNS configuration profile overrides the proxy while the VPN is off,
 # so none is installed.
-# After a network change (the VPN going up or down, joining Wi-Fi, waking) the proxy needs about
-# 5 s to reach NextDNS again, a fixed probe timeout in the CLI, so 1.1.1.1 is the services'
-# second server: macOS asks it while the proxy does not answer, without NextDNS filtering, as
-# Proton does with its own server while the VPN is on. -detect-captive-portals lets the proxy
-# use the network's own DNS while a hotel login page blocks DoH. -report-client-info sends
+# The proxy is the services' only DNS server, so the system resolver asks nothing else, and a
+# lookup the proxy cannot answer waits or fails: for about 5 s after a network change (the VPN
+# going up or down, joining Wi-Fi, waking), a fixed probe timeout in the CLI before it reaches
+# NextDNS again; at boot, until the store is mounted; and while the daemon is down, when
+# `networksetup -setdnsservers <service> empty` gives a service back to DHCP until the next
+# switch. With the VPN on, Proton lists its own server after the proxy. -cache-size keeps each
+# answer in the proxy for its TTL, so a name it holds is answered without a round trip, also
+# while NextDNS is out of reach; a change to the NextDNS profile invalidates what it holds.
+# -detect-captive-portals lets the proxy use the network's own DNS while a hotel login page
+# blocks DoH, as it does whenever no NextDNS server passes its probe. -report-client-info sends
 # the computer name, which the switch sets from the machine file. task validate reads back that
 # the daemon waits for the store and runs from it, and the path a query takes. The proxy's hold
 # on port 53 breaks DNS inside Apple container VMs; apps/container/ gives containers their own
@@ -61,6 +66,8 @@ in
         "127.0.0.1:53"
         "-profile"
         cfg.profile
+        "-cache-size"
+        "10MB"
         "-detect-captive-portals"
         "-report-client-info"
       ];
@@ -74,10 +81,7 @@ in
         "Wi-Fi"
         "USB 10/100/1000 LAN"
       ];
-      dns = [
-        "127.0.0.1"
-        "1.1.1.1"
-      ];
+      dns = [ "127.0.0.1" ];
     };
   };
 }

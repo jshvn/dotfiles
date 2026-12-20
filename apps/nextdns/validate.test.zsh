@@ -5,7 +5,7 @@
 #
 # Purpose:      Run the real validate in the shared sandbox with the NextDNS
 #               read-back registered, on a Mac that has Wi-Fi alone, asking
-#               the two declared servers, where USB LAN is declared too: Wi-Fi
+#               the declared server, where USB LAN is declared too: Wi-Fi
 #               reads back, and the service the Mac lacks is skipped. The
 #               daemon is faked twice: as /bin/sh waiting for the Nix store
 #               before it runs the store's nextdns, which reads back, and as
@@ -23,12 +23,12 @@ source "${DOTFILEDIR}/tasks/validate-sandbox.zsh"
 
 fake networksetup 'case "$1" in
   -listallnetworkservices) printf "%s\n" "An asterisk (*) denotes that a network service is disabled." "Wi-Fi" ;;
-  -getdnsservers) [ "$2" = Wi-Fi ] && printf "%s\n" 127.0.0.1 1.1.1.1 ;;
+  -getdnsservers) [ "$2" = Wi-Fi ] && printf "%s\n" 127.0.0.1 ;;
 esac'
 fake curl 'exit 1'
 registered=$(declaration '. * {
   dotfiles: {validate: {nextdns: "apps/nextdns/validate.zsh"}},
-  dns: ["127.0.0.1", "1.1.1.1"], services: ["Wi-Fi", "USB 10/100/1000 LAN"]}')
+  dns: ["127.0.0.1"], services: ["Wi-Fi", "USB 10/100/1000 LAN"]}')
 
 # the daemon as launchctl prints one declared with `command`
 fake launchctl 'cat <<EOF
@@ -41,7 +41,7 @@ fake launchctl 'cat <<EOF
     }
 EOF'
 validate "$registered"
-expect dns-same 'dns: Wi-Fi asks 127\.0\.0\.1 1\.1\.1\.1$'
+expect dns-same 'dns: Wi-Fi asks 127\.0\.0\.1$'
 expect dns-service-absent 'USB 10/100/1000 LAN' absent
 expect daemon-waits 'nextdns: the daemon waits for the Nix store, then runs its program from it$'
 
