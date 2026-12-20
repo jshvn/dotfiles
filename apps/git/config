@@ -84,7 +84,8 @@
     remotes = remote --verbose
     undo = reset --soft HEAD~1
 
-    # delete local branches whose PR GitHub merged; skips anything unverified
+    # delete local branches whose upstream is gone and whose content a remote's
+    # default branch holds; skips anything else
     tidy = !zsh ~/.config/git/functions/tidy.zsh
 
     # clone every repo of a GitHub user or org here; skips those already here
