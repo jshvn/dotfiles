@@ -2,7 +2,8 @@
 # chosen in Rex's Settings window, in its defaults domain; and init.lua, its Lua configuration
 # (the pane-resize key bindings), which says what goes in it and how to change it. Every switch
 # writes the defaults, so a setting changed in Rex goes back at the next one: change it here.
-# aliases.zsh is the shell hook that names a session after the git repository its shell is in.
+# aliases.zsh is the shell hook that names a session after where its shell is: the path below
+# ~/Git, or the name of a git repository anywhere else.
 # Rex's agent skill and session hook belong to jshvn/ai (apps/claude-code), and so does whether
 # agents name sessions.
 #
