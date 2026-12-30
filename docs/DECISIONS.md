@@ -79,7 +79,7 @@ new evidence.
 | nixpkgs, nix-darwin, home-manager (26.11 line) | `flake.lock` | the evaluator; `task check` and CI evaluate against the lock |
 | Nix on the Mac: the daemon, the GC job, the default profile | `nixVersions.latest` in `flake.lock`'s nixpkgs | one Nix for the shell, the Taskfile and the switch; move the image below with it |
 | `nextdns`, the proxy the root daemon runs | `pkgs.nextdns` in `flake.lock`'s nixpkgs | root alone can write the store; the version moves with `nix flake update` |
-| Nix 2.36.0, the `nixos/nix` image by digest | `Taskfile.yml` | check, fmt, lint and the negative suite run the same image on a laptop and in CI |
+| Nix 2.36.1, the `nixos/nix` image by digest | `Taskfile.yml` | check, fmt, lint and the negative suite run the same image on a laptop and in CI |
 | `go-task` >= 3.37 | Homebrew, `apps/go-task/`; bootstrap's first run, the locked nixpkgs | `for:` loops in `Taskfile.yml` |
 | `jq` >= 1.7 | Homebrew, `apps/jq/` | the evaluation JSON every read task consumes |
 | GitHub Actions `uses:` lines | a commit with its release tag in the trailing comment, `owner/repo@<commit> # <tag>`; `gh api repos/<owner>/<repo>/releases/latest --jq .tag_name` names the release | never written from memory; a tag can be moved, a commit cannot |
