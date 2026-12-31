@@ -41,7 +41,9 @@
     },
     {
       "type": "disk",
-      "key": "Disk"
+      "key": "Disk",
+      // The sealed snapshot is tagged Read-only; the fill is the useful number.
+      "format": "{size-used} / {size-total} ({size-percentage})"
     },
     // {
     //   "type": "separator",
