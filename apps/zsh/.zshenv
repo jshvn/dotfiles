@@ -8,7 +8,7 @@
 #               non-interactive contexts (scripts, scp, cron). Must stay tiny.
 # Depends on:   nothing.
 # Side effects: exports XDG_{CONFIG,DATA,STATE,CACHE}_HOME, XDG_{DATA,CONFIG}_DIRS,
-#               ZDOTDIR, CLAUDE_CONFIG_DIR, GNUPGHOME, PYTHON_HISTORY,
+#               ZDOTDIR, CLAUDE_CONFIG_DIR, GROK_HOME, GNUPGHOME, PYTHON_HISTORY,
 #               MPLCONFIGDIR, EDITOR, LANG, LC_ALL, SHELL_SESSIONS_DISABLE,
 #               __CF_USER_TEXT_ENCODING, DOTFILES_STATE, DOTFILES_MACHINE (gated).
 # =============================================================================
@@ -30,6 +30,9 @@ export ZDOTDIR="${ZDOTDIR:-$XDG_CONFIG_HOME/zsh}"
 # in an env.zsh beside the app, because other programs start claude too, and a
 # claude without it runs from an empty ~/.claude: no settings, no hooks.
 export CLAUDE_CONFIG_DIR="${XDG_CONFIG_HOME}/claude"
+
+# Grok Build: same reason as CLAUDE_CONFIG_DIR. Without it Grok reads ~/.grok.
+export GROK_HOME="${XDG_CONFIG_HOME}/grok"
 
 # Tools no app here owns, which otherwise write a dot-directory or dot-file
 # straight into $HOME. A tool an app owns has its export in that app's env.zsh.

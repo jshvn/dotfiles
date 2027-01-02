@@ -66,8 +66,8 @@ What the file system will not tell you:
   profile directory may hold.
 - An agent signs and logs in with the Mac's own keys, not through 1Password. A process is an
   agent when `AI_AGENT` is set (and not `0`, `false`, `no` or `off`): Claude Code sets it on what
-  it runs, Lumo's alias sets it, and any other program gets it from its own settings or from
-  `AI_AGENT=<name> <command>`. Two things read it, where a key is used: `apps/git/sign.zsh`,
+  it runs, Lumo's alias sets it, Grok's config sets it, and any other program gets it from its
+  own settings or from `AI_AGENT=<name> <command>`. Two things read it, where a key is used: `apps/git/sign.zsh`,
   git's signing program, and the `Match exec` at the top of `apps/ssh/config`, which tags the
   connection; `profiles/personal/ssh` names the hosts a tagged connection uses the agent key
   for. The marker selects a key and is not a boundary: any process running as Josh can use the
@@ -176,7 +176,8 @@ What the file system will not tell you:
   source only; no generated file is tracked.
 - AI tooling config lives in `jshvn/ai` (`~/Git/personal/ai`): `apps.claude-code` clones it at
   the pinned ref and calls that repo's contract, `task setup -- <profile>` then `task install`,
-  with `CLAUDE_CONFIG_DIR` passed explicitly (the claude CLI reads it; activation has no login
-  environment); `task validate` runs its `task validate`. Dotfiles reads nothing else inside it.
+  with `CLAUDE_CONFIG_DIR` and `GROK_HOME` passed explicitly (those CLIs read them; activation
+  has no login environment); `task validate` runs its `task validate`. Dotfiles reads nothing
+  else inside it.
 - No AI attribution and no emojis anywhere, markdown included (`task lint` fails both). Public
   keys only as `profiles/<name>/key.pub` and `machines/<name>.pub`.

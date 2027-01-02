@@ -68,6 +68,7 @@
       git-crypt.enable = true;
       gitfox.enable = true;
       go.enable = true;
+      grok-build.enable = true;
       htop.enable = true;
       hugo.enable = true;
       hyperfine.enable = true;
