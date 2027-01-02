@@ -16,7 +16,8 @@ applies in the next shell.
   and `/etc/shells`. `default.nix` registers it.
 - `.zshenv`, `.zprofile`, `.zshrc`, `.zlogin` and `.zlogout` are the startup files. zsh reads
   them in its documented sequence. Each file has one role:
-  - `.zshenv` exports the XDG variables. zsh always reads it, so keep it small.
+  - `.zshenv` exports the XDG variables, `CLAUDE_CONFIG_DIR` and `GROK_HOME`. zsh always reads
+    it, so keep it small.
   - `.zprofile` operates for a login shell. It loads the Homebrew shellenv. Then it reads
     each fragment in `$XDG_STATE_HOME/dotfiles/env.d/`.
   - `.zshrc` operates for an interactive shell. It loads antidote, the theme and the

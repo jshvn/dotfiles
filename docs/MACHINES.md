@@ -74,11 +74,18 @@ agent keys.
   missing or unused, and says what to do. `docs/SECURITY.md` says what the keys reach and how
   to cut them off.
 - An agent program is one that runs with `AI_AGENT` set; nothing else has to know about it.
-  Claude Code sets the variable itself. Lumo gets it from its alias (`apps/lumo-code/`). For
-  another program, use its own setting for the environment of the commands it runs (OpenAI's
-  Codex CLI: `shell_environment_policy.set` in its config), or start it as
-  `AI_AGENT=<name> <command>`.
+  Claude Code sets the variable itself. Lumo gets it from its alias (`apps/lumo-code/`). Grok
+  gets it from `[env]` in its `config.toml` (`jshvn/ai` `grok/`). For another program, use its
+  own setting for the environment of the commands it runs (OpenAI's Codex CLI:
+  `shell_environment_policy.set` in its config), or start it as `AI_AGENT=<name> <command>`.
   Whatever an agent starts inherits the variable, a shell included; `AI_AGENT=0` turns it off.
+- Grok's home moves from `~/.grok` to `$GROK_HOME` (`~/.config/grok`). Quit every Grok
+  session first. If `~/.config/grok` does not exist, `mv ~/.grok ~/.config/grok`. If the
+  new home already exists, merge the old tree into it: move every file and directory the
+  install does not own (`auth.json`, `sessions/`, `memory-v2/`, `agent-host/`,
+  `trusted_folders.toml`, and the rest of the live state) and leave the declared
+  `config.toml`, `hooks.json`, `AGENTS.md` and `skills` in place. Then start Grok again.
+  A session started before the move still has the old home.
 
 ## work (profile only)
 
