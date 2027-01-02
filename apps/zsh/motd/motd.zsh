@@ -7,10 +7,11 @@
 #               machine name and fastfetch system info, the dotfiles repo (last commit, uncommitted
 #               count, switch drift) and git news (open pull requests,
 #               failing workflows, local repos left dirty or unpushed), in the
-#               brand's greys for a dark surface. Anything slow or networked
+#               brand's greys for a dark surface, with the brand accent on a
+#               line that needs attention. Anything slow or networked
 #               is read from a cache that background jobs refresh, so the
 #               banner never waits. Helpers live at file scope and rely on zsh
-#               dynamic scoping to read width / reset / muted / body / cache
+#               dynamic scoping to read width / reset / muted / body / accent / cache
 #               from motd()'s locals. Terminals with an image protocol get the
 #               mark as a PNG; others the brand's block-character mark.
 # Depends on:   tput, curl, gh, git, fastfetch (optional), sed, tr, base64,
@@ -37,6 +38,29 @@ _motd_center() {
 
 _motd_line() {
     printf "${1:-$muted}%*s${reset}\n" $width | tr ' ' "${2:-━}"
+}
+
+# Sets REPLY to $1, cut to $2 columns with an ellipsis when it would wrap.
+_motd_fit() {
+    local text="$1" max=$2
+    if (( max < 1 )); then
+        REPLY=""
+    elif (( ${#text} <= max )); then
+        REPLY="$text"
+    elif (( max == 1 )); then
+        REPLY="…"
+    else
+        REPLY="${text[1,max-1]}…"
+    fi
+}
+
+# Prints one labelled row, truncated to the terminal. $3 is the value color;
+# $4, when given, is a muted suffix such as the age of a stale cache.
+_motd_row() {
+    local label="$1" value="$2" color="${3:-$body}" ago="$4"
+    local prefix="   ${label} › "
+    _motd_fit "$value" $(( width - ${#prefix} - ${#ago} ))
+    print -r -- "   ${muted}${label}${reset} › ${color}${REPLY}${muted}${ago}${reset}"
 }
 
 # Draws the PNG at $1 inline: the kitty graphics protocol (kitty, Ghostty, Rex) or
@@ -86,9 +110,10 @@ _motd_age() {
     fi
 }
 
-# Sets REPLY to $1 seconds in the largest whole unit: 45m, 3h, 2d.
+# Sets REPLY to $1 seconds in the largest whole unit: now, 45m, 3h, 2d.
 _motd_ago() {
-    if (( $1 < 3600 )); then REPLY="$(( $1 / 60 ))m"
+    if (( $1 < 60 )); then REPLY="now"
+    elif (( $1 < 3600 )); then REPLY="$(( $1 / 60 ))m"
     elif (( $1 < 86400 )); then REPLY="$(( $1 / 3600 ))h"
     else REPLY="$(( $1 / 86400 ))d"
     fi
@@ -141,16 +166,19 @@ _motd_refresh() {
 
 # Prints cached line $2 under label $1. A line older than three times its
 # refresh age ($3 minutes) carries its age, so stale news never reads as
-# current. No cache yet, no line.
+# current. none and clean stay in the body grey; anything else takes the
+# accent. No cache yet, no line.
 _motd_cached() {
-    local file="$cache/$2" ago
+    local file="$cache/$2" ago="" text color=$body
     [[ -s "$file" ]] || return
+    text=$(<$file)
+    [[ $text == (none|clean) ]] || color=$accent
     _motd_age "$file"
     if (( REPLY > 3 * $3 * 60 )); then
         _motd_ago $REPLY
-        ago=" ${muted}· $REPLY ago"
+        ago=" · $REPLY ago"
     fi
-    print -r -- "   ${muted}$1${reset} › ${body}$(<$file)${ago}${reset}"
+    _motd_row "$1" "$text" "$color" "$ago"
 }
 
 _motd_mark() {
@@ -222,11 +250,12 @@ _motd_repos() {
 
 # The repo's read-backs: task validate (the live system against the
 # declaration; one cross line per item that drifted, exit 1) and task audit
-# (state beyond the declaration and known CVEs; "audit: N finding(s)"). A
+# (state beyond the declaration and known CVEs). Audit findings are counted
+# as drift and vulns separately, so a CVE does not hide in a total. A
 # read-back that could not run fails the refresh, keeping the last verdict.
 _motd_health() {
     local out cross=$'\xe2\x9c\x97'    # U+2717, tasks/messages.zsh's cross, in UTF-8
-    local -a parts drifted
+    local -a parts drifted drifts vulns
     out=$(task -d "$DOTFILEDIR" validate 2>&1)
     if (( $? )); then
         drifted=( ${(M)${(f)out}:#*${cross}*} )
@@ -235,10 +264,19 @@ _motd_health() {
     fi
     out=$(task -d "$DOTFILEDIR" audit 2>&1) || return 1
     if [[ $out =~ 'audit: ([0-9]+) finding' ]]; then
-        parts+=( "audit: $match[1] finding${${match[1]:#1}:+s}" )
+        drifts=( ${(M)${(f)out}:#*drift:*} )
+        vulns=( ${(M)${(f)out}:#*vuln:*} )
+        if (( $#drifts + $#vulns == match[1] )); then
+            (( $#drifts )) && parts+=( "$#drifts drift" )
+            (( $#vulns )) && parts+=( "$#vulns vuln${${$#vulns:#1}:+s}" )
+        else
+            parts+=( "audit: $match[1] finding${${match[1]:#1}:+s}" )
+        fi
+        parts+=( "task audit" )
     elif [[ $out != *'audit: clean'* ]]; then
         return 1
     fi
+    (( $#drifted )) && parts+=( "task validate" )
     print -r -- "${${(j: · :)parts}:-clean}"
 }
 
@@ -254,11 +292,11 @@ _motd_switch() {
     _motd_ago $REPLY
     # A build from a dirty tree is counted from its commit like any other:
     # uncommitted shell edits, live without a switch, are the usual dirt
-    ago="${match[2]:+ · dirty tree} ${muted}· $REPLY ago"
+    ago="${match[2]:+ · dirty tree} · $REPLY ago"
     n=$(git -C "$DOTFILEDIR" rev-list --count "$match[1]..HEAD" -- '*.nix' flake.lock 2>/dev/null) ||
         { print -r -- "unknown revision ${match[1]:0:7}$ago"; return }
     (( n == 0 )) && print -r -- "current$ago" ||
-        print -r -- "$n commit${${n:#1}:+s} behind$ago${body} · task install"
+        print -r -- "$n commit${${n:#1}:+s} behind$ago · task install"
 }
 
 _motd_dotfiles() {
@@ -266,11 +304,17 @@ _motd_dotfiles() {
     local last_commit=$(git -C "$DOTFILEDIR" log -1 --format="%ar" 2>/dev/null || echo "unknown")
     local changes=$(git -C "$DOTFILEDIR" status --porcelain 2>/dev/null | wc -l | tr -d ' ')
     local switch=$(_motd_switch)
+    local change_text=clean change_color=$body switch_color=$body
+
+    (( changes > 0 )) && { change_text=$changes; change_color=$accent }
+    if [[ -n $switch && ( $switch != current* || $switch == *'dirty tree'* ) ]]; then
+        switch_color=$accent
+    fi
 
     echo "${strong}DOTFILES${reset}"
-    echo "   ${muted}Last commit${reset} › ${body}${last_commit}${reset}"
-    echo "   ${muted}Changes${reset} › ${body}${changes}${reset}"
-    [[ -n $switch ]] && echo "   ${muted}Switch${reset} › ${body}${switch}${reset}"
+    _motd_row "Last commit" "$last_commit"
+    _motd_row "Changes" "$change_text" "$change_color"
+    [[ -n $switch ]] && _motd_row "Switch" "$switch" "$switch_color"
     _motd_cached "Health" health 60
     echo
 }
@@ -287,16 +331,33 @@ _motd_git() {
     echo
 }
 
+# Prints one fastfetch line. Disk fill at 80% or more takes the accent; the
+# rest of the line is already coloured by the fastfetch config.
+_motd_sysinfo() {
+    local line plain
+    while IFS= read -r line; do
+        # Fastfetch writes both \e[0m and \e[m; [0-9;]* covers the empty reset.
+        plain=$(print -r -- "$line" | sed $'s/\e\\[[0-9;]*m//g')
+        if [[ $plain == *'Disk › '* && $plain =~ '\(([0-9]+)%\)' ]] && (( match[1] >= 80 )); then
+            print -r -- "   ${muted}Disk${reset} › ${accent}${plain#*Disk › }${reset}"
+        else
+            print -r -- "$line"
+        fi
+    done
+}
+
 function motd() {    # motd() prints the message-of-the-day banner. ex: $ motd
-    # The brand's dark-surface tokens: --text, --text-body, --text-muted.
+    # The brand's dark-surface tokens: --text, --text-body, --text-muted, --accent.
     # ponytail: 24-bit escapes only; a terminal without truecolor (Terminal.app
     # before macOS 26) shows wrong colors. Upgrade: a tput setaf 256 fallback.
     local strong=$'\e[38;2;244;247;251m'
     local body=$'\e[38;2;198;208;218m'
     local muted=$'\e[38;2;154;167;180m'
+    local accent=$'\e[38;2;233;138;163m'
     local reset=$(tput sgr0)
     local width=$(tput cols)
     local cache="${XDG_CACHE_HOME:-$HOME/.cache}/dotfiles/motd"
+    (( width )) || width=80
 
     # Refresh ages in minutes: the mark daily, GitHub every few, local repos
     # every shell that starts a minute after the last, the read-backs hourly
@@ -324,12 +385,12 @@ function motd() {    # motd() prints the message-of-the-day banner. ex: $ motd
 
     # The machine `task setup` selected, then system info via fastfetch
     echo "${strong}SYSTEM${reset}"
-    [[ -r "$DOTFILES_STATE/machine" ]] && echo "   ${muted}Host${reset} › ${body}$(<"$DOTFILES_STATE/machine")${reset}"
+    [[ -r "$DOTFILES_STATE/machine" ]] && _motd_row "Host" "$(<"$DOTFILES_STATE/machine")"
     local ff_config="${DOTFILEDIR}/apps/zsh/motd/motd_sysinfo.jsonc"
     if [[ -f "$ff_config" ]]; then
-        fastfetch --config "$ff_config" 2>/dev/null | sed "s/^/   /"
+        fastfetch --config "$ff_config" 2>/dev/null | sed "s/^/   /" | _motd_sysinfo
     else
-        fastfetch 2>/dev/null | sed "s/^/   /" || echo "   ${muted}fastfetch not configured${reset}"
+        fastfetch 2>/dev/null | sed "s/^/   /" | _motd_sysinfo || echo "   ${muted}fastfetch not configured${reset}"
     fi
     echo
 
